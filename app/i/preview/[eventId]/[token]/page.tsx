@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { formatEventDate, readDemoEvents, type DemoEvent } from "@/lib/demo-events";
 import { demoRsvpLabel, findEventDemoInvitation, updateEventDemoRsvp, type EventDemoGuest } from "@/lib/demo-guests";
-import styles from "./invitation.module.css";
+import styles from "../../../invitation.module.css";
 
 export default function LocalInvitationPreviewPage() {
   const params = useParams<{ eventId: string; token: string }>();
