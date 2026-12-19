@@ -61,16 +61,16 @@ export default async function SeatingPrintPage({
   }
 
   const [chartsResult, tablesResult, guestsResult, rsvpsResult, assignmentsResult] = await Promise.all([
-    loadAllRows((from, to) => context.supabase.from("event_seating_charts")
+    loadAllRows(async (from, to) => await context.supabase.from("event_seating_charts")
       .select("id,name,width_m,height_m").eq("event_id", eventId).order("created_at").order("id").range(from, to)),
-    loadAllRows((from, to) => context.supabase.from("event_seating_tables")
+    loadAllRows(async (from, to) => await context.supabase.from("event_seating_tables")
       .select("id,chart_id,name,shape,capacity,position_x,position_y").eq("event_id", eventId).order("created_at").order("id").range(from, to)),
-    loadAllRows((from, to) => context.supabase.from("event_guests")
+    loadAllRows(async (from, to) => await context.supabase.from("event_guests")
       .select("id,first_name,last_name,guest_type,plus_one_allowed").eq("event_id", eventId)
       .is("archived_at", null).order("first_name").order("last_name").order("id").range(from, to)),
-    loadAllRows((from, to) => context.supabase.from("event_guest_rsvps")
+    loadAllRows(async (from, to) => await context.supabase.from("event_guest_rsvps")
       .select("guest_id,response,plus_one_attending").eq("event_id", eventId).order("guest_id").range(from, to)),
-    loadAllRows((from, to) => context.supabase.from("event_seating_assignments")
+    loadAllRows(async (from, to) => await context.supabase.from("event_seating_assignments")
       .select("id,guest_id,table_id,seat_number").eq("event_id", eventId).order("created_at").order("id").range(from, to)),
   ]);
 
