@@ -3,24 +3,24 @@
 **Outcome:** Provisioned a dedicated Evendia Supabase project in Singapore, separate from GatherPlay, and established the first RLS-protected tenant schema.
 
 ### Infrastructure
-- Supabase project: `evendia-prod` (`ydkspmhsxxmndbtsiohb`), region `ap-southeast-1`, PostgreSQL 17, Free quote $0/month at creation.
-- Vercel production environment variables added: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. The publishable key is encrypted in Vercel; no service-role/secret key was added.
+- Supabase project: evendia-prod (ydkspmhsxxmndbtsiohb), region ap-southeast-1, PostgreSQL 17, Free quote $0/month at creation.
+- Vercel production environment variables added: NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. The publishable key is encrypted in Vercel; no service-role/secret key was added.
 - Existing GatherPlay Supabase project was not modified or reused.
 
 ### Database changes
-- `profiles`, `workspaces`, `workspace_members`, and `events` tables created.
+- profiles, workspaces, workspace_members, and events tables created.
 - RLS enabled on all four public tables.
 - Workspace membership roles constrained to owner/admin/planner/editor/viewer.
-- Workspace creation uses a restricted `private.create_workspace` function to atomically create the workspace and creator membership; direct membership writes are not exposed to clients.
+- Workspace creation uses a restricted function to atomically create the workspace and creator membership; direct membership writes are not exposed to clients.
 - No guest, invitation, RSVP, payment, or real customer data is present.
 
 ### Application integration
 - Added pinned Supabase SSR and JS SDK dependencies.
-- Added browser/server Supabase client utilities and a Next.js root proxy for cookie refresh using `auth.getClaims()`.
+- Added browser/server Supabase client utilities and a Next.js root proxy for cookie refresh using auth.getClaims().
 - Registration/sign-in pages remain inactive until production Auth settings, callback URLs, SMTP, and full account-flow tests are completed.
 
 ### Verification
-- Project status returned `ACTIVE_HEALTHY`.
+- Project status returned ACTIVE_HEALTHY.
 - SQL verification confirmed RLS enabled on all four public application tables.
 - Supabase issue checks completed; only informational index usage/foreign-key index findings were returned, no security findings in the current issue response.
 - Full app typecheck/build and production deployment remain pending this commit; do not treat authentication or cloud event CRUD as live until those checks and subsequent implementation are complete.
@@ -40,7 +40,7 @@
 
 ### Application changes
 - Added password sign-in, email-confirmation callback, password-reset request, password update, and sign-out.
-- Added a session guard for all `/dashboard` routes using verified `auth.getClaims()`.
+- Added a session guard for all /dashboard routes using verified auth.getClaims().
 - Added user profile display in the organizer shell.
 - Added workspace bootstrap and server-side event create/update actions.
 - Moved dashboard overview, event list, and event detail to Supabase queries scoped to the signed-in user's workspace memberships.
@@ -48,15 +48,15 @@
 
 ### Database security refinements
 - Added an auth-user trigger that creates a private profile row.
-- Public workspace creation remains `SECURITY INVOKER`; its database trigger atomically creates an owner membership.
-- The elevated trigger function is inside the non-exposed `private` schema, has a fixed empty search path, validates the authenticated creator, and has no API execute grants.
-- Public RPC execution is denied to `anon` and granted to `authenticated`.
+- Public workspace creation remains SECURITY INVOKER; its database trigger atomically creates an owner membership.
+- The elevated trigger function is inside the non-exposed private schema, has a fixed empty search path, validates the authenticated creator, and has no API execute grants.
+- Public RPC execution is denied to anon and granted to authenticated.
 - Consolidated workspace SELECT access into one policy to avoid redundant permissive-policy warnings.
 - Cross-workspace access was tested using two synthetic accounts inside a transaction that was rolled back: each account saw only its own event; the first account could neither read nor update the second account's event.
 
 ### Production configuration
-- Added production-only `NEXT_PUBLIC_SITE_URL`.
-- Added production-only `EVENDIA_AUTH_SIGNUP_ENABLED=false`. Registration remains closed until custom SMTP and the Supabase Auth Site URL/redirect allowlist are configured.
+- Added production-only NEXT_PUBLIC_SITE_URL.
+- Added production-only EVENDIA_AUTH_SIGNUP_ENABLED=false. Registration remains closed until custom SMTP and the Supabase Auth Site URL/redirect allowlist are configured.
 - No service-role or secret key is present in public Vercel variables.
 
 ### Verification and remaining gates
@@ -65,3 +65,25 @@
 - Full Vercel typecheck/build and production runtime checks are required for this source commit.
 - Verify Auth redirects and password-reset emails using actual mailboxes after custom SMTP and allowlist configuration.
 - Do not enable guest PII, invitation tokens, RSVP persistence, or public registration until the email and security acceptance checks pass.
+
+
+## 2026-12-19 — Cloud event workspaces connected to event-specific guest previews
+
+**Outcome:** Removed the mismatch between account-backed cloud events and the older browser-local demo event registry. Guests and invitations now open from the same cloud event workspace, while all names, sample RSVP responses, and preview tokens remain fictional and local to the current browser profile.
+
+### Application changes
+- Reworked the event people route into a server-guarded page that first loads the selected event through the existing tenant-scoped Supabase query.
+- Added a client-side preview bridge that mirrors only event display fields (event ID, name, type, date, and venue) into the local demo registry.
+- Connected the organizer's global Guest lists and Invitations pages to the signed-in user's cloud events instead of the retired local-only event list.
+- Added direct Guest list and Preview guest view links to each event workspace.
+- Added copyable same-browser preview links and clarified that those links cannot be used as live invitations or shared to other devices.
+- Updated event list status labels and product documentation to distinguish cloud event data from fictional preview data.
+
+### Privacy and scope
+- No guest tables, invitation tables, token storage, real RSVP endpoint, SMTP, email integration, or GatherPlay connection were added.
+- No guest names or RSVP simulations are uploaded to Supabase.
+- Public account registration remains disabled; real guest records and recipient-scoped invitation links remain gated on their production security and data-governance work.
+
+### Verification
+- Pending Vercel production build and deployment check for this source commit.
+- No database migration was required.

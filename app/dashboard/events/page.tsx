@@ -10,7 +10,7 @@ export default async function EventsPage() {
     {events.length === 0 ? <div className="empty-state events-empty"><span>✳</span><h3>No events yet.</h3><p>Create your first event and give your plans a place to come together.</p><Link className="dash-button" href="/dashboard/events/new">＋ Create your first event</Link></div> :
       <div className="event-grid">{events.map((event) => <Link className="event-card event-card-link" key={event.id} href={"/dashboard/events/" + encodeURIComponent(event.id)} aria-label={"Open workspace for " + event.title}>
         <div className={"event-card-art art-" + event.kind}><span>{event.kind === "wedding" ? "♡" : event.kind === "birthday" ? "✳" : event.kind === "conference" ? "✦" : "◇"}</span><small>{eventKindLabel(event.kind).toUpperCase()}</small></div>
-        <div className="event-card-copy"><div className="event-meta"><span>PRIVATE DRAFT</span><span>{formatEventDate(event.event_date)}</span></div><h2>{event.title}</h2><p>{event.venue || "Venue to be decided"}</p><footer><span>Saved to your account</span><b>Open workspace ↗</b></footer></div>
+        <div className="event-card-copy"><div className="event-meta"><span>{event.status.toUpperCase()}</span><span>{formatEventDate(event.event_date)}</span></div><h2>{event.title}</h2><p>{event.venue || "Venue to be decided"}</p><footer><span>Saved to your account</span><b>Open workspace ↗</b></footer></div>
       </Link>)}</div>
     }
   </div>;

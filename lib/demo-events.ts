@@ -1,7 +1,7 @@
-export type EventKind = "wedding" | "birthday" | "graduation" | "corporate" | "other";
+export type EventKind = "wedding" | "birthday" | "graduation" | "corporate" | "social" | "conference" | "other";
 export type DemoEvent = { id: string; name: string; kind: EventKind; date: string; venue: string; createdAt: string };
 const STORAGE_KEY = "evendia:organizer-demo-events:v1";
-const EVENT_KINDS: EventKind[] = ["wedding", "birthday", "graduation", "corporate", "other"];
+const EVENT_KINDS: EventKind[] = ["wedding", "birthday", "graduation", "corporate", "social", "conference", "other"];
 
 function isDemoEvent(value: unknown): value is DemoEvent {
   if (!value || typeof value !== "object") return false;
@@ -17,6 +17,26 @@ export function readDemoEvents(): DemoEvent[] {
     const value: unknown = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "[]");
     return Array.isArray(value) ? value.filter(isDemoEvent) : [];
   } catch { return []; }
+}
+
+/** Mirror non-sensitive event display fields so the same-browser guest preview can render a cloud event. */
+export function syncDemoEventFromCloud(input: Omit<DemoEvent, "createdAt">): DemoEvent | null {
+  if (typeof window === "undefined" || !input.id || input.name.trim().length < 2 || !EVENT_KINDS.includes(input.kind)) return null;
+  const existing = readDemoEvents();
+  const current = existing.find((event) => event.id === input.id);
+  const preview: DemoEvent = {
+    ...input,
+    name: input.name.trim(),
+    date: input.date ?? "",
+    venue: input.venue ?? "",
+    createdAt: current?.createdAt ?? new Date().toISOString(),
+  };
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify([preview, ...existing.filter((event) => event.id !== input.id)]));
+    return preview;
+  } catch {
+    return null;
+  }
 }
 
 export function addDemoEvent(input: Omit<DemoEvent, "id" | "createdAt">): DemoEvent {
@@ -63,7 +83,8 @@ export function updateDemoEvent(
 export function eventKindLabel(kind: EventKind): string {
   const labels: Record<EventKind, string> = {
     wedding: "Wedding", birthday: "Birthday", graduation: "Graduation",
-    corporate: "Corporate event", other: "Other celebration",
+    corporate: "Corporate event", social: "Social gathering",
+    conference: "Conference", other: "Other celebration",
   };
   return labels[kind] ?? "Event";
 }

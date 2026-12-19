@@ -17,6 +17,7 @@
 - [x] Event creation, list, detail, and event edit screens.
 - [x] Fictional local guest/invitation/RSVP/seating demonstrations.
 - [x] Cloud-backed event create/list/read/update, scoped to workspace membership.
+- [x] Connect event-specific guest/invitation previews to cloud event workspaces while retaining fictional browser-local records.
 - [ ] Event archive/delete lifecycle and collaboration.
 
 ## Milestone 3 — Data foundation and authentication
@@ -36,7 +37,7 @@
 - [ ] Event website builder, reusable templates, draft/publish workflow, visibility, and public field allowlist.
 
 ## Milestone 5 — Guest management and invitations
-- [x] Guest invitation and RSVP design prototypes (not live).
+- [x] Guest and invitation preview UI with fictional data and a public-facing sample guest view.
 - [ ] Event-scoped guest/household CRUD, imports, duplicate handling, and audit history.
 - [ ] Opaque invitation tokens, expiry/revocation, and recipient-scoped access.
 - [ ] Persist RSVP with idempotency, rate limits, and privacy-safe public responses.
@@ -62,6 +63,6 @@
 
 ## Release guardrails
 - Do not create unnecessary previews, database environments, or seeds.
-- Do not store real guest data before authentication, tenant isolation, and privacy controls pass.
+- Do not store real guest data before tenant isolation, invitation lifecycle, rate limits, audit, and data-governance controls pass.
 - Do not integrate payments before refunds, fees, reconciliation, and support workflows are designed.
 - Do not enable public registration until verified email delivery is available.

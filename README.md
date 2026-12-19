@@ -7,10 +7,10 @@ Evendia is an event-management SaaS platform designed to bring event websites, i
 ## Production
 - Web app: https://evendia.vercel.app
 - Repository: https://github.com/engrken/evendia
-- Backend: dedicated Supabase project `evendia-prod` in Singapore.
+- Backend: dedicated Supabase project evendia-prod in Singapore.
 
 ## Product status
-Organizer password sign-in and private cloud-backed events are implemented. Public account registration remains disabled pending verified custom email delivery and Auth redirect configuration. Guest management, invitations, RSVP, seating, and GatherPlay modules remain demonstrations; no live guest contact data or RSVP submissions are accepted yet.
+Organizer password sign-in and private cloud-backed events are implemented. Public account registration remains disabled pending verified custom email delivery and Auth redirect configuration. Event-specific guest directory and invitation screens are connected to cloud event records, but guest names, invitation tokens, and RSVP examples remain fictional browser-local previews. They are not shareable live invitations and do not collect or persist real guest contact data. Seating and GatherPlay modules remain demonstrations.
 
 ## Technology
 - Next.js App Router / React / TypeScript
@@ -20,11 +20,11 @@ Organizer password sign-in and private cloud-backed events are implemented. Publ
 
 ## Local development
 Requirements: Node.js 24.x and npm.
-Run `npm install`, then `npm run dev`.
-Before release, run `npm run typecheck` and `npm run build`.
+Run npm install, then npm run dev.
+Before release, run npm run typecheck and npm run build.
 
 ## Release principles
-- Keep `main` as the production source of truth.
+- Keep main as the production source of truth.
 - Avoid unnecessary preview builds and database branches.
 - Never commit database credentials or private environment files.
 - Enforce tenant access at database RLS and server action boundaries.
