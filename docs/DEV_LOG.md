@@ -215,3 +215,12 @@
 - The event workspace now exposes a Download event data action, including for archived events.
 - The JSON explicitly states that uploaded media file bytes are not included; this export is data portability, not a complete database/object-storage backup.
 - No schema migration or SMTP dependency was introduced.
+
+
+## 2026-12-19 — Interactive seating canvas and numbered seats
+
+- Added a visual floor canvas for each room, with room aspect-ratio context, zoom controls, pan by dragging the empty floor, 2.5% grid snapping, and reset view.
+- Tables now render at their persisted normalized room coordinates. Dragging a table saves its position through an authenticated, event-scoped server action; keyboard arrow keys nudge tables in grid increments.
+- The canvas shows numbered seat indicators and occupied/available status. Organizer assignment now supports an explicit available seat number or safe database auto-allocation.
+- Assignment trigger will serialize allocations by locking the table row and reject overlapping primary/plus-one seat ranges and capacity overflow.
+- No new storage, database environment, or SMTP dependency introduced.

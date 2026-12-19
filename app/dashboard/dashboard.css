@@ -704,3 +704,46 @@
  .event-workspace-actions{align-items:flex-end;flex-direction:column;gap:7px}
  .event-workspace-actions>span{font-size:5px}
 }
+
+
+/* Interactive visual seating canvas. Coordinates are normalized to each room's floor area. */
+.seating-canvas-panel{margin:15px 0;padding:14px;border:1px solid #e2e5dc;background:#fcfcf8}
+.seating-canvas-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.seating-canvas-zoom{display:flex;align-items:center;gap:6px}
+.seating-canvas-zoom button{height:29px;min-width:29px;padding:0 8px;border:1px solid #e0e3da;background:#fffefa;color:#657763;font:inherit;font-size:8px;cursor:pointer}
+.seating-canvas-zoom span{min-width:38px;text-align:center;color:#718071;font-size:8px;font-variant-numeric:tabular-nums}
+.seating-snap-toggle{display:flex;align-items:center;gap:6px;color:#7e897b;font-size:7px;cursor:pointer}
+.seating-snap-toggle input{accent-color:#6b896d}
+.seating-canvas-viewport{position:relative;display:flex;align-items:center;justify-content:center;min-height:330px;max-height:610px;overflow:hidden;border:1px solid #dfe4dc;background:#eef1e9;touch-action:none}
+.seating-canvas-stage{position:relative;width:100%;max-width:100%;height:auto;min-height:330px;max-height:610px;flex:0 0 100%;transform-origin:center center;background-color:#f8faf5;background-image:linear-gradient(rgba(130,151,126,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(130,151,126,.14) 1px,transparent 1px);background-size:5% 5%;cursor:grab;touch-action:none;user-select:none}
+.seating-canvas-stage.is-dragging{cursor:grabbing}
+.seating-canvas-stage-label{position:absolute;left:12px;color:#97a08f;font-size:6px;font-weight:700;letter-spacing:1.1px;pointer-events:none}
+.seating-canvas-label-top{top:10px}
+.seating-canvas-label-bottom{right:12px;left:auto;bottom:9px}
+.seating-canvas-table{position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;width:84px;height:68px;padding:0;border:0;background:transparent;cursor:grab;touch-action:none;transform:translate(-50%,-50%);color:#4b604e}
+.seating-canvas-table:focus-visible{outline:2px solid #9bac91;outline-offset:4px}
+.seating-canvas-table.is-being-dragged{z-index:5;cursor:grabbing}
+.seating-canvas-table-core{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:70px;height:56px;padding:4px;border:1px solid #8fa38b;border-radius:50%;background:#fffefa;box-shadow:0 4px 12px rgba(70,90,68,.13);pointer-events:none}
+.seating-canvas-shape-square .seating-canvas-table-core{border-radius:8px}
+.seating-canvas-shape-rectangle .seating-canvas-table-core,.seating-canvas-shape-banquet .seating-canvas-table-core,.seating-canvas-shape-head_table .seating-canvas-table-core{width:78px;height:43px;border-radius:5px}
+.seating-canvas-shape-oval .seating-canvas-table-core,.seating-canvas-shape-sweetheart .seating-canvas-table-core{width:77px;height:48px;border-radius:50%}
+.seating-canvas-shape-u_shape .seating-canvas-table-core{border-radius:12px 12px 4px 4px;border-bottom:5px solid #9bb095}
+.seating-canvas-table-core strong{max-width:100%;overflow:hidden;color:#4c624f;font-size:7px;text-overflow:ellipsis;white-space:nowrap}
+.seating-canvas-table-core small{color:#9aa18f;font-size:6px}
+.seating-canvas-seat-ring{position:absolute;inset:0;pointer-events:none}
+.seating-canvas-seat{position:absolute;top:50%;left:50%;display:grid;place-items:center;width:15px;height:15px;border:1px solid #cbd8c5;border-radius:50%;background:#e9f0e5;color:#5d765d;font-size:5px;font-weight:700;pointer-events:auto}
+.seating-canvas-seat.is-occupied{border-color:#839a80;background:#82987d;color:#fff}
+.seating-canvas-empty{position:absolute;inset:0;display:grid;place-items:center;color:#9aa392;font-family:"Playfair Display",Georgia,serif;font-size:15px;pointer-events:none}
+.seating-canvas-legend{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-top:9px;color:#92998d;font-size:6px}
+.seating-canvas-legend span{display:inline-flex;align-items:center;gap:5px}
+.seating-canvas-legend i{display:inline-block;width:9px;height:9px;border:1px solid #cbd8c5;border-radius:50%;background:#e9f0e5}
+.seating-canvas-legend i.occupied{border-color:#839a80;background:#82987d}
+@media(max-width:760px){
+ .seating-canvas-panel{padding:10px}
+ .seating-canvas-viewport{min-height:300px}
+ .seating-canvas-stage{min-height:300px}
+ .seating-canvas-table{width:70px;height:60px}
+ .seating-canvas-table-core{width:58px;height:48px}
+ .seating-canvas-seat{width:13px;height:13px;font-size:4px}
+ .seating-canvas-toolbar{align-items:flex-start;flex-direction:column}
+}

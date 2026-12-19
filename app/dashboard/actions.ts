@@ -925,6 +925,23 @@ export async function updateEventSeatingTableAction(_previous:SeatingActionState
   return {message:"Table settings saved."};
 }
 
+export async function updateEventSeatingTablePositionAction(eventId:string,tableId:string,positionX:number,positionY:number):Promise<SeatingActionState> {
+  const access=await getEditableEvent(eventId);
+  if("error" in access)return {error:access.error};
+  if(!uuidPattern.test(tableId))return {error:"This table could not be found."};
+  if(!Number.isFinite(positionX)||!Number.isFinite(positionY)||positionX<0||positionX>100||positionY<0||positionY>100) {
+    return {error:"Choose a position inside the room."};
+  }
+  const x=Math.round(Math.min(96,Math.max(4,positionX))*100)/100;
+  const y=Math.round(Math.min(94,Math.max(6,positionY))*100)/100;
+  const {data,error}=await access.context.supabase.from("event_seating_tables")
+    .update({position_x:x,position_y:y,updated_by:access.context.userId,updated_at:new Date().toISOString()})
+    .eq("id",tableId).eq("event_id",eventId).select("id").maybeSingle();
+  if(error||!data)return {error:"We couldn't save this table position. Refresh and try again."};
+  revalidateEventSeating(eventId);
+  return {message:"Table position saved."};
+}
+
 export async function deleteEventSeatingTableAction(_previous:SeatingActionState,formData:FormData):Promise<SeatingActionState> {
   const eventId=String(formData.get("eventId")??"");
   const tableId=String(formData.get("tableId")??"");
@@ -943,11 +960,14 @@ export async function assignEventGuestToTableAction(_previous:SeatingActionState
   const eventId=String(formData.get("eventId")??"");
   const guestId=String(formData.get("guestId")??"");
   const tableId=String(formData.get("tableId")??"");
+  const seatValue=String(formData.get("seatNumber")??"").trim();
+  const seatNumber=seatValue?Number(seatValue):null;
   const access=await getEditableEvent(eventId);
   if("error" in access)return {error:access.error};
   if(!uuidPattern.test(guestId)||!uuidPattern.test(tableId))return {error:"Choose an active guest and a table."};
+  if(seatNumber!==null&&(!Number.isInteger(seatNumber)||seatNumber<1||seatNumber>40))return {error:"Choose a valid seat number."};
   const {error}=await access.context.supabase.from("event_seating_assignments").insert({
-    event_id:eventId,workspace_id:access.event.workspace_id,guest_id:guestId,table_id:tableId,
+    event_id:eventId,workspace_id:access.event.workspace_id,guest_id:guestId,table_id:tableId,seat_number:seatNumber,
     created_by:access.context.userId,updated_by:access.context.userId,
   });
   if(error?.code==="23505")return {error:"This guest already has a table assignment. Refresh the planner before assigning again."};

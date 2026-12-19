@@ -52,7 +52,7 @@
 
 ## Milestone 6 — Production seating planner
 - [x] Persist event-scoped room charts, table shapes/capacity, guest-to-table assignments, plus-one-aware capacity guards, and a privacy-conscious seating CSV export.
-- [ ] Visual room canvas with dimensions, zoom, pan, snapping, draggable table placement, and individual seat placement.
+- [x] Interactive room canvas with persisted draggable table placement, room-specific aspect ratio, zoom, pan, grid snapping, keyboard nudging, and numbered seat indicators/assignment.
 - [ ] Seating constraints, household/group rules, RSVP-sync conflict handling, undo/redo, named versions, compare/restore, and PDF/coordinator/caterer exports.
 
 ## Milestone 7 — Event-day engagement and GatherPlay integration

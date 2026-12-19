@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useActionState } from "react";
 import {
@@ -11,13 +11,14 @@ import {
   deleteEventSeatingTableAction,
   removeEventGuestSeatingAction,
   updateEventSeatingTableAction,
+  updateEventSeatingTablePositionAction,
   type SeatingActionState,
 } from "@/app/dashboard/actions";
 
 type ChartRecord = {id:string;name:string;width_m:number;height_m:number};
 type TableShape = "round"|"square"|"rectangle"|"oval"|"banquet"|"u_shape"|"head_table"|"sweetheart";
-type TableRecord = {id:string;chart_id:string;name:string;shape:TableShape;capacity:number};
-type GuestRecord = {id:string;first_name:string;last_name:string;guest_type:string};
+type TableRecord = {id:string;chart_id:string;name:string;shape:TableShape;capacity:number;position_x:number;position_y:number};
+type GuestRecord = {id:string;first_name:string;last_name:string;guest_type:string;plus_one_allowed:boolean};
 type RsvpRecord = {guest_id:string;response:"attending"|"declined"|"undecided";plus_one_attending:boolean};
 type AssignmentRecord = {id:string;guest_id:string;table_id:string;seat_number:number|null};
 type EventRecord = {id:string;title:string;event_date:string|null;venue:string|null};
@@ -25,6 +26,10 @@ type EventRecord = {id:string;title:string;event_date:string|null;venue:string|n
 function statusFor(guestId:string,rsvps:Map<string,RsvpRecord>) {
   const rsvp=rsvps.get(guestId);
   return rsvp?.response??"awaiting";
+}
+
+function tableCapacity(tableId:string,tables:TableRecord[]) {
+  return tables.find(table=>table.id===tableId)?.capacity??0;
 }
 
 function exportSeatingCsv(event:EventRecord,charts:ChartRecord[],tables:TableRecord[],guests:GuestRecord[],rsvps:Map<string,RsvpRecord>,assignments:AssignmentRecord[]) {
@@ -107,22 +112,27 @@ function CreateTableForm({eventId,chartId}:{eventId:string;chartId:string}) {
   </form>;
 }
 
-function AssignGuestForm({eventId,guest,tables}:{eventId:string;guest:GuestRecord;tables:{id:string;label:string}[]}) {
+function AssignGuestForm({eventId,guest,tables}:{eventId:string;guest:GuestRecord;tables:{id:string;label:string;freeSeats:number[]}[]}) {
   const router=useRouter();
   const [state,action,pending]=useActionState(assignEventGuestToTableAction,{});
+  const [selectedTableId,setSelectedTableId]=useState(tables.find(item=>item.freeSeats.length>0)?.id??"");
   useEffect(()=>{if(state.message)router.refresh();},[state.message,router]);
+  const selectedTable=tables.find(item=>item.id===selectedTableId);
   return <form action={action} className="seating-assign-form">
     <input type="hidden" name="eventId" value={eventId}/>
     <input type="hidden" name="guestId" value={guest.id}/>
-    <select name="tableId" defaultValue="" required aria-label={"Choose a table for "+guest.first_name+" "+guest.last_name}>
+    <select name="tableId" value={selectedTableId} onChange={event=>setSelectedTableId(event.target.value)} required aria-label={"Choose a table for "+guest.first_name+" "+guest.last_name}>
       <option value="" disabled>Choose table</option>
-      {tables.map(table=><option key={table.id} value={table.id}>{table.label}</option>)}
+      {tables.map(table=><option key={table.id} value={table.id} disabled={table.freeSeats.length===0}>{table.label}{table.freeSeats.length===0?" · full":""}</option>)}
     </select>
-    <button type="submit" disabled={pending||tables.length===0}>{pending?"Saving…":"Assign"}</button>
+    <select name="seatNumber" defaultValue="" aria-label={"Choose a seat for "+guest.first_name+" "+guest.last_name}>
+      <option value="">Auto seat</option>
+      {(selectedTable?.freeSeats??[]).map(seat=><option key={seat} value={seat}>Seat {seat}</option>)}
+    </select>
+    <button type="submit" disabled={pending||!selectedTable||selectedTable.freeSeats.length===0}>{pending?"Saving…":"Assign"}</button>
     <ActionFeedback state={state}/>
   </form>;
 }
-
 function RemoveAssignmentForm({eventId,assignmentId,guestName}:{eventId:string;assignmentId:string;guestName:string}) {
   const router=useRouter();
   const [state,action,pending]=useActionState(removeEventGuestSeatingAction,{});
@@ -173,6 +183,15 @@ export function EventSeatingPlanner({event,charts,tables,guests,rsvps,assignment
   const router=useRouter();
   const [selectedChartId,setSelectedChartId]=useState(charts[0]?.id??"");
   const [search,setSearch]=useState("");
+  const [zoom,setZoom]=useState(1);
+  const [pan,setPan]=useState({x:0,y:0});
+  const [snapEnabled,setSnapEnabled]=useState(true);
+  const [draftPositions,setDraftPositions]=useState<Record<string,{x:number;y:number}>>({});
+  const [draggingTableId,setDraggingTableId]=useState<string|null>(null);
+  const [canvasNotice,setCanvasNotice]=useState("");
+  const [positionPending,startPositionTransition]=useTransition();
+  const stageRef=useRef<HTMLDivElement>(null);
+  const dragRef=useRef<{kind:"table"|"pan";pointerId:number;tableId?:string;startX:number;startY:number;originX:number;originY:number;currentX:number;currentY:number}|null>(null);
   const rsvpByGuest=useMemo(()=>new Map(rsvps.map(item=>[item.guest_id,item])),[rsvps]);
   const guestById=useMemo(()=>new Map(guests.map(item=>[item.id,item])),[guests]);
   const activeAssignments=useMemo(()=>assignments.filter(item=>guestById.has(item.guest_id)),[assignments,guestById]);
@@ -186,12 +205,100 @@ export function EventSeatingPlanner({event,charts,tables,guests,rsvps,assignment
   const unassigned=guests.filter(guest=>!assignedIds.has(guest.id)&&statusFor(guest.id,rsvpByGuest)!=="declined"
     &&(guest.first_name+" "+guest.last_name).toLowerCase().includes(search.trim().toLowerCase()));
   const declinedAssigned=activeAssignments.filter(item=>statusFor(item.guest_id,rsvpByGuest)==="declined").length;
-  const allTableOptions=tables.map(table=>{
-    const chart=charts.find(item=>item.id===table.chart_id);
-    return {id:table.id,label:(chart?.name??"Room")+" · "+table.name};
-  });
   const chartTables=selectedChart?tables.filter(table=>table.chart_id===selectedChart.id):[];
   const onRoomCreated=useCallback((id:string)=>setSelectedChartId(id),[]);
+  const positionsFor=(table:TableRecord)=>draftPositions[table.id]??{x:Number(table.position_x??50),y:Number(table.position_y??50)};
+  const occupiedSeatsForTable=(tableId:string)=>{
+    const occupied=new Map<number,string>();
+    for(const assignment of activeAssignments.filter(item=>item.table_id===tableId)){
+      const guest=guestById.get(assignment.guest_id);
+      if(assignment.seat_number!==null){
+        occupied.set(assignment.seat_number,guest?guest.first_name+" "+guest.last_name:"Assigned guest");
+        if(rsvpByGuest.get(assignment.guest_id)?.plus_one_attending&&assignment.seat_number<tableCapacity(tableId,tables)){
+          occupied.set(assignment.seat_number+1,(guest?guest.first_name+" "+guest.last_name:"Guest")+" · plus-one");
+        }
+      }
+    }
+    return occupied;
+  };
+  const freeSeatStartsFor=(table:TableRecord,partySize:number)=>{
+    const occupied=occupiedSeatsForTable(table.id);
+    const available:number[]=[];
+    for(let seat=1;seat<=table.capacity-partySize+1;seat++){
+      let free=true;
+      for(let offset=0;offset<partySize;offset++)if(occupied.has(seat+offset)){free=false;break;}
+      if(free)available.push(seat);
+    }
+    return available;
+  };
+  const tableOptionsForGuest=(guest:GuestRecord)=>tables.map(table=>{
+    const chart=charts.find(item=>item.id===table.chart_id);
+    const partySize=rsvpByGuest.get(guest.id)?.plus_one_attending?2:1;
+    return {id:table.id,label:(chart?.name??"Room")+" · "+table.name,freeSeats:freeSeatStartsFor(table,partySize)};
+  });
+  const handleCanvasPointerDown=(event:React.PointerEvent<HTMLDivElement>)=>{
+    if(event.target!==event.currentTarget)return;
+    dragRef.current={kind:"pan",pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,originX:pan.x,originY:pan.y,currentX:pan.x,currentY:pan.y};
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const handleTablePointerDown=(event:React.PointerEvent<HTMLButtonElement>,table:TableRecord)=>{
+    event.preventDefault();event.stopPropagation();
+    const position=positionsFor(table);
+    dragRef.current={kind:"table",tableId:table.id,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,originX:position.x,originY:position.y,currentX:position.x,currentY:position.y};
+    setDraggingTableId(table.id);
+    stageRef.current?.setPointerCapture(event.pointerId);
+  };
+  const handleCanvasPointerMove=(event:React.PointerEvent<HTMLDivElement>)=>{
+    const drag=dragRef.current;
+    if(!drag||drag.pointerId!==event.pointerId)return;
+    if(drag.kind==="pan"){
+      drag.currentX=drag.originX+(event.clientX-drag.startX);
+      drag.currentY=drag.originY+(event.clientY-drag.startY);
+      setPan({x:drag.currentX,y:drag.currentY});
+      return;
+    }
+    const bounds=stageRef.current?.getBoundingClientRect();
+    if(!bounds)return;
+    let x=drag.originX+((event.clientX-drag.startX)/Math.max(bounds.width,1))*100;
+    let y=drag.originY+((event.clientY-drag.startY)/Math.max(bounds.height,1))*100;
+    if(snapEnabled){x=Math.round(x/2.5)*2.5;y=Math.round(y/2.5)*2.5;}
+    x=Math.min(96,Math.max(4,x));y=Math.min(94,Math.max(6,y));
+    drag.currentX=x;drag.currentY=y;
+    setDraftPositions(previous=>({...previous,[drag.tableId!]:{x,y}}));
+  };
+  const persistTablePosition=(tableId:string,x:number,y:number)=>{
+    setCanvasNotice("");
+    startPositionTransition(async()=>{
+      const result=await updateEventSeatingTablePositionAction(event.id,tableId,x,y);
+      if(result.error)setCanvasNotice(result.error);
+      else{setCanvasNotice("Table position saved.");router.refresh();}
+    });
+  };
+  const handleCanvasPointerUp=(event:React.PointerEvent<HTMLDivElement>)=>{
+    const drag=dragRef.current;
+    if(!drag||drag.pointerId!==event.pointerId)return;
+    dragRef.current=null;
+    if(drag.kind==="table"&&drag.tableId){
+      setDraggingTableId(null);
+      const x=snapEnabled?Math.round(drag.currentX/2.5)*2.5:drag.currentX;
+      const y=snapEnabled?Math.round(drag.currentY/2.5)*2.5:drag.currentY;
+      const finalX=Math.min(96,Math.max(4,x)),finalY=Math.min(94,Math.max(6,y));
+      setDraftPositions(previous=>({...previous,[drag.tableId!]:{x:finalX,y:finalY}}));
+      persistTablePosition(drag.tableId,finalX,finalY);
+    }
+  };
+  const handleTableKeyDown=(event:React.KeyboardEvent<HTMLButtonElement>,table:TableRecord)=>{
+    const shifts:Record<string,[number,number]>={ArrowLeft:[-2.5,0],ArrowRight:[2.5,0],ArrowUp:[0,-2.5],ArrowDown:[0,2.5]};
+    const shift=shifts[event.key];
+    if(!shift)return;
+    event.preventDefault();
+    const position=positionsFor(table);
+    const x=Math.min(96,Math.max(4,position.x+shift[0]));
+    const y=Math.min(94,Math.max(6,position.y+shift[1]));
+    setDraftPositions(previous=>({...previous,[table.id]:{x,y}}));
+    persistTablePosition(table.id,x,y);
+  };
+  const resetCanvasView=()=>{setZoom(1);setPan({x:0,y:0});};
   const usedSeatsForTable=(tableId:string)=>activeAssignments.filter(item=>item.table_id===tableId)
     .reduce((sum,item)=>sum+1+(rsvpByGuest.get(item.guest_id)?.plus_one_attending?1:0),0);
 
@@ -220,6 +327,56 @@ export function EventSeatingPlanner({event,charts,tables,guests,rsvps,assignment
       {selectedChart?<div className="seating-live-layout">
         <section className="seating-table-room">
           <div className="seating-section-heading"><div><span className="dash-eyebrow">SELECTED ROOM</span><h2>{selectedChart.name}</h2><p>{selectedChart.width_m} m × {selectedChart.height_m} m · {chartTables.length} tables</p></div><span>{chartTables.reduce((sum,t)=>sum+t.capacity,0)} seats capacity</span></div>
+          <section className="seating-canvas-panel">
+            <div className="seating-section-heading"><div><span className="dash-eyebrow">VISUAL ROOM CANVAS</span><h2>Arrange your tables</h2><p>Drag a table to position it. Empty canvas space pans the room. Use arrow keys for precise keyboard movement.</p></div><span>{selectedChart.width_m} × {selectedChart.height_m} m</span></div>
+            <div className="seating-canvas-toolbar">
+              <div className="seating-canvas-zoom"><button type="button" onClick={()=>setZoom(value=>Math.max(.6,Number((value-.1).toFixed(2))))} aria-label="Zoom out">−</button><span>{Math.round(zoom*100)}%</span><button type="button" onClick={()=>setZoom(value=>Math.min(1.6,Number((value+.1).toFixed(2))))} aria-label="Zoom in">＋</button><button type="button" onClick={resetCanvasView}>Reset view</button></div>
+              <label className="seating-snap-toggle"><input type="checkbox" checked={snapEnabled} onChange={event=>setSnapEnabled(event.target.checked)}/> Snap to grid</label>
+            </div>
+            <div className="seating-canvas-viewport" aria-label={"Visual seating canvas for "+selectedChart.name}>
+              <div
+                ref={stageRef}
+                className={"seating-canvas-stage"+(draggingTableId?" is-dragging":"")}
+                style={{aspectRatio:selectedChart.width_m+" / "+selectedChart.height_m,transform:"translate("+pan.x+"px, "+pan.y+"px) scale("+zoom+")"}}
+                onPointerDown={handleCanvasPointerDown}
+                onPointerMove={handleCanvasPointerMove}
+                onPointerUp={handleCanvasPointerUp}
+                onPointerCancel={handleCanvasPointerUp}
+              >
+                <div className="seating-canvas-stage-label seating-canvas-label-top">ROOM · {selectedChart.name.toUpperCase()}</div>
+                <div className="seating-canvas-stage-label seating-canvas-label-bottom">NORTH ↑ · SNAP {snapEnabled?"ON":"OFF"}</div>
+                {chartTables.map(table=>{
+                  const position=positionsFor(table);
+                  const occupied=occupiedSeatsForTable(table.id);
+                  const seats=Array.from({length:table.capacity},(_,index)=>index+1);
+                  const used=occupied.size;
+                  return <button
+                    type="button"
+                    key={table.id}
+                    className={"seating-canvas-table seating-canvas-shape-"+table.shape+(draggingTableId===table.id?" is-being-dragged":"")}
+                    style={{left:position.x+"%",top:position.y+"%"}}
+                    onPointerDown={event=>handleTablePointerDown(event,table)}
+                    onKeyDown={event=>handleTableKeyDown(event,table)}
+                    aria-label={table.name+", "+used+" of "+table.capacity+" seats reserved. Use arrow keys to move."}
+                    title={table.name+" · "+used+"/"+table.capacity+" seats"}
+                  >
+                    <span className="seating-canvas-seat-ring" aria-hidden="true">
+                      {seats.map(seat=>{
+                        const occupant=occupied.get(seat);
+                        const angle=(360/seats.length)*(seat-1);
+                        return <span key={seat} className={"seating-canvas-seat"+(occupant?" is-occupied":"")} title={occupant?"Seat "+seat+": "+occupant:"Seat "+seat+" available"} style={{transform:"translate(-50%,-50%) rotate("+angle+"deg) translateY(-48px) rotate(-"+angle+"deg)"}}>{seat}</span>;
+                      })}
+                    </span>
+                    <span className="seating-canvas-table-core"><strong>{table.name}</strong><small>{used}/{table.capacity} seats</small></span>
+                  </button>;
+                })}
+                {!chartTables.length?<div className="seating-canvas-empty">Add a table to begin arranging this room.</div>:null}
+              </div>
+            </div>
+            <div className="seating-canvas-legend"><span><i className="available"/>Available seat</span><span><i className="occupied"/>Assigned seat</span><span>Drag tables · Drag empty floor to pan</span></div>
+            {canvasNotice?<p className="seating-action-message" role="status">{canvasNotice}</p>:null}
+            {positionPending?<p className="seating-action-message" role="status">Saving room layout…</p>:null}
+          </section>
           <CreateTableForm eventId={event.id} chartId={selectedChart.id}/>
           {chartTables.length?<div className="seating-live-table-grid">{chartTables.map(table=>{
             const assignmentsForTable=activeAssignments.filter(item=>item.table_id===table.id);
@@ -235,7 +392,7 @@ export function EventSeatingPlanner({event,charts,tables,guests,rsvps,assignment
                   if(!guest)return null;
                   const rsvp=rsvpByGuest.get(guest.id);
                   return <div key={assignment.id} className="seating-assigned-guest">
-                    <div><strong>{guest.first_name} {guest.last_name}</strong><small>{guest.guest_type} · {statusFor(guest.id,rsvpByGuest)}{rsvp?.plus_one_attending?" · +1":""}</small></div>
+                    <div><strong>{guest.first_name} {guest.last_name}</strong><small>{guest.guest_type} · {statusFor(guest.id,rsvpByGuest)}{assignment.seat_number!==null?" · seat "+assignment.seat_number:""}{rsvp?.plus_one_attending?" · +1":""}</small></div>
                     <RemoveAssignmentForm eventId={event.id} assignmentId={assignment.id} guestName={guest.first_name+" "+guest.last_name}/>
                   </div>;
                 })}
@@ -252,7 +409,7 @@ export function EventSeatingPlanner({event,charts,tables,guests,rsvps,assignment
           {declinedAssigned>0?<p className="seating-declined-warning">{declinedAssigned} assigned guest(s) have since declined. Remove or review those assignments.</p>:null}
           {unassigned.length?<div className="seating-live-pool-list">{unassigned.map(guest=><article key={guest.id}>
             <div><strong>{guest.first_name} {guest.last_name}</strong><small>{guest.guest_type} · {statusFor(guest.id,rsvpByGuest)}</small></div>
-            <AssignGuestForm eventId={event.id} guest={guest} tables={allTableOptions}/>
+            <AssignGuestForm eventId={event.id} guest={guest} tables={tableOptionsForGuest(guest)}/>
           </article>)}</div>:<div className="seating-table-empty"><p>There are no unassigned guests in this view. Add guests or clear a search to continue.</p></div>}
           <div className="seating-pool-footer"><strong>{totalCapacity} total planned seats</strong><span>{Math.max(totalCapacity-assignedSeats,0)} unassigned capacity across all rooms</span></div>
         </aside>
