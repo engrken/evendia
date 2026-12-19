@@ -626,6 +626,7 @@ export async function importEventGuestsAction(_previous: PeopleActionState, form
   const access = await getEditableEvent(eventId);
   if ("error" in access) return { error: access.error };
   const rawRows = String(formData.get("rows") ?? "");
+  if (rawRows.length > 1_048_576) return { error: "CSV data must be 1 MB or smaller." };
   let parsed: unknown;
   try { parsed = JSON.parse(rawRows); } catch { return { error: "The import file could not be read as CSV data." }; }
   if (!Array.isArray(parsed) || parsed.length < 1 || parsed.length > 200) {
@@ -641,8 +642,15 @@ export async function importEventGuestsAction(_previous: PeopleActionState, form
   const householdIds = new Map<string,string>();
   for (const household of existingHouseholds ?? []) householdIds.set(household.name.trim().toLowerCase(), household.id);
 
-  const requestedHouseholds = [...new Set(rows.map(r=>r.householdName.trim()).filter(Boolean))];
-  const missingHouseholds = requestedHouseholds.filter(name=>!householdIds.has(name.toLowerCase()));
+  const requestedHouseholdNames = new Map<string,string>();
+  for (const row of rows) {
+    const name = row.householdName.trim();
+    const key = name.toLowerCase();
+    if (name && !requestedHouseholdNames.has(key)) requestedHouseholdNames.set(key,name);
+  }
+  const missingHouseholds = [...requestedHouseholdNames.entries()]
+    .filter(([key])=>!householdIds.has(key))
+    .map(([,name])=>name);
   if (missingHouseholds.length) {
     const { data: createdHouseholds, error: createHouseholdError } = await access.context.supabase.from("event_households")
       .insert(missingHouseholds.map(name=>({
