@@ -123,3 +123,14 @@
 - Public content is plain text rendered by React (no raw HTML); the snapshot allowlist excludes guest data, organizer identity, workspace identifiers, and private event fields.
 - Email delivery, RSVP persistence, guest records, uploads, and GatherPlay integration remain out of scope.
 - Supabase migration applied as `20261219111934_event_website_builder`.
+
+
+## 2026-12-19 — Private event website media and live editor preview
+
+- Provisioned private Storage bucket `evendia-event-media`, limited to 5 MiB per image and JPEG/PNG/WebP MIME types.
+- Added event-folder policies to select, insert, and delete objects based on workspace membership and event ID. Upload/delete requires owner, admin, planner, or editor; anonymous access is not granted.
+- Added `event_websites.cover_image_path`; private paths are excluded from the published JSON snapshot.
+- Added organizer cover-image upload, signed preview URLs for the authenticated workspace, replace/remove handling, and image-size/type validation.
+- Converted template and text fields to controlled inputs so the preview updates as the organizer edits.
+- The uploaded cover image is intentionally preview-only. A separate explicit public-media consent/publish workflow is still required before serving an uploaded image to guests.
+- Migration applied as `20261219112419_private_event_website_media`.

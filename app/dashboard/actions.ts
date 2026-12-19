@@ -157,10 +157,15 @@ async function saveWebsite(formData: FormData, publish: boolean): Promise<Websit
     eventKind: event.kind, eventDate: showDate ? event.event_date : null,
     venue: showVenue ? event.venue : null, timezone: event.timezone,
   };
+  const { data: existingWebsite, error: websiteReadError } = await context.supabase
+    .from("event_websites").select("id,cover_image_path").eq("event_id", event.id).maybeSingle();
+  if (websiteReadError) return { error: "We couldn't load the current website draft. Please refresh and try again." };
+
   const values = {
     workspace_id: event.workspace_id, event_id: event.id, slug, template_key: template,
     site_title: siteTitle, headline, host_names: hostNames || null,
     welcome_message: welcomeMessage, show_event_date: showDate, show_venue: showVenue,
+    cover_image_path: existingWebsite?.cover_image_path ?? null,
     ...(publish ? {
       status: "published",
       published_slug: slug,
@@ -169,10 +174,15 @@ async function saveWebsite(formData: FormData, publish: boolean): Promise<Websit
     } : {}),
     updated_at: new Date().toISOString(),
   };
-  const { error } = await context.supabase.from("event_websites")
-    .upsert(values, { onConflict: "event_id" });
-  if (error) {
-    if (error.code === "23505") return { error: "That public URL is already in use. Choose another slug." };
+  const write = existingWebsite
+    ? await context.supabase.from("event_websites").update(values).eq("event_id", event.id)
+    : await context.supabase.from("event_websites").insert({
+        ...values,
+        status: publish ? "published" : "draft",
+        ...(publish ? {} : { published_slug: null, published_content: null, published_at: null }),
+      });
+  if (write.error) {
+    if (write.error.code === "23505") return { error: "That public URL is already in use. Choose another slug." };
     return { error: "We couldn't save the event website. Please try again." };
   }
   revalidatePath("/dashboard/events/" + eventId);
@@ -204,4 +214,92 @@ export async function unpublishEventWebsiteAction(_previous: WebsiteActionState,
   revalidatePath("/e/" + String(formData.get("slug") ?? ""));
   revalidatePath("/dashboard/events/" + eventId + "/website");
   return { message: "The public website is now unpublished." };
+}
+
+
+export async function setEventWebsiteCoverImageAction(
+  _previous: WebsiteActionState,
+  formData: FormData
+): Promise<WebsiteActionState> {
+  const context = await getCurrentUserId();
+  if (!context) return { error: "Your session has expired. Sign in again." };
+
+  const eventId = String(formData.get("eventId") ?? "");
+  const path = String(formData.get("path") ?? "");
+  if (!uuidPattern.test(eventId)) return { error: "This event could not be found." };
+
+  const { data: event, error: eventError } = await context.supabase.from("events")
+    .select("id,workspace_id,title,archived_at").eq("id", eventId).maybeSingle();
+  if (eventError || !event || event.archived_at) return { error: "This event is unavailable or archived." };
+
+  const { data: membership } = await context.supabase.from("workspace_members")
+    .select("role").eq("workspace_id", event.workspace_id).eq("user_id", context.userId).maybeSingle();
+  if (!membership || !["owner", "admin", "planner", "editor"].includes(membership.role)) {
+    return { error: "You don't have permission to change this event website." };
+  }
+
+  const pathPattern = new RegExp("^" + event.workspace_id + "/" + event.id + "/[0-9a-f-]{36}\\.(jpg|png|webp)$", "i");
+  if (!pathPattern.test(path)) return { error: "The uploaded image path is invalid for this event." };
+
+  const { data: website, error: readError } = await context.supabase.from("event_websites")
+    .select("id,cover_image_path").eq("event_id", event.id).maybeSingle();
+  if (readError) return { error: "We couldn't load the website draft." };
+
+  if (website) {
+    const { error } = await context.supabase.from("event_websites")
+      .update({ cover_image_path: path, updated_at: new Date().toISOString() }).eq("event_id", event.id);
+    if (error) return { error: "The image uploaded, but we couldn't attach it to the website. Please retry." };
+  } else {
+    const baseSlug = event.title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 40) || "event";
+    const { error } = await context.supabase.from("event_websites").insert({
+      workspace_id: event.workspace_id,
+      event_id: event.id,
+      slug: baseSlug + "-" + event.id.slice(0, 8),
+      template_key: "garden",
+      site_title: event.title,
+      headline: "A day to remember",
+      host_names: null,
+      welcome_message: "We are so happy to celebrate this special day with you.",
+      show_event_date: true,
+      show_venue: false,
+      cover_image_path: path,
+      status: "draft",
+      updated_at: new Date().toISOString(),
+    });
+    if (error) return { error: "The image uploaded, but we couldn't create the website draft. Please retry." };
+  }
+
+  if (website?.cover_image_path && website.cover_image_path !== path) {
+    await context.supabase.storage.from("evendia-event-media").remove([website.cover_image_path]);
+  }
+  revalidatePath("/dashboard/events/" + event.id + "/website");
+  return { message: "Private cover image saved to your event website draft." };
+}
+
+export async function removeEventWebsiteCoverImageAction(
+  _previous: WebsiteActionState,
+  formData: FormData
+): Promise<WebsiteActionState> {
+  const context = await getCurrentUserId();
+  if (!context) return { error: "Your session has expired. Sign in again." };
+  const eventId = String(formData.get("eventId") ?? "");
+  if (!uuidPattern.test(eventId)) return { error: "This event could not be found." };
+  const { data: event } = await context.supabase.from("events")
+    .select("workspace_id,archived_at").eq("id", eventId).maybeSingle();
+  if (!event || event.archived_at) return { error: "This event is unavailable or archived." };
+  const { data: membership } = await context.supabase.from("workspace_members")
+    .select("role").eq("workspace_id", event.workspace_id).eq("user_id", context.userId).maybeSingle();
+  if (!membership || !["owner", "admin", "planner", "editor"].includes(membership.role)) {
+    return { error: "You don't have permission to change this event website." };
+  }
+  const { data: website } = await context.supabase.from("event_websites")
+    .select("cover_image_path").eq("event_id", eventId).maybeSingle();
+  const { error } = await context.supabase.from("event_websites")
+    .update({ cover_image_path: null, updated_at: new Date().toISOString() }).eq("event_id", eventId);
+  if (error) return { error: "We couldn't remove the cover image from the draft." };
+  if (website?.cover_image_path) {
+    await context.supabase.storage.from("evendia-event-media").remove([website.cover_image_path]);
+  }
+  revalidatePath("/dashboard/events/" + eventId + "/website");
+  return { message: "Private cover image removed." };
 }
