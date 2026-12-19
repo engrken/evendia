@@ -50,7 +50,9 @@
 - [ ] Verified SMTP delivery, reminders, QR invitations, and check-in.
 
 ## Milestone 6 — Production seating planner
-- [ ] Persisted multi-room charts, table/seat capacity, assignments, constraints, version history, and exports.
+- [x] Persist event-scoped room charts, table shapes/capacity, guest-to-table assignments, plus-one-aware capacity guards, and a privacy-conscious seating CSV export.
+- [ ] Visual room canvas with dimensions, zoom, pan, snapping, draggable table placement, and individual seat placement.
+- [ ] Seating constraints, household/group rules, RSVP-sync conflict handling, undo/redo, named versions, compare/restore, and PDF/coordinator/caterer exports.
 
 ## Milestone 7 — Event-day engagement and GatherPlay integration
 - [x] Define product boundaries and secure guest handoff architecture.

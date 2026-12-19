@@ -9,9 +9,9 @@ import { signOutAction } from "@/app/auth/actions";
 const items = [
   { label: "Overview", href: "/dashboard", icon: "⌂" },
   { label: "My events", href: "/dashboard/events", icon: "✳" },
-  { label: "Invitations", href: "/dashboard/invitations", icon: "✉", upcoming: true },
-  { label: "Guest list", href: "/dashboard/guests", icon: "♡", upcoming: true },
-  { label: "Seating planner", href: "/dashboard/seating", icon: "▦", upcoming: true },
+  { label: "Invitations", href: "/dashboard/invitations", icon: "✉" },
+  { label: "Guest list", href: "/dashboard/guests", icon: "♡" },
+  { label: "Seating planner", href: "/dashboard/seating", icon: "▦" },
   { label: "Games & activities", href: "/dashboard/games", icon: "✦", upcoming: true },
 ];
 
@@ -47,7 +47,7 @@ export function DashboardShell({ children, accountLabel }: { children: ReactNode
         <div className="topbar-crumb">Evendia <span>/</span> <strong>Organizer workspace</strong></div>
         <div className="topbar-actions"><span className="preview-label connected-label"><i/> CONNECTED</span><Link href="/">View public site ↗</Link></div>
       </header>
-      <div className="preview-notice connected-notice"><b>ⓘ</b><p><strong>Private organizer workspace.</strong> Your account and event records are connected to Evendia. Guest lists, invitations, seating, and GatherPlay remain previews until their production workflows are released.</p></div>
+      <div className="preview-notice connected-notice"><b>ⓘ</b><p><strong>Private organizer workspace.</strong> Your account, events, guest records, invitations, RSVPs, and room seating are connected to Evendia. Advanced floor-plan editing and event-day games are still in development.</p></div>
       <main className="organizer-content">{children}</main>
       <footer className="organizer-footer"><span>EVENDIA ORGANIZER WORKSPACE</span><span>PLAN. CELEBRATE. REMEMBER.</span></footer>
     </section>

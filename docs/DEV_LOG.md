@@ -184,3 +184,15 @@
 - The export intentionally excludes email addresses, phone numbers, household notes, and private guest notes. CSV cells are quoted and spreadsheet-formula-leading values are neutralized.
 - Summary calculations exclude archived guests so retained historical responses do not inflate the active-event totals.
 - No database migration, SMTP configuration, or email dependency was introduced.
+
+
+## 2026-12-19 — Persisted event seating planner v1
+
+- Replaced the global browser-only sample seating screen with an event picker and added an event-scoped production seating workspace.
+- Added Supabase tables for multiple room charts, tables, and one table assignment per active guest. Charts and tables are workspace/event scoped with RLS; database write guards verify authenticated editor roles and prevent identity reassignment.
+- Added room dimensions, supported table shapes (round, square, rectangle, oval, banquet, U-shaped, head table, sweetheart), capacities, and seat-number-ready assignments.
+- Assignment guards reject archived or declined guests, verify the selected room/table belongs to the same event, serialize capacity checks by locking the target table, and include an attending plus-one in capacity calculations.
+- Organizer UI now supports room creation, table creation/settings, guest assignment and removal, capacity summaries, RSVP status display, over-capacity warnings after RSVP changes, and seating CSV export. The export excludes guest contact details and private notes.
+- The sample data route is no longer presented as a production seating planner; all visible guest choices come from the selected event's private guest directory.
+- No SMTP or email delivery dependency was introduced.
+- Vercel production build is the compile/type-check gate. A signed-in organizer browser test remains unavailable until the organizer account exists; no test users or guest rows were created.

@@ -13,8 +13,8 @@ export default async function EventWorkspacePage({ params }: { params: Promise<{
   const peopleUrl = "/dashboard/events/" + encodeURIComponent(event.id) + "/people";
   const modules = [
     { title: "Guest list", description: "Manage private cloud guest records, household groups, CSV imports, and change history.", href: peopleUrl + "?tab=guests", icon: "♡", label: "Manage guests" },
-    { title: "Invitations", description: "Secure recipient-specific links, expiry, revocation, delivery, and saved RSVP are the next release.", href: peopleUrl + "?tab=invitations", icon: "✉", label: "View security gate" },
-    { title: "Seating planner", description: "Try the current table-layout preview with fictional sample guests.", href: "/dashboard/seating", icon: "▦", label: "Open preview" },
+    { title: "Invitations", description: "Create secure guest-specific links, track RSVP responses, and export your response register. Share links manually while email is being configured.", href: peopleUrl + "?tab=invitations", icon: "✉", label: "Manage invitations" },
+    { title: "Seating planner", description: "Create rooms, tables, and event-specific guest assignments saved to your workspace.", href: "/dashboard/events/" + encodeURIComponent(event.id) + "/seating", icon: "▦", label: "Open seating planner" },
     { title: "Games & activities", description: "Explore the planned Evendia and GatherPlay event-day experience.", href: "/dashboard/games", icon: "✦", label: "Explore preview" },
   ];
   const statusLabel = event.archived_at ? "ARCHIVED" : event.status === "published" ? "PUBLISHED" : event.status.toUpperCase();
@@ -43,13 +43,13 @@ export default async function EventWorkspacePage({ params }: { params: Promise<{
       </div>
     </section>
     {!event.archived_at ? <>
-      <div className="event-workspace-section-heading"><div><span className="dash-eyebrow">YOUR EVENT, ONE HOME</span><h2>Planning workspace</h2><p>Event and guest records are cloud-saved. Invitation links and guest-facing RSVP remain disabled until recipient access controls are completed.</p></div></div>
+      <div className="event-workspace-section-heading"><div><span className="dash-eyebrow">YOUR EVENT, ONE HOME</span><h2>Planning workspace</h2><p>Event, guest, invitation, RSVP, and seating records are saved to this event's private workspace. Invitation links are shared manually while email delivery is being configured.</p></div></div>
       <div className="event-workspace-module-grid">
         {modules.map((item) => <article className="event-workspace-module" key={item.title}>
           <span className="event-workspace-module-icon">{item.icon}</span><div><h3>{item.title}</h3><p>{item.description}</p><Link href={item.href}>{item.label} →</Link></div>
         </article>)}
       </div>
-      <div className="event-workspace-privacy"><strong>Private by default</strong><p>Guest names and contact details are protected by event- and workspace-scoped database policies. Only owners, admins, planners, and editors can open the directory. Invitations and RSVP are not publicly accessible yet.</p></div>
+      <div className="event-workspace-privacy"><strong>Private by default</strong><p>Guest details, invitations, RSVP records, and seating assignments are protected by event- and workspace-scoped database policies. A guest-specific bearer invitation exposes only that invited guest's permitted event details and RSVP; share each link privately.</p></div>
     </> : <div className="event-archive-paused"><strong>Workspace modules are paused for archived events.</strong><p>Restore this event to continue planning. Your stored event record is unchanged.</p></div>}
   </div>;
 }

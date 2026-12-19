@@ -850,3 +850,121 @@ export async function submitPublicEventRsvpAction(
   if (!result.rsvp) return { error: "We couldn't confirm the saved response. Please refresh the invitation." };
   return { message: "Your RSVP has been saved for the host.", rsvp: result.rsvp };
 }
+
+
+export type SeatingActionState = { error?: string; message?: string; chartId?: string };
+const allowedSeatingShapes = ["round","square","rectangle","oval","banquet","u_shape","head_table","sweetheart"];
+
+function revalidateEventSeating(eventId:string) {
+  revalidatePath("/dashboard/events/" + eventId + "/seating");
+  revalidatePath("/dashboard/events/" + eventId);
+}
+
+export async function createEventSeatingChartAction(_previous:SeatingActionState,formData:FormData):Promise<SeatingActionState> {
+  const eventId=String(formData.get("eventId")??"");
+  const access=await getEditableEvent(eventId);
+  if("error" in access)return {error:access.error};
+  const name=String(formData.get("name")??"").trim();
+  const width=Number(formData.get("widthM")??24);
+  const height=Number(formData.get("heightM")??18);
+  if(name.length<1||name.length>80)return {error:"Room name must be between 1 and 80 characters."};
+  if(!Number.isFinite(width)||width<3||width>200||!Number.isFinite(height)||height<3||height>200) {
+    return {error:"Room dimensions must be between 3 and 200 metres."};
+  }
+  const {data,error}=await access.context.supabase.from("event_seating_charts").insert({
+    event_id:eventId,workspace_id:access.event.workspace_id,name,width_m:width,height_m:height,
+    created_by:access.context.userId,updated_by:access.context.userId,
+  }).select("id").single();
+  if(error||!data)return {error:error?.code==="23505"?"A room with this name already exists.":"We couldn't create this room. Refresh and try again."};
+  revalidateEventSeating(eventId);
+  return {message:"Room created.",chartId:data.id};
+}
+
+export async function createEventSeatingTableAction(_previous:SeatingActionState,formData:FormData):Promise<SeatingActionState> {
+  const eventId=String(formData.get("eventId")??"");
+  const chartId=String(formData.get("chartId")??"");
+  const access=await getEditableEvent(eventId);
+  if("error" in access)return {error:access.error};
+  const name=String(formData.get("name")??"").trim();
+  const shape=String(formData.get("shape")??"round");
+  const capacity=Number(formData.get("capacity")??8);
+  if(!uuidPattern.test(chartId))return {error:"Choose a valid room."};
+  if(name.length<1||name.length>60)return {error:"Table name must be between 1 and 60 characters."};
+  if(!allowedSeatingShapes.includes(shape))return {error:"Choose a valid table shape."};
+  if(!Number.isInteger(capacity)||capacity<1||capacity>40)return {error:"Table capacity must be between 1 and 40 seats."};
+  const {data:chart,error:chartError}=await access.context.supabase.from("event_seating_charts")
+    .select("id").eq("id",chartId).eq("event_id",eventId).maybeSingle();
+  if(chartError||!chart)return {error:"This room is unavailable. Refresh and choose another room."};
+  const {error}=await access.context.supabase.from("event_seating_tables").insert({
+    event_id:eventId,workspace_id:access.event.workspace_id,chart_id:chartId,name,shape,capacity,
+    created_by:access.context.userId,updated_by:access.context.userId,
+  });
+  if(error)return {error:"We couldn't add this table. Check that its name is valid and try again."};
+  revalidateEventSeating(eventId);
+  return {message:name+" added to the room."};
+}
+
+export async function updateEventSeatingTableAction(_previous:SeatingActionState,formData:FormData):Promise<SeatingActionState> {
+  const eventId=String(formData.get("eventId")??"");
+  const tableId=String(formData.get("tableId")??"");
+  const access=await getEditableEvent(eventId);
+  if("error" in access)return {error:access.error};
+  const name=String(formData.get("name")??"").trim();
+  const shape=String(formData.get("shape")??"round");
+  const capacity=Number(formData.get("capacity")??8);
+  if(!uuidPattern.test(tableId))return {error:"This table could not be found."};
+  if(name.length<1||name.length>60||!allowedSeatingShapes.includes(shape)||!Number.isInteger(capacity)||capacity<1||capacity>40) {
+    return {error:"Check the table name, shape, and capacity."};
+  }
+  const {data,error}=await access.context.supabase.from("event_seating_tables")
+    .update({name,shape,capacity,updated_by:access.context.userId,updated_at:new Date().toISOString()})
+    .eq("id",tableId).eq("event_id",eventId).select("id").maybeSingle();
+  if(error?.code==="23514")return {error:"Capacity cannot be reduced below the seats already assigned, including plus-ones."};
+  if(error||!data)return {error:"We couldn't update this table."};
+  revalidateEventSeating(eventId);
+  return {message:"Table settings saved."};
+}
+
+export async function deleteEventSeatingTableAction(_previous:SeatingActionState,formData:FormData):Promise<SeatingActionState> {
+  const eventId=String(formData.get("eventId")??"");
+  const tableId=String(formData.get("tableId")??"");
+  const access=await getEditableEvent(eventId);
+  if("error" in access)return {error:access.error};
+  if(!uuidPattern.test(tableId))return {error:"This table could not be found."};
+  const {data,error}=await access.context.supabase.from("event_seating_tables")
+    .delete().eq("id",tableId).eq("event_id",eventId).select("id").maybeSingle();
+  if(error?.code==="23503")return {error:"Remove or move the assigned guests before deleting this table."};
+  if(error||!data)return {error:"We couldn't remove this table."};
+  revalidateEventSeating(eventId);
+  return {message:"Empty table removed."};
+}
+
+export async function assignEventGuestToTableAction(_previous:SeatingActionState,formData:FormData):Promise<SeatingActionState> {
+  const eventId=String(formData.get("eventId")??"");
+  const guestId=String(formData.get("guestId")??"");
+  const tableId=String(formData.get("tableId")??"");
+  const access=await getEditableEvent(eventId);
+  if("error" in access)return {error:access.error};
+  if(!uuidPattern.test(guestId)||!uuidPattern.test(tableId))return {error:"Choose an active guest and a table."};
+  const {error}=await access.context.supabase.from("event_seating_assignments").upsert({
+    event_id:eventId,workspace_id:access.event.workspace_id,guest_id:guestId,table_id:tableId,
+    created_by:access.context.userId,updated_by:access.context.userId,
+  },{onConflict:"guest_id,event_id"});
+  if(error?.code==="23514")return {error:error.message.toLowerCase().includes("declined")?"Guests who declined cannot be seated.":"The selected table does not have enough seats for this guest and any attending plus-one."};
+  if(error)return {error:"We couldn't assign this guest. Refresh the planner and try again."};
+  revalidateEventSeating(eventId);
+  return {message:"Guest assigned to the selected table."};
+}
+
+export async function removeEventGuestSeatingAction(_previous:SeatingActionState,formData:FormData):Promise<SeatingActionState> {
+  const eventId=String(formData.get("eventId")??"");
+  const assignmentId=String(formData.get("assignmentId")??"");
+  const access=await getEditableEvent(eventId);
+  if("error" in access)return {error:access.error};
+  if(!uuidPattern.test(assignmentId))return {error:"This seat assignment could not be found."};
+  const {data,error}=await access.context.supabase.from("event_seating_assignments")
+    .delete().eq("id",assignmentId).eq("event_id",eventId).select("id").maybeSingle();
+  if(error||!data)return {error:"We couldn't remove this guest from the table."};
+  revalidateEventSeating(eventId);
+  return {message:"Guest returned to the unassigned list."};
+}
