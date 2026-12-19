@@ -38,7 +38,8 @@
 - [x] Event website builder foundation: three templates, editable public content, draft/publish/unpublish controls, and an allowlisted public snapshot route.
 - [x] Private event cover image upload with 5 MB image-only restrictions and workspace-scoped Storage RLS.
 - [x] Live organizer preview for template and page content edits.
-- [ ] Explicit public-media publishing, RSVP integration, custom domains, and advanced public-page SEO settings.
+- [x] Explicit host-consent public cover publishing through a separate public bucket, with unpublish and archive cleanup.
+- [ ] RSVP integration, custom domains, and advanced public-page SEO settings.
 
 ## Milestone 5 — Guest management and invitations
 - [x] Guest and invitation preview UI with fictional data and a public-facing sample guest view.

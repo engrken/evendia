@@ -19,7 +19,7 @@ const templates=[
  {id:"minimal",name:"Quiet minimal",desc:"Airy spacing and understated elegance."}
 ];
 const bucket="evendia-event-media";
-export function WebsiteBuilder({event,website,coverImageUrl}:{event:EventRecord;website:Website|null;coverImageUrl:string|null}){
+export function WebsiteBuilder({event,website,coverImageUrl,publishedCoverImagePath}:{event:EventRecord;website:Website|null;coverImageUrl:string|null;publishedCoverImagePath:string|null}){
  const router=useRouter();
  const [saveState,saveAction,savePending]=useActionState(saveEventWebsiteAction,{});
  const [publishState,publishFormAction,publishPending]=useActionState(publishEventWebsiteAction,{});
@@ -33,6 +33,7 @@ export function WebsiteBuilder({event,website,coverImageUrl}:{event:EventRecord;
  const [welcomeMessage,setWelcomeMessage]=useState(website?.welcome_message??"We are so happy to celebrate this special day with you. Thank you for being part of our story.");
  const [showDate,setShowDate]=useState(website?.show_event_date??true);
  const [showVenue,setShowVenue]=useState(website?.show_venue??false);
+ const [publishCoverImage,setPublishCoverImage]=useState(Boolean(publishedCoverImagePath));
  const [uploadError,setUploadError]=useState("");
  const [localCoverUrl,setLocalCoverUrl]=useState<string|null>(null);
  const [isUploading,setIsUploading]=useState(false);
@@ -45,6 +46,7 @@ export function WebsiteBuilder({event,website,coverImageUrl}:{event:EventRecord;
  useEffect(()=>{
   if(removeCoverState.message){setLocalCoverUrl(null);router.refresh();}
  },[removeCoverState.message,router]);
+ useEffect(()=>setPublishCoverImage(Boolean(publishedCoverImagePath)),[publishedCoverImagePath]);
  useEffect(()=>()=>{if(localCoverUrl)URL.revokeObjectURL(localCoverUrl);},[localCoverUrl]);
 
  async function uploadCover(file:File|null){
@@ -90,7 +92,12 @@ export function WebsiteBuilder({event,website,coverImageUrl}:{event:EventRecord;
    <div className="website-cover-upload">
     <label htmlFor="website-cover-file">Upload a cover image</label>
     <input id="website-cover-file" type="file" accept="image/jpeg,image/png,image/webp" disabled={isUploading||coverPending||isPending} onChange={e=>void uploadCover(e.target.files?.[0]??null)}/>
-    <small>JPG, PNG, or WebP · Up to 5 MB. This image remains private to workspace members and is not included on the public page.</small>
+    <small>JPG, PNG, or WebP · Up to 5 MB. Uploads stay private to workspace members unless you separately approve public publishing below.</small>
+    <label className="website-check website-public-media-consent">
+     <input type="checkbox" name="publishCoverImage" checked={publishCoverImage} onChange={e=>setPublishCoverImage(e.target.checked)}/>
+     Publish this cover image on the public event page
+    </label>
+    <small>When enabled, Evendia copies the selected image into a public bucket. Anyone with its public URL can view it. Unpublishing the website or publishing again with this option turned off removes the public copy.</small>
     {uploadError?<p className="form-error" role="alert">{uploadError}</p>:null}
     {coverState.error?<p className="form-error" role="alert">{coverState.error}</p>:null}
     {coverState.message?<p className="event-workspace-message" role="status">{coverState.message}</p>:null}
@@ -110,7 +117,7 @@ export function WebsiteBuilder({event,website,coverImageUrl}:{event:EventRecord;
     {showVenue&&event.venue?<p>{event.venue}</p>:null}
     <p>{welcomeMessage}</p>
    </div>
-   <p className="website-preview-note">This preview updates as you edit. Save draft to keep your changes. Publishing copies only the approved text and public event details—never this private image.</p>
+   <p className="website-preview-note">This preview updates as you edit. Save draft to keep your changes. The cover image appears publicly only when you select the separate public-image consent option before publishing.</p>
    <button className="dash-button" type="submit" form="website-editor-form" formAction={publishFormAction} disabled={publishPending}>{publishPending?"Publishing…":"Publish website →"}</button>
    {publishState.error?<p className="form-error" role="alert">{publishState.error}</p>:null}
    {publishState.message?<p className="event-workspace-message" role="status">{publishState.message}</p>:null}

@@ -450,3 +450,6 @@
  .website-cover-current{height:100px}
  .website-preview-cover{height:100px}
 }
+
+.website-public-media-consent{margin-top:9px!important;padding:9px;background:#f2f5ee;border:1px solid #dce4d6;line-height:1.6}
+.public-event-cover{display:block;width:min(100%,560px);max-height:340px;object-fit:cover;margin:0 auto 25px;border:1px solid #e5e7df}

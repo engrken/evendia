@@ -134,3 +134,16 @@
 - Converted template and text fields to controlled inputs so the preview updates as the organizer edits.
 - The uploaded cover image is intentionally preview-only. A separate explicit public-media consent/publish workflow is still required before serving an uploaded image to guests.
 - Migration applied as `20261219112419_private_event_website_media`.
+
+
+## 2026-12-19 — Explicit public event cover publishing
+
+- Added a separate public Storage bucket for selected event cover images; the existing upload bucket remains private.
+- Added host-controlled consent in the website editor. Publishing copies the selected private image to the public bucket only when the checkbox is enabled.
+- The public website reads only the public copy path from the published snapshot; private source paths stay out of the public payload.
+- Cross-bucket copy is performed using the signed-in organizer session. Storage RLS restricts public-bucket inserts and deletes to authorized event editors; anonymous users receive no upload or list policy.
+- Unpublishing removes the published public cover image. Archiving an event also unpublishes the website and cleans up its public cover image before the event is archived.
+- Re-publishing with the public-image option turned off removes the previously published copy while leaving the private source upload untouched.
+- Public media is readable by anyone with its URL after the host enables it; this behavior is disclosed beside the consent checkbox.
+- Supabase migration: `20261219113216_evendia_public_event_media`.
+- End-to-end signed-in upload/copy/unpublish testing remains a separate production acceptance check; deployment build and Storage policy checks do not substitute for a real organizer session.

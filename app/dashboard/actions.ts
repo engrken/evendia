@@ -96,6 +96,37 @@ async function setEventArchivedState(eventId: string, archived: boolean): Promis
   if (archived && event.archived_at) return { message: "This event is already archived." };
   if (!archived && !event.archived_at) return { message: "This event is already active." };
 
+  if (archived) {
+    const { data: website, error: websiteReadError } = await context.supabase
+      .from("event_websites")
+      .select("status,published_slug,published_content,published_at")
+      .eq("event_id", eventId).maybeSingle();
+    if (websiteReadError) return { error: "We couldn't check the event website before archiving." };
+
+    if (website?.status === "published") {
+      const publicCoverPath = getPublishedCoverImagePath(website.published_content, event.workspace_id, eventId);
+      const { error: unpublishError } = await context.supabase.from("event_websites").update({
+        status: "draft", published_slug: null, published_content: null, published_at: null,
+        updated_at: new Date().toISOString(),
+      }).eq("event_id", eventId);
+      if (unpublishError) return { error: "We couldn't unpublish the event website. The event was not archived." };
+
+      if (publicCoverPath) {
+        const { error: cleanupError } = await context.supabase.storage
+          .from(publicEventMediaBucket).remove([publicCoverPath]);
+        if (cleanupError) {
+          await context.supabase.from("event_websites").update({
+            status: "published", published_slug: website.published_slug,
+            published_content: website.published_content, published_at: website.published_at,
+            updated_at: new Date().toISOString(),
+          }).eq("event_id", eventId);
+          return { error: "The public cover image could not be removed, so the event was not archived. Please retry." };
+        }
+      }
+      if (website.published_slug) revalidatePath("/e/" + website.published_slug);
+    }
+  }
+
   const changes = archived
     ? { archived_at: new Date().toISOString(), archived_by: context.userId }
     : { archived_at: null, archived_by: null };
@@ -122,6 +153,20 @@ export async function restoreEventAction(_previous: EventLifecycleState, formDat
 export type WebsiteActionState = { error?: string; message?: string; slug?: string };
 const websiteTemplates = ["garden", "editorial", "minimal"] as const;
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+const publicEventMediaBucket = "evendia-public-event-media";
+function isEventMediaPath(path: string, workspaceId: string, eventId: string) {
+  const parts = path.split("/");
+  return parts.length === 3
+    && parts[0] === workspaceId
+    && parts[1] === eventId
+    && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.(jpg|png|webp)$/i.test(parts[2]);
+}
+function getPublishedCoverImagePath(content: unknown, workspaceId: string, eventId: string): string | null {
+  if (!content || typeof content !== "object" || Array.isArray(content)) return null;
+  const path = (content as Record<string, unknown>).coverImagePath;
+  return typeof path === "string" && isEventMediaPath(path, workspaceId, eventId) ? path : null;
+}
 
 async function saveWebsite(formData: FormData, publish: boolean): Promise<WebsiteActionState> {
   const context = await getCurrentUserId();
@@ -158,9 +203,41 @@ async function saveWebsite(formData: FormData, publish: boolean): Promise<Websit
     venue: showVenue ? event.venue : null, timezone: event.timezone,
   };
   const { data: existingWebsite, error: websiteReadError } = await context.supabase
-    .from("event_websites").select("id,cover_image_path").eq("event_id", event.id).maybeSingle();
+    .from("event_websites").select("id,cover_image_path,published_content,published_slug").eq("event_id", event.id).maybeSingle();
   if (websiteReadError) return { error: "We couldn't load the current website draft. Please refresh and try again." };
 
+  const previousPublicCoverPath = getPublishedCoverImagePath(
+    existingWebsite?.published_content, event.workspace_id, event.id
+  );
+  let nextPublicCoverPath = previousPublicCoverPath;
+  let newlyCopiedPublicPath: string | null = null;
+
+  if (publish) {
+    const shareCoverImage = formData.get("publishCoverImage") === "on";
+    if (!shareCoverImage) {
+      nextPublicCoverPath = null;
+    } else if (existingWebsite?.cover_image_path) {
+      const privatePath = existingWebsite.cover_image_path;
+      if (!isEventMediaPath(privatePath, event.workspace_id, event.id)) {
+        return { error: "The private cover image path is invalid. Remove and upload the image again." };
+      }
+      const extension = privatePath.slice(privatePath.lastIndexOf(".") + 1);
+      const destinationPath = event.workspace_id + "/" + event.id + "/" + randomUUID() + "." + extension;
+      const { error: copyError } = await context.supabase.storage
+        .from("evendia-event-media")
+        .copy(privatePath, destinationPath, { destinationBucket: publicEventMediaBucket });
+      if (copyError) return { error: "We couldn't publish the selected image. Check the upload and try again." };
+      newlyCopiedPublicPath = destinationPath;
+      nextPublicCoverPath = destinationPath;
+    } else if (!previousPublicCoverPath) {
+      return { error: "Upload a cover image before choosing to publish one publicly." };
+    }
+  }
+
+  const publishedContent = {
+    ...content,
+    ...(publish && nextPublicCoverPath ? { coverImagePath: nextPublicCoverPath } : {}),
+  };
   const values = {
     workspace_id: event.workspace_id, event_id: event.id, slug, template_key: template,
     site_title: siteTitle, headline, host_names: hostNames || null,
@@ -169,26 +246,43 @@ async function saveWebsite(formData: FormData, publish: boolean): Promise<Websit
     ...(publish ? {
       status: "published",
       published_slug: slug,
-      published_content: content,
+      published_content: publishedContent,
       published_at: new Date().toISOString(),
     } : {}),
     updated_at: new Date().toISOString(),
   };
   const write = existingWebsite
-    ? await context.supabase.from("event_websites").update(values).eq("event_id", event.id)
+    ? await context.supabase.from("event_websites").update(values).eq("event_id", event.id).select("id").maybeSingle()
     : await context.supabase.from("event_websites").insert({
         ...values,
         status: publish ? "published" : "draft",
         ...(publish ? {} : { published_slug: null, published_content: null, published_at: null }),
-      });
-  if (write.error) {
-    if (write.error.code === "23505") return { error: "That public URL is already in use. Choose another slug." };
+      }).select("id").single();
+  if (write.error || !write.data) {
+    if (newlyCopiedPublicPath) {
+      await context.supabase.storage.from(publicEventMediaBucket).remove([newlyCopiedPublicPath]);
+    }
+    if (write.error?.code === "23505") return { error: "That public URL is already in use. Choose another slug." };
     return { error: "We couldn't save the event website. Please try again." };
   }
+
+  let cleanupWarning = "";
+  if (publish && previousPublicCoverPath && previousPublicCoverPath !== nextPublicCoverPath) {
+    const { error: cleanupError } = await context.supabase.storage
+      .from(publicEventMediaBucket).remove([previousPublicCoverPath]);
+    if (cleanupError) cleanupWarning = " The previous public cover image could not be cleaned up automatically.";
+  }
+
   revalidatePath("/dashboard/events/" + eventId);
   revalidatePath("/dashboard/events/" + eventId + "/website");
+  if (existingWebsite?.published_slug && existingWebsite.published_slug !== slug) {
+    revalidatePath("/e/" + existingWebsite.published_slug);
+  }
   revalidatePath("/e/" + slug);
-  return { message: publish ? "Your event website is published." : "Your website draft is saved.", slug };
+  return {
+    message: (publish ? "Your event website is published." : "Your website draft is saved.") + cleanupWarning,
+    slug,
+  };
 }
 
 export async function saveEventWebsiteAction(_previous: WebsiteActionState, formData: FormData): Promise<WebsiteActionState> {
@@ -207,13 +301,32 @@ export async function unpublishEventWebsiteAction(_previous: WebsiteActionState,
   const { data: membership } = await context.supabase.from("workspace_members").select("role")
     .eq("workspace_id", event.workspace_id).eq("user_id", context.userId).maybeSingle();
   if (!membership || !["owner", "admin", "planner", "editor"].includes(membership.role)) return { error: "You don't have permission to unpublish this website." };
+  const { data: website, error: websiteReadError } = await context.supabase.from("event_websites")
+    .select("status,published_slug,published_content,published_at").eq("event_id", eventId).maybeSingle();
+  if (websiteReadError) return { error: "We couldn't load the published website. Please refresh and try again." };
+  if (!website || website.status !== "published") return { message: "The public website is already unpublished." };
+
+  const publicCoverPath = getPublishedCoverImagePath(website.published_content, event.workspace_id, eventId);
   const { error } = await context.supabase.from("event_websites").update({
     status: "draft", published_slug: null, published_content: null, published_at: null, updated_at: new Date().toISOString(),
   }).eq("event_id", eventId);
   if (error) return { error: "We couldn't unpublish this website. Please try again." };
-  revalidatePath("/e/" + String(formData.get("slug") ?? ""));
+
+  if (publicCoverPath) {
+    const { error: cleanupError } = await context.supabase.storage.from(publicEventMediaBucket).remove([publicCoverPath]);
+    if (cleanupError) {
+      await context.supabase.from("event_websites").update({
+        status: "published", published_slug: website.published_slug,
+        published_content: website.published_content, published_at: website.published_at,
+        updated_at: new Date().toISOString(),
+      }).eq("event_id", eventId);
+      return { error: "The public cover image could not be removed, so the website remains published. Please retry." };
+    }
+  }
+
+  revalidatePath("/e/" + (website.published_slug ?? String(formData.get("slug") ?? "")));
   revalidatePath("/dashboard/events/" + eventId + "/website");
-  return { message: "The public website is now unpublished." };
+  return { message: "The public website is unpublished and its public cover image has been removed." };
 }
 
 

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-type PublicContent={template:string;siteTitle:string;headline:string;hostNames:string|null;welcomeMessage:string;eventKind:string;eventDate:string|null;venue:string|null;timezone:string};
+type PublicContent={template:string;siteTitle:string;headline:string;hostNames:string|null;welcomeMessage:string;eventKind:string;eventDate:string|null;venue:string|null;timezone:string;coverImagePath?:string};
 export const dynamic="force-dynamic";
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
  const {slug}=await params;
@@ -22,8 +22,18 @@ export default async function PublicEventWebsite({params}:{params:Promise<{slug:
  if(error||!data?.content)notFound();
  const c=data.content;
  const date=c.eventDate?new Intl.DateTimeFormat("en",{dateStyle:"full",timeZone:c.timezone||"Asia/Manila"}).format(new Date(c.eventDate+"T12:00:00")):null;
+ const mediaParts=c.coverImagePath?.split("/")??[];
+ const validPublicMediaPath=mediaParts.length===3
+  && /^[0-9a-f-]{36}$/i.test(mediaParts[0])
+  && /^[0-9a-f-]{36}$/i.test(mediaParts[1])
+  && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.(jpg|png|webp)$/i.test(mediaParts[2]);
+ const coverImageUrl=validPublicMediaPath
+  ? supabase.storage.from("evendia-public-event-media").getPublicUrl(c.coverImagePath as string).data.publicUrl
+  : null;
  return <main className={"public-event-site public-template-"+c.template}>
-  <div className="public-event-frame"><span className="public-event-ornament">✳</span><div className="public-event-eyebrow">YOU ARE INVITED</div>
+  <div className="public-event-frame">
+   {coverImageUrl?<img className="public-event-cover" src={coverImageUrl} alt={c.siteTitle+" event cover"}/>:null}
+   <span className="public-event-ornament">✳</span><div className="public-event-eyebrow">YOU ARE INVITED</div>
    <h1>{c.headline}</h1><div className="public-event-hosts">{c.hostNames??c.siteTitle}</div><div className="public-event-divider"/>
    {date?<p className="public-event-date">{date}</p>:null}{c.venue?<p className="public-event-venue">{c.venue}</p>:null}
    <p className="public-event-welcome">{c.welcomeMessage}</p><span className="public-event-footer">MADE WITH EVENDIA</span>
