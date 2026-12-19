@@ -26,3 +26,33 @@
 - Browser storage is device/browser-specific and can be cleared by the user or browser settings.
 - No account sync, cloud backup, multi-user collaboration, or production guest-data storage is available.
 - Production seating remains gated on isolated backend provisioning, authentication, tenant/event authorization, and server-side invariants.
+
+## 2026-12-19 — Guest invitation view and GatherPlay integration architecture
+
+**Outcome:** Added the first guest-facing invitation prototype and established the cross-product boundary for a future Evendia × GatherPlay event game experience.
+
+### Changed paths
+- app/i/[token]/page.tsx and app/i/[token]/invitation-preview.tsx — public guest invitation route, fixed demo-token allowlist, responsive guest experience, simulated RSVP controls, and optional future game-access panel.
+- app/i/[token]/invitation.module.css — invitation design and mobile layout.
+- app/dashboard/invitations/page.tsx — organizer invitation preview and guest-view entry point.
+- app/dashboard/games/page.tsx — organizer-facing GatherPlay integration concept and future operating flow.
+- app/dashboard/dashboard-shell.tsx and app/dashboard/dashboard.css — workspace navigation and styling.
+- Product requirements, architecture, decisions, roadmap, and README — invitation-token requirements, GatherPlay boundary, readiness dependencies, and limitations.
+
+### Acceptance criteria
+- /i/sample-emma-liam serves a guest-facing invitation fixture; unknown tokens return not found.
+- Guest accept/decline interactions are explicitly simulation-only and do not send or persist a real RSVP.
+- The organizer can reach the invitation preview and planned game integration from workspace navigation.
+- The guest view identifies where an organizer-enabled GatherPlay game could appear but does not expose a nonfunctional join link.
+- Evendia and GatherPlay remain separate applications and data stores. No credentials, database links, or guest contact data are exchanged.
+- The integration roadmap records GatherPlay cross-device realtime rooms and a secure server-side launch contract as prerequisites.
+
+### Verification
+- TypeScript and optimized production build are required for deployment.
+- Production smoke checks cover landing page, guest invitation preview, invitations organizer page, and games workspace.
+- Runtime logs are checked after deployment.
+
+### Remaining limitations
+- Demo invitation uses a fixed public fixture; it is not an issued or secret invitation.
+- No email delivery, token lifecycle, live RSVP persistence, account access, or organizer event association is active.
+- GatherPlay Human Bingo remains same-browser only; no cross-device launch or real Evendia integration is available.

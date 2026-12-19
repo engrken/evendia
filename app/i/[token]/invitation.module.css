@@ -1,0 +1,49 @@
+.page{min-height:100vh;padding:22px 20px 26px;background:radial-gradient(circle at 15% 8%,#f0eee5 0,transparent 26%),radial-gradient(circle at 92% 88%,#ecefe7 0,transparent 28%),#f8f7f3;color:#34483b;font-family:"DM Sans",Arial,sans-serif}
+.topline{display:flex;align-items:center;justify-content:space-between;width:min(100%,900px);margin:0 auto 25px;color:#8f927f;font-size:9px;letter-spacing:1.2px}
+.topline a{color:#344e43;font-family:"Playfair Display",Georgia,serif;font-size:19px;font-weight:600;letter-spacing:0}
+.invitation{position:relative;width:min(100%,690px);margin:0 auto;padding:44px 60px 32px;border:1px solid #e4e0d4;background:rgba(255,254,250,.94);box-shadow:0 24px 80px rgba(53,68,55,.07);text-align:center}
+.invitation:before,.invitation:after{position:absolute;inset:12px;content:"";pointer-events:none;border:1px solid #f0ece2}
+.ornament{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:13px;margin-bottom:19px;color:#b99c68;font-size:19px}
+.ornament i{display:block;width:45px;height:1px;background:#d9cbaa}
+.kicker{color:#a08a62;font-size:8px;font-weight:700;letter-spacing:2px}
+.invitation h1{position:relative;z-index:1;margin:12px 0 18px;font-family:"Playfair Display",Georgia,serif;font-size:clamp(38px,6vw,53px);font-weight:500;line-height:1.1}
+.invitation h1 em{color:#a18a60;font-weight:500}
+.intro{margin:0;color:#8c9387;font-family:"Playfair Display",Georgia,serif;font-size:15px;font-style:italic}
+.couple{margin:15px 0 5px;color:#344e43;font-family:"Playfair Display",Georgia,serif;font-size:clamp(35px,6vw,49px);font-weight:500;letter-spacing:-1px}
+.couple span{padding:0 7px;color:#b49a69;font-size:.7em;font-style:italic}
+.inviteLine{margin:0;color:#858e82;font-size:10px}
+.rule{display:flex;align-items:center;justify-content:center;gap:10px;margin:25px 0 21px;color:#b99c68}
+.rule:before,.rule:after{width:78px;height:1px;content:"";background:#e5dfd1}
+.recipient{display:flex;flex-direction:column;gap:6px}
+.recipient small,.eventDetails small,.schedule small{color:#a08e6b;font-size:7px;font-weight:700;letter-spacing:1.5px}
+.recipient strong{font-family:"Playfair Display",Georgia,serif;font-size:23px;font-weight:500}
+.recipient span{color:#91988c;font-size:8px}
+.eventDetails{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:28px 0 22px;padding:19px 0;border-top:1px solid #eeeae0;border-bottom:1px solid #eeeae0}
+.eventDetails>div{display:flex;flex-direction:column;gap:6px}
+.eventDetails strong{color:#46594a;font-family:"Playfair Display",Georgia,serif;font-size:13px;font-weight:500}
+.eventDetails span{color:#8c9388;font-size:8px}
+.schedule{display:flex;justify-content:center;gap:20px;margin:0 auto 29px}
+.schedule>div{display:flex;flex-direction:column;gap:4px}
+.schedule span{color:#738075;font-size:8px}
+.rsvp{position:relative;z-index:1;padding:23px 20px 21px;background:#f3f3ed;border:1px solid #e7e8df}
+.rsvp h2{margin:8px 0 5px;font-family:"Playfair Display",Georgia,serif;font-size:24px;font-weight:500}
+.rsvp>p{margin:0;color:#859083;font-size:9px}
+.rsvpActions{display:flex;justify-content:center;gap:9px;margin-top:18px}
+.rsvpActions button{min-height:38px;padding:0 15px;border:1px solid #9eaa96;border-radius:2px;background:#405a49;color:#fff;font-family:inherit;font-size:8px;font-weight:700;cursor:pointer}
+.rsvpActions button+button{background:transparent;color:#667764}
+.rsvpActions button:hover{filter:brightness(.96)}
+.responseNotice{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:17px}
+.responseNotice strong{font-family:"Playfair Display",Georgia,serif;font-size:17px;font-weight:500}
+.responseNotice span{max-width:370px;color:#8a9084;font-size:8px;line-height:1.7}
+.responseNotice button{margin-top:3px;border:0;background:transparent;color:#657766;font-size:8px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.gameAccess{position:relative;display:flex;align-items:flex-start;gap:13px;margin-top:18px;padding:16px;text-align:left;border:1px solid #e7e3d8;background:#fffefa}
+.gameIcon{display:grid;place-items:center;flex:0 0 31px;width:31px;height:31px;border-radius:50%;background:#f2eee3;color:#aa905d;font-size:17px}
+.gameAccess>div:nth-child(2){flex:1}
+.gameAccess small{display:block;margin-bottom:5px;color:#a08a62;font-size:7px;font-weight:700;letter-spacing:1.2px}
+.gameAccess strong{font-family:"Playfair Display",Georgia,serif;font-size:15px;font-weight:500}
+.gameAccess p{margin:5px 0 0;color:#879084;font-size:8px;line-height:1.7}
+.planned{color:#a48f66;font-size:6px;font-weight:700;letter-spacing:1px}
+.sampleNote{position:relative;z-index:1;margin:18px auto 0;color:#a09e91;font-size:7px;line-height:1.7}
+.footer{display:flex;justify-content:space-between;width:min(100%,900px);margin:19px auto 0;color:#a09b8c;font-size:7px;letter-spacing:1.4px}
+.footer a{color:#758276;letter-spacing:0}
+@media(max-width:620px){.page{padding:14px 10px 20px}.topline{margin-bottom:14px;padding:0 3px;font-size:7px}.invitation{padding:32px 19px 25px}.invitation:before,.invitation:after{inset:8px}.eventDetails{grid-template-columns:1fr;gap:14px;margin:22px 0 18px}.schedule{flex-direction:column;gap:10px;align-items:center}.schedule>div{flex-direction:row;gap:10px}.rsvpActions{flex-direction:column}.rsvpActions button{width:100%}.gameAccess{gap:9px;padding:12px}.footer{font-size:6px}}

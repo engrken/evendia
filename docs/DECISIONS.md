@@ -37,3 +37,15 @@ The organizer, guest-list, and seating pages currently use fictional sample data
 The seating demonstration stores its fictional table layout and guest assignments in versioned browser local storage so the demo can be resumed after a refresh on the same browser/device. Restored data is validated against the demo roster, supported table shapes, capacity choices, assignment uniqueness, and the table limit. Invalid or unreadable stored state falls back to the initial sample plan.
 
 This is not cloud persistence, account storage, a backup, or a supported way to store real guest information. The UI must state that the data remains in the current browser and is not synchronized or shared. Production seating persistence remains blocked on dedicated backend provisioning, authenticated organizer identity, tenant/event authorization, and server-side validation.
+
+## ADR-006 — Tokenized guest invitation experience
+**Status:** Accepted for product direction; demo route only implemented
+
+A guest invitation must be reachable from a dedicated public route and should not require a guest account. Production invitation links will use high-entropy opaque tokens, store only token hashes, and be revocable and event/recipient scoped. Public event details are allowlisted; PII and database identifiers do not appear in URLs. The current sample route uses a fixed public fixture and simulated RSVP state only. Live token issuance, email delivery, and RSVP persistence are blocked on backend provisioning and authorization testing.
+
+## ADR-007 — Evendia and GatherPlay are separate products with a secure game handoff
+**Status:** Accepted as future integration direction
+
+Evendia owns event, guest, invitation, consent, and RSVP records. GatherPlay owns game sessions, player state, realtime events, and game outcomes. Integration should use authenticated server-to-server APIs and a short-lived, one-use assertion/code scoped to an event, guest pseudonymous reference, session, audience, and join permission. No shared database, service-role key in the browser, organizer cookie sharing, or unnecessary guest PII transfer is allowed.
+
+The current GatherPlay Human Bingo source in engrken/connect is a browser-local same-browser preview; its README says cross-device play requires backend and realtime work. It is therefore a prerequisite, not a currently available integration. Evendia's guest page should reveal an optional Join game action only when an authorized organizer opens an event-linked session in a future release.

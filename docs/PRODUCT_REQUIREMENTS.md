@@ -77,7 +77,27 @@ Evendia brings event websites, invitations, guest records, RSVP collection, seat
 - Exports: room layout PDF, table/seat assignment list, coordinator list, and caterer meal/dietary count.
 - Clear distinction between draft seating and final published seating.
 
-### 4.5 Planning tools
+### 4.5 Guest invitation experience
+
+- Each invitation recipient receives an opaque, revocable link scoped to one event and recipient.
+- The guest view presents only host-approved event details, the recipient's permitted party size, response deadline, and allowed functions.
+- A guest can accept, decline, or update a response according to the host's policy.
+- Public links must not expose names, email addresses, phone numbers, internal IDs, or raw database identifiers.
+- Unknown, revoked, expired, or already-used one-time links must fail safely without revealing whether another guest exists.
+- The page must be mobile-first, accessible, and usable without an organizer account.
+- RSVP submissions must be rate-limited, idempotent, validated server-side, and audited.
+
+### 4.6 Event-day games and activities (GatherPlay integration)
+
+- Organizers may optionally create and operate a game session linked to an event.
+- The guest invitation view may expose a Join game action only while the organizer has an active session.
+- Initial integration target: GatherPlay Human Bingo. Other games remain subject to GatherPlay's own release readiness.
+- Guests must not need a separate organizer account; a short-lived event-scoped handoff grants access only to the intended session.
+- Evendia remains authoritative for event, guest, invitation, consent, and RSVP data. GatherPlay owns game sessions, player participation state, game events, and results.
+- Do not share database credentials or create direct cross-database reads. Use authenticated server-to-server APIs and minimal pseudonymous participant references.
+- Game participation is optional and must not affect event attendance or RSVP status.
+
+### 4.7 Planning tools
 
 - Checklist and due dates.
 - Budget categories, planned/actual amounts, and payment status.
@@ -116,6 +136,9 @@ The product is not ready for real customer data until:
 - Authentication and session handling are verified.
 - Tenant and event authorization tests pass.
 - RSVP links cannot enumerate or expose other guests.
+- Invitation tokens are opaque, scoped, revocable, and protected against replay and brute-force attempts.
+- Guest invitation pages expose only explicitly published event information.
+- Optional GatherPlay game access is event/session scoped and does not expose guest contact data.
 - Public/private event field boundaries are enforced server-side.
 - Guest import, duplicate detection, and export are tested.
 - Seating capacity and assignment invariants are validated server-side.

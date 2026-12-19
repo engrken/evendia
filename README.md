@@ -8,7 +8,7 @@ The first complete product experience will focus on weddings. The shared platfor
 
 ## Product status
 
-The production site currently includes the public landing page and an organizer preview with browser-local event drafts, a fictional guest directory, and an interactive seating planner whose sample table layouts and assignments persist in the current browser. These are demonstrations, not authenticated cloud services. Guest accounts, shared workspaces, invitations, live RSVP processing, payments, and vendor workflows are not active.
+The production site currently includes the public landing page, organizer preview, fictional guest directory, interactive seating demo, an invitation guest-view prototype, and a planned GatherPlay integration workspace. Event drafts, seating changes, and invitation responses are demonstrations, not authenticated cloud services. No invitations are delivered, no real RSVP is saved, and game sessions are not connected. Guest accounts, shared workspaces, cloud persistence, payments, and vendor workflows are not active.
 
 ## Technology foundation
 
@@ -39,7 +39,15 @@ npm run typecheck
 npm run build
 \`\`\`
 
-## Preview limitations\n\n- Event drafts and seating-demo changes are stored locally in the current browser only. They are not synchronized across devices or backed up by Evendia.\n- The guest directory and seating roster contain fictional sample people. Do not enter real guest or sensitive event information.\n- Account creation and sign-in are intentionally inactive until dedicated backend, authentication, email delivery, and tenant-isolation checks are complete.\n\n## Product documents
+## Preview limitations
+
+- Event drafts and seating-demo changes are stored locally in the current browser only. They are not synchronized across devices or backed up by Evendia.
+- The guest directory and invitation use fictional sample people. The invitation RSVP buttons simulate a response only; do not use them for real event attendance.
+- Invitation tokens are not yet generated or delivered. The fixed sample URL is public and is not a security mechanism.
+- GatherPlay is a future integration. Its current Human Bingo implementation is same-browser only and does not yet provide cross-device room access.
+- Account creation and sign-in remain inactive until dedicated backend, authentication, email delivery, and tenant-isolation checks are complete.
+
+- Event drafts and seating-demo changes are stored locally in the current browser only. They are not synchronized across devices or backed up by Evendia.\n- The guest directory and seating roster contain fictional sample people. Do not enter real guest or sensitive event information.\n- Account creation and sign-in are intentionally inactive until dedicated backend, authentication, email delivery, and tenant-isolation checks are complete.\n\n## Product documents
 
 - [Product requirements](docs/PRODUCT_REQUIREMENTS.md)
 - [Technical architecture](docs/ARCHITECTURE.md)

@@ -16,8 +16,9 @@ The current repository is a frontend and product foundation. A dedicated backend
 
 1. **Public experience:** Marketing site and published event pages.
 2. **Organizer workspace:** Events, guest management, invitation campaigns, RSVP overview, planning tasks, and seating charts.
-3. **Guest experience:** Invitation landing, RSVP, event details, and eventually check-in.
-4. **Platform administration:** Account support, plan management, abuse review, and operational diagnostics.
+3. **Guest experience:** Public invitation link, private guest-facing event details, RSVP, schedule, and check-in.
+4. **Event engagement:** Optional event-day game sessions, initially targeting GatherPlay Human Bingo.
+5. **Platform administration:** Account support, plan management, abuse review, and operational diagnostics.
 
 Use a modular monolith initially. Keep domain logic separated by modules without prematurely introducing microservices.
 
@@ -87,7 +88,31 @@ Every tenant-owned record must carry a trustworthy tenant or event ownership rel
 
 A dedicated Evendia database is pending provisioning. The connected Vercel-managed Neon configuration is installed, but direct Neon API project creation is blocked for that managed organization and the exposed Vercel tool surface does not offer Neon resource provisioning. Do not reuse another product's existing database. After the isolated database is provisioned, choose the ORM/driver, apply a documented schema migration, enable managed authentication, configure trusted origins and production email delivery, and keep DB credentials server-only.
 
-## 8. Operational principles
+## 8. Guest invitation link model
+
+The production path will use a high-entropy opaque token (at least 256 bits of cryptographic randomness) in a route such as /i/{token}. Store only a token hash and metadata server-side: event, invitation recipient, allowed functions, expiry, revocation, and last-use/audit state. Never place guest PII or sequential database IDs in the URL. Resolve the token server-side and return a deliberately allowlisted guest view. Apply rate limits, safe error messages, response idempotency, and revocation checks. Do not expose invitation existence through distinguishable error messages.
+
+The currently deployed /i/sample-emma-liam route is a fixed public design fixture, not a generated or secure invitation. Its RSVP actions are simulated only and must not be used for live guest responses.
+
+## 9. GatherPlay integration boundary
+
+**Product ownership**
+- Evendia is authoritative for workspaces, events, guests, invitations, allowed attendees, RSVP, and organizer permissions.
+- GatherPlay is authoritative for game catalogue, game sessions/rooms, player participation state, realtime game events, winner claims, and game results.
+
+**Target flow**
+1. An authorized Evendia organizer requests a GatherPlay session for one event.
+2. GatherPlay creates a session and returns a non-secret session reference and state.
+3. When the session is open, Evendia's invitation page displays Join game only for a valid event invitation.
+4. The Evendia server issues or exchanges a short-lived, one-use handoff code scoped to the guest pseudonymous reference, event, session, audience, and join permission.
+5. The GatherPlay server validates issuer, audience, signature, expiry, session state, one-time ID/replay protection, and invitation-derived scope before admitting the player.
+6. The guest plays in the GatherPlay player experience; the organizer operates the room through the GatherPlay host controls launched from the Evendia workspace.
+
+Use an asymmetric signed assertion or one-time server-side exchange; do not put a long-lived API key in the browser, do not pass organizer cookies, and do not send guest emails/phone numbers. Prefer a random event-scoped pseudonymous participant ID and a guest-approved display name. Keep game marks and player-level game state in GatherPlay; Evendia should store only the external session reference, status, and limited aggregate summary needed for event operations. Joining is optional. Revocation, event closure, and session end must prevent further joins.
+
+**Current dependency:** The inspected GatherPlay Human Bingo implementation in engrken/connect currently stores room/player state in browser localStorage/sessionStorage and explicitly reports that cross-device rooms are not enabled. Its own README identifies realtime backend work as a prerequisite. A live Evendia integration must wait until GatherPlay has server-backed rooms, realtime cross-device sync, and a stable authenticated session/launch API.
+
+## 10. Operational principles
 
 - Keep `main` as the production source of truth.
 - Avoid unnecessary preview builds and repeat deployments.

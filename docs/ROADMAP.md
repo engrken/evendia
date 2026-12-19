@@ -20,7 +20,8 @@
 - [x] Responsive organizer workspace shell and dashboard overview.
 - [x] Event creation form with validation and browser-local event preview list.
 - [x] Guest-management screen with fictional records, group/status filters, and RSVP summary.
-- [x] Interactive seating prototype with guest drag/drop, table shapes, capacity, add/remove, and assignment validation.\n- [x] Browser-local seating persistence with validation and restore across refreshes (fictional demo data only).
+- [x] Interactive seating prototype with guest drag/drop, table shapes, capacity, add/remove, and assignment validation.
+- [x] Browser-local seating persistence with validation and restore across refreshes (fictional demo data only).
 - [ ] Replace browser-local event records with authenticated server-side persistence.
 - [ ] Add real organizer accounts, secure sessions, and account recovery.
 - [ ] Add tenant and event-scoped authorization tests.
@@ -37,6 +38,8 @@
 - [ ] Public event page builder, reusable templates, draft/publish workflow, and visibility controls.
 
 ## Milestone 5 — Guest management and invitations
+- [x] Public guest invitation-view prototype with a fixed demo link and simulated RSVP responses.
+- [ ] Production invitation issuance, opaque token hashing, expiry, revocation, and recipient-level access.
 - [ ] Guest/household CRUD, categories, plus-ones, and multiple event functions.
 - [ ] CSV import/export and duplicate handling.
 - [ ] Invitation recipient and opaque token model.
@@ -52,17 +55,25 @@
 - [ ] Undo/redo, autosave, named versions, compare, and restore.
 - [ ] PDF floor plan and CSV/PDF assignment reports.
 
-## Milestone 7 — Wedding planning suite
+## Milestone 7 — Event-day engagement and GatherPlay integration
+- [x] Define Evendia/GatherPlay product boundaries and guest handoff architecture.
+- [ ] Complete GatherPlay server-backed rooms and realtime cross-device multiplayer.
+- [ ] Add authenticated organizer controls to create, open, pause, and end event-linked game sessions.
+- [ ] Add short-lived, one-use, invitation-scoped guest handoff to GatherPlay.
+- [ ] Show Join game on the guest invitation only while a session is open.
+- [ ] Record limited session metadata and aggregate event summary without duplicating GatherPlay player state.
+
+## Milestone 8 — Wedding planning suite
 - [ ] Checklists and timelines.
 - [ ] Budget categories, planned/actual amounts, and payment status.
 - [ ] Vendor directory, documents, and run-of-show.
 - [ ] Collaboration and notifications.
 
-## Milestone 8 — Monetization and growth
+## Milestone 9 — Monetization and growth
 - [ ] Free/paid entitlement model and subscription checkout.
 - [ ] Premium templates, custom domains, planner workspaces, and cost/abuse controls.
 
-## Milestone 9 — Event-type expansion
+## Milestone 10 — Event-type expansion
 - [ ] Birthdays, anniversaries, graduations, reunions, conferences, and corporate event templates.
 
 ## Release guardrails
