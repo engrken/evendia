@@ -1,8 +1,9 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { getCurrentUserId } from "@/lib/supabase/data";
+import { createClient } from "@/lib/supabase/server";
 import type { EventKind } from "@/lib/supabase/types";
 
 export type EventActionState = { error?: string; message?: string; eventId?: string };
@@ -721,4 +722,131 @@ export async function restoreEventHouseholdAction(_previous: PeopleActionState, 
   if (error || !data) return { error: "We couldn't restore this household." };
   revalidatePath("/dashboard/events/" + eventId + "/people");
   return { message: "Household restored." };
+}
+
+
+export type InvitationActionState = {
+  error?: string;
+  message?: string;
+  token?: string;
+  expiresAt?: string;
+};
+
+const publicInvitationTokenPattern = /^[A-Za-z0-9_-]{43}$/;
+
+export async function issueEventInvitationAction(
+  _previous: InvitationActionState,
+  formData: FormData,
+): Promise<InvitationActionState> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const guestId = String(formData.get("guestId") ?? "");
+  const access = await getEditableEvent(eventId);
+  if ("error" in access) return { error: access.error };
+  if (!uuidPattern.test(guestId)) return { error: "This guest could not be found." };
+
+  const { data: guest, error: guestError } = await access.context.supabase
+    .from("event_guests")
+    .select("id")
+    .eq("id", guestId)
+    .eq("event_id", eventId)
+    .is("archived_at", null)
+    .maybeSingle();
+  if (guestError || !guest) return { error: "This active guest could not be found." };
+
+  // The raw 256-bit token is returned once to the authorized organizer.
+  // Only its SHA-256 hash is persisted in Supabase.
+  const token = randomBytes(32).toString("base64url");
+  const tokenHash = createHash("sha256").update(token, "utf8").digest("hex");
+  const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+
+  const { data: invitationId, error } = await access.context.supabase.rpc("issue_event_invitation", {
+    p_event_id: eventId,
+    p_guest_id: guestId,
+    p_token_hash: tokenHash,
+    p_expires_at: expiresAt,
+  });
+  if (error || !invitationId) {
+    return { error: "We couldn't create this invitation. Refresh the page and try again." };
+  }
+
+  revalidatePath("/dashboard/events/" + eventId + "/people");
+  revalidatePath("/dashboard/invitations");
+  return {
+    message: "Secure invitation created. Copy the link now; the raw token is shown only once.",
+    token,
+    expiresAt,
+  };
+}
+
+export async function revokeEventInvitationAction(
+  _previous: InvitationActionState,
+  formData: FormData,
+): Promise<InvitationActionState> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const invitationId = String(formData.get("invitationId") ?? "");
+  const access = await getEditableEvent(eventId);
+  if ("error" in access) return { error: access.error };
+  if (!uuidPattern.test(invitationId)) return { error: "This invitation could not be found." };
+
+  const { data, error } = await access.context.supabase.rpc("revoke_event_invitation", {
+    p_event_id: eventId,
+    p_invitation_id: invitationId,
+  });
+  if (error || data !== true) return { error: "We couldn't revoke this invitation. It may already be inactive." };
+
+  revalidatePath("/dashboard/events/" + eventId + "/people");
+  revalidatePath("/dashboard/invitations");
+  return { message: "Invitation revoked. Its link can no longer be used." };
+}
+
+export type PublicRsvpRecord = {
+  response: "attending" | "declined" | "undecided";
+  plus_one_attending: boolean;
+  responded_at: string;
+};
+export type PublicRsvpActionState = {
+  error?: string;
+  message?: string;
+  rsvp?: PublicRsvpRecord;
+};
+
+export async function submitPublicEventRsvpAction(
+  _previous: PublicRsvpActionState,
+  formData: FormData,
+): Promise<PublicRsvpActionState> {
+  const token = String(formData.get("token") ?? "");
+  const response = String(formData.get("response") ?? "");
+  const plusOneAttending = formData.get("plusOneAttending") === "on";
+  if (!publicInvitationTokenPattern.test(token)) {
+    return { error: "This invitation is unavailable. Please ask the host for a new link." };
+  }
+  if (!["attending", "declined", "undecided"].includes(response)) {
+    return { error: "Choose an RSVP response before submitting." };
+  }
+  if (plusOneAttending && response !== "attending") {
+    return { error: "A plus-one can only be included with an attending response." };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("submit_public_event_rsvp", {
+    p_token: token,
+    p_response: response,
+    p_plus_one_attending: plusOneAttending,
+  });
+  if (error || !data || typeof data !== "object") {
+    return { error: "We couldn't save your response. Please try again." };
+  }
+  const result = data as {
+    ok?: boolean;
+    reason?: string;
+    rsvp?: PublicRsvpRecord;
+  };
+  if (!result.ok) {
+    if (result.reason === "rate_limited") {
+      return { error: "Too many changes were submitted for this invitation. Please try again in 15 minutes." };
+    }
+    return { error: "This invitation is unavailable or has expired. Please ask the host for a new link." };
+  }
+  if (!result.rsvp) return { error: "We couldn't confirm the saved response. Please refresh the invitation." };
+  return { message: "Your RSVP has been saved for the host.", rsvp: result.rsvp };
 }
