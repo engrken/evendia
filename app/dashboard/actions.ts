@@ -417,3 +417,283 @@ export async function removeEventWebsiteCoverImageAction(
   revalidatePath("/dashboard/events/" + eventId + "/website");
   return { message: "Private cover image removed." };
 }
+
+
+export type PeopleActionState = { error?: string; message?: string; inserted?: number; skipped?: number };
+const editableWorkspaceRoles = ["owner", "admin", "planner", "editor"];
+
+async function getEditableEvent(eventId: string) {
+  const context = await getCurrentUserId();
+  if (!context) return { error: "Your session has expired. Sign in again." as const };
+  if (!uuidPattern.test(eventId)) return { error: "This event could not be found." as const };
+  const { data: event, error: eventError } = await context.supabase.from("events")
+    .select("id,workspace_id,archived_at").eq("id", eventId).maybeSingle();
+  if (eventError || !event || event.archived_at) return { error: "This event is unavailable or archived." as const };
+  const { data: membership, error: membershipError } = await context.supabase.from("workspace_members")
+    .select("role").eq("workspace_id", event.workspace_id).eq("user_id", context.userId).maybeSingle();
+  if (membershipError || !membership || !editableWorkspaceRoles.includes(membership.role)) {
+    return { error: "You don't have permission to manage this event's guests." as const };
+  }
+  return { context, event };
+}
+
+function readGuestFields(formData: FormData) {
+  const firstName = String(formData.get("firstName") ?? "").trim();
+  const lastName = String(formData.get("lastName") ?? "").trim();
+  const emailValue = String(formData.get("email") ?? "").trim().toLowerCase();
+  const phoneValue = String(formData.get("phone") ?? "").trim();
+  const guestType = String(formData.get("guestType") ?? "adult");
+  const notes = String(formData.get("notes") ?? "").trim();
+  const householdId = String(formData.get("householdId") ?? "").trim() || null;
+  const plusOneAllowed = formData.get("plusOneAllowed") === "on" || formData.get("plusOneAllowed") === "true";
+  if (firstName.length < 1 || firstName.length > 100) return { error: "First name is required and must be 100 characters or fewer." as const };
+  if (lastName.length > 100) return { error: "Last name must be 100 characters or fewer." as const };
+  if (emailValue.length > 254 || (emailValue && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue))) {
+    return { error: "Enter a valid email address, or leave it blank." as const };
+  }
+  if (phoneValue.length > 40) return { error: "Phone number must be 40 characters or fewer." as const };
+  if (!["adult", "child", "vendor", "other"].includes(guestType)) return { error: "Choose a valid guest type." as const };
+  if (notes.length > 500) return { error: "Notes must be 500 characters or fewer." as const };
+  return {
+    value: {
+      first_name: firstName,
+      last_name: lastName,
+      email: emailValue || null,
+      phone: phoneValue || null,
+      guest_type: guestType,
+      plus_one_allowed: plusOneAllowed,
+      notes,
+      household_id: householdId,
+    },
+  };
+}
+
+async function validateHousehold(context: NonNullable<Awaited<ReturnType<typeof getCurrentUserId>>>, eventId: string, workspaceId: string, householdId: string | null) {
+  if (!householdId) return true;
+  if (!uuidPattern.test(householdId)) return false;
+  const { data, error } = await context.supabase.from("event_households")
+    .select("id").eq("id", householdId).eq("event_id", eventId)
+    .eq("workspace_id", workspaceId).is("archived_at", null).maybeSingle();
+  return !error && Boolean(data);
+}
+
+export async function createEventHouseholdAction(_previous: PeopleActionState, formData: FormData): Promise<PeopleActionState> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const access = await getEditableEvent(eventId);
+  if ("error" in access) return { error: access.error };
+  const name = String(formData.get("name") ?? "").trim();
+  const notes = String(formData.get("notes") ?? "").trim();
+  if (name.length < 1 || name.length > 120) return { error: "Household name is required and must be 120 characters or fewer." };
+  if (notes.length > 500) return { error: "Household notes must be 500 characters or fewer." };
+  const { error } = await access.context.supabase.from("event_households").insert({
+    event_id: access.event.id, workspace_id: access.event.workspace_id,
+    name, notes, created_by: access.context.userId, updated_by: access.context.userId,
+  });
+  if (error?.code === "23505") return { error: "An active household with that name already exists for this event." };
+  if (error) return { error: "We couldn't create this household. Please refresh and try again." };
+  revalidatePath("/dashboard/events/" + eventId + "/people");
+  return { message: "Household created." };
+}
+
+export async function updateEventHouseholdAction(_previous: PeopleActionState, formData: FormData): Promise<PeopleActionState> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const householdId = String(formData.get("householdId") ?? "");
+  const access = await getEditableEvent(eventId);
+  if ("error" in access) return { error: access.error };
+  if (!uuidPattern.test(householdId)) return { error: "This household could not be found." };
+  const name = String(formData.get("name") ?? "").trim();
+  const notes = String(formData.get("notes") ?? "").trim();
+  if (name.length < 1 || name.length > 120) return { error: "Household name is required and must be 120 characters or fewer." };
+  if (notes.length > 500) return { error: "Household notes must be 500 characters or fewer." };
+  const { data, error } = await access.context.supabase.from("event_households")
+    .update({ name, notes, updated_by: access.context.userId, updated_at: new Date().toISOString() })
+    .eq("id", householdId).eq("event_id", eventId).select("id").maybeSingle();
+  if (error?.code === "23505") return { error: "An active household with that name already exists." };
+  if (error || !data) return { error: "We couldn't update this household." };
+  revalidatePath("/dashboard/events/" + eventId + "/people");
+  return { message: "Household details saved." };
+}
+
+export async function archiveEventHouseholdAction(_previous: PeopleActionState, formData: FormData): Promise<PeopleActionState> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const householdId = String(formData.get("householdId") ?? "");
+  const access = await getEditableEvent(eventId);
+  if ("error" in access) return { error: access.error };
+  if (!uuidPattern.test(householdId)) return { error: "This household could not be found." };
+  const { data: guests, error: guestError } = await access.context.supabase.from("event_guests")
+    .select("id").eq("event_id", eventId).eq("household_id", householdId).is("archived_at", null).limit(1);
+  if (guestError) return { error: "We couldn't check this household's guest list." };
+  if (guests?.length) return { error: "Move or archive the household's active guests before archiving this household." };
+  const { data, error } = await access.context.supabase.from("event_households")
+    .update({ archived_at: new Date().toISOString(), updated_by: access.context.userId, updated_at: new Date().toISOString() })
+    .eq("id", householdId).eq("event_id", eventId).is("archived_at", null).select("id").maybeSingle();
+  if (error || !data) return { error: "We couldn't archive this household." };
+  revalidatePath("/dashboard/events/" + eventId + "/people");
+  return { message: "Household archived. Its history is retained." };
+}
+
+export async function createEventGuestAction(_previous: PeopleActionState, formData: FormData): Promise<PeopleActionState> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const access = await getEditableEvent(eventId);
+  if ("error" in access) return { error: access.error };
+  const fields = readGuestFields(formData);
+  if ("error" in fields) return { error: fields.error };
+  if (!(await validateHousehold(access.context, eventId, access.event.workspace_id, fields.value.household_id))) {
+    return { error: "Choose an active household belonging to this event." };
+  }
+  const { error } = await access.context.supabase.from("event_guests").insert({
+    ...fields.value, event_id: access.event.id, workspace_id: access.event.workspace_id,
+    created_by: access.context.userId, updated_by: access.context.userId,
+  });
+  if (error?.code === "23505") return { error: "This guest already appears in the same household with matching contact details." };
+  if (error) return { error: "We couldn't add this guest. Please check the details and try again." };
+  revalidatePath("/dashboard/events/" + eventId + "/people");
+  revalidatePath("/dashboard/guests");
+  return { message: "Guest added to the event directory." };
+}
+
+export async function updateEventGuestAction(_previous: PeopleActionState, formData: FormData): Promise<PeopleActionState> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const guestId = String(formData.get("guestId") ?? "");
+  const access = await getEditableEvent(eventId);
+  if ("error" in access) return { error: access.error };
+  if (!uuidPattern.test(guestId)) return { error: "This guest could not be found." };
+  const fields = readGuestFields(formData);
+  if ("error" in fields) return { error: fields.error };
+  if (!(await validateHousehold(access.context, eventId, access.event.workspace_id, fields.value.household_id))) {
+    return { error: "Choose an active household belonging to this event." };
+  }
+  const { data, error } = await access.context.supabase.from("event_guests")
+    .update({ ...fields.value, updated_by: access.context.userId, updated_at: new Date().toISOString() })
+    .eq("id", guestId).eq("event_id", eventId).select("id").maybeSingle();
+  if (error?.code === "23505") return { error: "Another active guest in this household already has matching name and contact details." };
+  if (error || !data) return { error: "We couldn't update this guest." };
+  revalidatePath("/dashboard/events/" + eventId + "/people");
+  return { message: "Guest details updated." };
+}
+
+async function setGuestArchived(eventId: string, guestId: string, archived: boolean): Promise<PeopleActionState> {
+  const access = await getEditableEvent(eventId);
+  if ("error" in access) return { error: access.error };
+  if (!uuidPattern.test(guestId)) return { error: "This guest could not be found." };
+  const { data, error } = await access.context.supabase.from("event_guests")
+    .update({
+      archived_at: archived ? new Date().toISOString() : null,
+      updated_by: access.context.userId, updated_at: new Date().toISOString(),
+    })
+    .eq("id", guestId).eq("event_id", eventId)
+    .select("id").maybeSingle();
+  if (error || !data) return { error: "We couldn't update this guest's archive status." };
+  revalidatePath("/dashboard/events/" + eventId + "/people");
+  return { message: archived ? "Guest archived. The audit history is retained." : "Guest restored to the active directory." };
+}
+export async function archiveEventGuestAction(_previous: PeopleActionState, formData: FormData): Promise<PeopleActionState> {
+  return setGuestArchived(String(formData.get("eventId") ?? ""), String(formData.get("guestId") ?? ""), true);
+}
+export async function restoreEventGuestAction(_previous: PeopleActionState, formData: FormData): Promise<PeopleActionState> {
+  return setGuestArchived(String(formData.get("eventId") ?? ""), String(formData.get("guestId") ?? ""), false);
+}
+
+type ImportGuestInput = {
+  firstName?: unknown; lastName?: unknown; email?: unknown; phone?: unknown;
+  household?: unknown; guestType?: unknown; plusOneAllowed?: unknown; notes?: unknown;
+};
+function cleanImportedGuest(raw: ImportGuestInput) {
+  const firstName = String(raw.firstName ?? "").trim();
+  const lastName = String(raw.lastName ?? "").trim();
+  const emailValue = String(raw.email ?? "").trim().toLowerCase();
+  const phoneValue = String(raw.phone ?? "").trim();
+  const householdName = String(raw.household ?? "").trim();
+  const guestType = String(raw.guestType ?? "adult").trim().toLowerCase() || "adult";
+  const plusValue = String(raw.plusOneAllowed ?? "").trim().toLowerCase();
+  const notes = String(raw.notes ?? "").trim();
+  if (firstName.length < 1 || firstName.length > 100 || lastName.length > 100
+    || emailValue.length > 254 || (emailValue && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(emailValue))
+    || phoneValue.length > 40 || householdName.length > 120
+    || !["adult", "child", "vendor", "other"].includes(guestType) || notes.length > 500) return null;
+  return {
+    first_name: firstName, last_name: lastName, email: emailValue || null,
+    phone: phoneValue || null, householdName, guest_type: guestType,
+    plus_one_allowed: ["true", "yes", "1"].includes(plusValue), notes,
+  };
+}
+function importDuplicateKey(firstName: string, lastName: string, householdName: string, email: string | null) {
+  return [firstName,lastName,householdName,email ?? ""].map(x=>x.trim().toLowerCase()).join("|");
+}
+
+export async function importEventGuestsAction(_previous: PeopleActionState, formData: FormData): Promise<PeopleActionState> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const access = await getEditableEvent(eventId);
+  if ("error" in access) return { error: access.error };
+  const rawRows = String(formData.get("rows") ?? "");
+  let parsed: unknown;
+  try { parsed = JSON.parse(rawRows); } catch { return { error: "The import file could not be read as CSV data." }; }
+  if (!Array.isArray(parsed) || parsed.length < 1 || parsed.length > 200) {
+    return { error: "Choose a CSV file containing between 1 and 200 guest rows." };
+  }
+  const cleaned = parsed.map((row) => cleanImportedGuest((row && typeof row === "object" ? row : {}) as ImportGuestInput));
+  if (cleaned.some(row => !row)) return { error: "Some rows have invalid names, email, phone, household, guest type, or notes. No guests were imported." };
+  const rows = cleaned as NonNullable<(typeof cleaned)[number]>[];
+
+  const { data: existingHouseholds, error: householdReadError } = await access.context.supabase.from("event_households")
+    .select("id,name").eq("event_id", eventId).is("archived_at", null);
+  if (householdReadError) return { error: "We couldn't load the current household list." };
+  const householdIds = new Map<string,string>();
+  for (const household of existingHouseholds ?? []) householdIds.set(household.name.trim().toLowerCase(), household.id);
+
+  const requestedHouseholds = [...new Set(rows.map(r=>r.householdName.trim()).filter(Boolean))];
+  const missingHouseholds = requestedHouseholds.filter(name=>!householdIds.has(name.toLowerCase()));
+  if (missingHouseholds.length) {
+    const { data: createdHouseholds, error: createHouseholdError } = await access.context.supabase.from("event_households")
+      .insert(missingHouseholds.map(name=>({
+        event_id:eventId,workspace_id:access.event.workspace_id,name,
+        created_by:access.context.userId,updated_by:access.context.userId,
+      }))).select("id,name");
+    if (createHouseholdError) return { error: createHouseholdError.code === "23505"
+      ? "A household was created at the same time. Refresh the page and retry this import."
+      : "We couldn't prepare the household groups for this import." };
+    for (const household of createdHouseholds ?? []) householdIds.set(household.name.trim().toLowerCase(),household.id);
+  }
+
+  const existingGuests: {first_name:string;last_name:string;email:string|null;household_id:string|null}[] = [];
+  let start = 0;
+  while (true) {
+    const { data: page, error } = await access.context.supabase.from("event_guests")
+      .select("first_name,last_name,email,household_id").eq("event_id",eventId)
+      .is("archived_at",null).range(start,start+999);
+    if (error) return { error: "We couldn't check the existing guest list for duplicates." };
+    existingGuests.push(...(page ?? []));
+    if (!page || page.length < 1000) break;
+    start += 1000;
+  }
+  const householdNamesById = new Map((existingHouseholds ?? []).map(h=>[h.id,h.name.trim().toLowerCase()]));
+  for (const [name,id] of householdIds) householdNamesById.set(id,name);
+  const seen = new Set(existingGuests.map(g=>importDuplicateKey(
+    g.first_name,g.last_name,householdNamesById.get(g.household_id ?? "") ?? "",g.email
+  )));
+  const payload = [];
+  let skipped = 0;
+  for (const row of rows) {
+    const key = importDuplicateKey(row.first_name,row.last_name,row.householdName,row.email);
+    if (seen.has(key)) { skipped++; continue; }
+    seen.add(key);
+    payload.push({
+      event_id:eventId,workspace_id:access.event.workspace_id,
+      household_id:row.householdName ? householdIds.get(row.householdName.toLowerCase()) ?? null : null,
+      first_name:row.first_name,last_name:row.last_name,email:row.email,phone:row.phone,
+      guest_type:row.guest_type,plus_one_allowed:row.plus_one_allowed,notes:row.notes,
+      created_by:access.context.userId,updated_by:access.context.userId,
+    });
+  }
+  if (!payload.length) {
+    return { message:"No new guests were added. Matching active records were skipped.", inserted:0, skipped };
+  }
+  const { data: inserted, error: insertError } = await access.context.supabase.from("event_guests")
+    .insert(payload).select("id");
+  if (insertError) return { error: insertError.code === "23505"
+    ? "A matching guest was added at the same time. Refresh and retry the import."
+    : "The guest import could not be completed. No guest rows were imported." };
+  revalidatePath("/dashboard/events/" + eventId + "/people");
+  revalidatePath("/dashboard/guests");
+  return { message:"Guest import complete.", inserted:inserted?.length ?? payload.length, skipped };
+}

@@ -43,7 +43,7 @@
 
 ## Milestone 5 — Guest management and invitations
 - [x] Guest and invitation preview UI with fictional data and a public-facing sample guest view.
-- [ ] Event-scoped guest/household CRUD, imports, duplicate handling, and audit history.
+- [x] Event-scoped guest and household CRUD, CSV import (200 rows max), duplicate handling, soft archival, and field-only audit history.
 - [ ] Opaque invitation tokens, expiry/revocation, and recipient-scoped access.
 - [ ] Persist RSVP with idempotency, rate limits, and privacy-safe public responses.
 - [ ] Email delivery, reminders, QR invitations, and check-in.

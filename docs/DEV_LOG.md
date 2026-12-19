@@ -147,3 +147,15 @@
 - Public media is readable by anyone with its URL after the host enables it; this behavior is disclosed beside the consent checkbox.
 - Supabase migration: `20261219113216_evendia_public_event_media`.
 - End-to-end signed-in upload/copy/unpublish testing remains a separate production acceptance check; deployment build and Storage policy checks do not substitute for a real organizer session.
+
+
+## 2026-12-19 — Private event guest and household records
+
+- Added event-scoped `event_households` and `event_guests` tables with composite household/event/workspace integrity checks, duplicate prevention, and soft-archive fields.
+- Added `event_guest_audit`, populated by a private fixed-search-path trigger. Audit entries store actor, timestamp, entity, action, and changed field names only; they do not copy guest names, contact values, or notes.
+- Enabled RLS on all three tables. Guest contact details are available only to authenticated workspace owners, admins, planners, and editors. No anonymous access or invitation/RSVP endpoint was added.
+- Added create, update, and archive flows for guests and households; added restore for archived guest records through the protected action path.
+- Added CSV import with a 1 MB file limit, 200-row cap, household creation, and duplicate skipping.
+- Replaced the event's browser-local sample guest directory with server-loaded records. Invitation pages remain explicitly disabled pending token hashing, expiry/revocation, recipient-scoped access, rate limiting, and email configuration.
+- Applied Supabase migration `20261219114219_evendia_event_guest_households`. Production database currently contains no guest or household records.
+- The next release must verify signed-in role behavior and tenant isolation before inviting users to enter real guest contact information.
