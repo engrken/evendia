@@ -24,7 +24,6 @@ export default async function EventSeatingPage({params}:{params:Promise<{eventId
   ]);
   const loadError=Boolean(chartsResult.error||tablesResult.error||guestsResult.error||rsvpsResult.error||assignmentsResult.error);
   return <>
-    <div className="back-row"><Link href={"/dashboard/events/"+encodeURIComponent(eventId)}>← Back to event workspace</Link><span>PRIVATE EVENT SEATING</span></div>
     <EventSeatingPlanner
       event={{id:event.id,title:event.title,event_date:event.event_date,venue:event.venue}}
       charts={(chartsResult.data??[]) as {id:string;name:string;width_m:number;height_m:number}[]}
