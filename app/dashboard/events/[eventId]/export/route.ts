@@ -49,7 +49,7 @@ export async function GET(_request:Request,{params}:{params:Promise<{eventId:str
   try{
     const supabase=context.supabase;
     const [
-      households,guests,invitations,rsvps,audit,website,charts,tables,assignments
+      households,guests,invitations,rsvps,audit,rsvpAudit,website,charts,tables,assignments,versions
     ]=await Promise.all([
       loadAllRows(async(from,to)=>await supabase.from("event_households")
         .select("id,name,notes,created_at,updated_at,archived_at")
@@ -65,6 +65,9 @@ export async function GET(_request:Request,{params}:{params:Promise<{eventId:str
         .eq("event_id",eventId).order("responded_at").range(from,to)),
       loadAllRows(async(from,to)=>await supabase.from("event_guest_audit")
         .select("id,entity_type,entity_id,action,changed_fields,created_at")
+        .eq("event_id",eventId).order("created_at").range(from,to)),
+      loadAllRows(async(from,to)=>await supabase.from("event_guest_rsvp_audit")
+        .select("id,guest_id,invitation_id,previous_invitation_id,action,actor_type,actor_id,previous_response,response,previous_plus_one_attending,plus_one_attending,reason,created_at")
         .eq("event_id",eventId).order("created_at").range(from,to)),
       (async()=>{
         const {data,error}=await supabase.from("event_websites")
@@ -82,11 +85,14 @@ export async function GET(_request:Request,{params}:{params:Promise<{eventId:str
       loadAllRows(async(from,to)=>await supabase.from("event_seating_assignments")
         .select("id,guest_id,table_id,seat_number,created_at,updated_at")
         .eq("event_id",eventId).order("created_at").range(from,to)),
+      loadAllRows(async(from,to)=>await supabase.from("event_seating_versions")
+        .select("id,name,snapshot,chart_count,table_count,assignment_count,created_at")
+        .eq("event_id",eventId).order("created_at").range(from,to)),
     ]);
 
     const bundle={
       format:"evendia-event-data-export",
-      schemaVersion:1,
+      schemaVersion:2,
       generatedAt:new Date().toISOString(),
       event:exportableEvent,
       records:{
@@ -95,17 +101,20 @@ export async function GET(_request:Request,{params}:{params:Promise<{eventId:str
         invitations,
         rsvps,
         guestAudit:audit,
+        rsvpAudit,
         website,
         seating:{
           rooms:charts,
           tables,
           assignments,
+          versions,
         },
       },
       exportScope:{
         includesPrivateGuestContactDetails:true,
         includesArchivedGuestAndHouseholdRecords:true,
         includesInvitationMetadata:true,
+        includesRsvpAudit:true,
         includesInvitationTokenHashes:false,
         includesRawInvitationLinks:false,
         includesUploadedMediaFiles:false,

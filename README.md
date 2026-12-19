@@ -2,31 +2,44 @@
 
 **Plan. Celebrate. Remember.**
 
-Evendia is an event-management SaaS platform designed to bring event websites, invitations, guest management, RSVPs, seating plans, and planning workflows together. The initial experience is wedding-first, with additional event types planned.
+Evendia brings event websites, guest management, private invitations, RSVP collection, and seating plans into one organizer workspace. The initial product experience is wedding-first, with additional event types on the roadmap.
 
 ## Production
 - Web app: https://evendia.vercel.app
 - Repository: https://github.com/engrken/evendia
-- Backend: dedicated Supabase project evendia-prod in Singapore.
+- Backend: dedicated Supabase project `evendia-prod` in Singapore (`ap-southeast-1`).
 
-## Product status
-Organizer password sign-in and private cloud-backed events are implemented. Events support reversible archive and restore; hard deletion is not exposed. Public account registration remains disabled pending verified custom email delivery and Auth redirect configuration. Event-specific guest directory and invitation screens are connected to cloud event records, but guest names, invitation tokens, and RSVP examples remain fictional browser-local previews. They are not shareable live invitations and do not collect or persist real guest contact data. Seating and GatherPlay modules remain demonstrations.
+## Current implementation
+- Organizer password sign-in and protected, workspace-scoped event workspaces.
+- Reversible event archival and restoration.
+- Event website builder with draft/publish controls, allowlisted public snapshots, private image uploads, and explicit consent before publishing a cover image.
+- Private event guest and household records, CSV import, soft archival, and field-only audit history.
+- Recipient-scoped invitation links using 256-bit opaque tokens, SHA-256 hashes at rest, 30-day expiry, replacement, and revocation.
+- Public RSVP collection with validation, rate limiting, seating synchronization, and an organizer RSVP change history with reason-coded overrides.
+- Event-scoped room/table seating, numbered seats, plus-one capacity validation, household group seating, named plan versions, comparison, and transactional restore.
+- Authenticated event JSON export. It includes private guest data and therefore uses a private, no-store response; it is not a full database or Storage backup.
+
+## Product boundaries and release gates
+- Invitation links are currently copied and shared manually. Automatic email, reminders, signup confirmation, and password reset delivery require separately configured SMTP and are intentionally not part of this release.
+- Public registration remains disabled until verified email delivery and Supabase Auth redirect settings are completed.
+- Uploaded media bytes are stored separately in Supabase Storage. Event JSON export does not include the file bytes.
+- GatherPlay is not connected. Cross-device multiplayer and the secure event-scoped guest handoff must be ready first.
+- Workspace collaboration, rich RSVP fields, venue objects and constraints, undo/redo, print-ready coordinator/caterer exports, retention/deletion workflow, and complete backup/restore remain on the roadmap.
 
 ## Technology
-- Next.js App Router / React / TypeScript
-- Vercel production hosting
-- Supabase PostgreSQL and Auth; private Storage buckets are planned
-- GitHub main branch as source of truth
+- Next.js App Router 16.5.3 / React 19.3.1 / TypeScript
+- Vercel production hosting, main branch deployment
+- Supabase PostgreSQL 17, Auth, and Storage
+- Node.js 24.x
 
 ## Local development
-Requirements: Node.js 24.x and npm.
-Run npm install, then npm run dev.
-Before release, run npm run typecheck and npm run build.
+Run `npm install`, then `npm run dev`.
+Before release, run `npm run typecheck` and `npm run build`.
 
 ## Release principles
-- Keep main as the production source of truth.
+- Keep `main` as the production source of truth.
 - Avoid unnecessary preview builds and database branches.
 - Never commit database credentials or private environment files.
 - Enforce tenant access at database RLS and server action boundaries.
 - Keep guest and event information private by default.
-- Do not market planned workflows as live before they are implemented and verified.
+- Do not market roadmap functionality as live until built and verified.

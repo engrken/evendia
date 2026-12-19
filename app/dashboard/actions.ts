@@ -595,6 +595,39 @@ export async function restoreEventGuestAction(_previous: PeopleActionState, form
   return setGuestArchived(String(formData.get("eventId") ?? ""), String(formData.get("guestId") ?? ""), false);
 }
 
+export async function overrideEventGuestRsvpAction(_previous: PeopleActionState, formData: FormData): Promise<PeopleActionState> {
+  const eventId=String(formData.get("eventId")??"");
+  const guestId=String(formData.get("guestId")??"");
+  const invitationId=String(formData.get("invitationId")??"");
+  const response=String(formData.get("response")??"");
+  const plusOneAttending=formData.get("plusOneAttending")==="on";
+  const reason=String(formData.get("reason")??"");
+  const allowedReasons=["host_confirmation","guest_request","manual_correction","other"];
+  const access=await getEditableEvent(eventId);
+  if("error" in access)return {error:access.error};
+  if(!uuidPattern.test(guestId)||!uuidPattern.test(invitationId))return {error:"Choose an active guest with an invitation record."};
+  if(!["attending","declined","undecided"].includes(response))return {error:"Choose a valid RSVP response."};
+  if(plusOneAttending&&response!=="attending")return {error:"A plus-one can only be recorded with an attending response."};
+  if(!allowedReasons.includes(reason))return {error:"Choose a reason for the organizer update."};
+  const {error}=await access.context.supabase.rpc("override_event_guest_rsvp",{
+    p_event_id:eventId,
+    p_guest_id:guestId,
+    p_invitation_id:invitationId,
+    p_response:response,
+    p_plus_one_attending:plusOneAttending,
+    p_reason:reason,
+  });
+  if(error){
+    if(error.code==="23514")return {error:"This guest is not allowed a plus-one for the selected RSVP response."};
+    if(error.code==="23503")return {error:"The guest or invitation is no longer available. Refresh and try again."};
+    if(error.code==="42501")return {error:"You don't have permission to change this RSVP."};
+    return {error:"We couldn't save the organizer RSVP update. No change was recorded."};
+  }
+  revalidatePath("/dashboard/events/"+eventId+"/people");
+  revalidatePath("/dashboard/events/"+eventId+"/seating");
+  return {message:"Organizer RSVP update saved and added to the event history."};
+}
+
 type ImportGuestInput = {
   firstName?: unknown; lastName?: unknown; email?: unknown; phone?: unknown;
   household?: unknown; guestType?: unknown; plusOneAllowed?: unknown; notes?: unknown;

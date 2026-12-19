@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   archiveEventGuestAction, archiveEventHouseholdAction, createEventGuestAction,
   createEventHouseholdAction, importEventGuestsAction, issueEventInvitationAction,
+  overrideEventGuestRsvpAction,
   restoreEventGuestAction, restoreEventHouseholdAction, revokeEventInvitationAction,
   updateEventGuestAction, updateEventHouseholdAction,
   type PeopleActionState,
@@ -23,7 +24,8 @@ type AuditRecord = {
   changed_fields:string[];created_at:string;
 };
 type InvitationRecord = {id:string;guest_id:string;expires_at:string;revoked_at:string|null;created_at:string;is_active:boolean};
-type GuestRsvpRecord = {guest_id:string;response:"attending"|"declined"|"undecided";plus_one_attending:boolean;responded_at:string};
+type GuestRsvpRecord = {guest_id:string;invitation_id:string;response:"attending"|"declined"|"undecided";plus_one_attending:boolean;responded_at:string};
+type RsvpAuditRecord = {id:number;guest_id:string;invitation_id:string;previous_invitation_id:string|null;action:"created"|"updated";actor_type:"guest"|"organizer"|"system";actor_id:string|null;previous_response:"attending"|"declined"|"undecided"|null;response:"attending"|"declined"|"undecided";previous_plus_one_attending:boolean|null;plus_one_attending:boolean;reason:"host_confirmation"|"guest_request"|"manual_correction"|"other"|null;created_at:string};
 type EventSummary = {id:string;name:string;date:string;venue:string};
 type RsvpFilter = "all" | "awaiting" | GuestRsvpRecord["response"];
 
@@ -157,7 +159,30 @@ function InvitationControl({eventId,guestId,invitations}:{eventId:string;guestId
   </div>;
 }
 
-function GuestRow({eventId,guest,households,invitations,rsvp}:{eventId:string;guest:GuestRecord;households:HouseholdRecord[];invitations:InvitationRecord[];rsvp?:GuestRsvpRecord}) {
+function RsvpOverrideForm({eventId,guest,invitationId,rsvp}:{eventId:string;guest:GuestRecord;invitationId:string;rsvp?:GuestRsvpRecord}) {
+  const router=useRouter();
+  const [state,action,pending]=useActionState(overrideEventGuestRsvpAction,{});
+  const [response,setResponse]=useState<"attending"|"declined"|"undecided">(rsvp?.response??"attending");
+  const [plusOne,setPlusOne]=useState(rsvp?.plus_one_attending??false);
+  useEffect(()=>{if(state.message)router.refresh();},[state.message,router]);
+  return <form action={action} className="people-rsvp-override-form">
+    <input type="hidden" name="eventId" value={eventId}/>
+    <input type="hidden" name="guestId" value={guest.id}/>
+    <input type="hidden" name="invitationId" value={invitationId}/>
+    <label>Organizer response<select name="response" value={response} onChange={event=>{const next=event.target.value as typeof response;setResponse(next);if(next!=="attending")setPlusOne(false);}}>
+      <option value="attending">Attending</option><option value="declined">Declined</option><option value="undecided">Undecided</option>
+    </select></label>
+    <label className="people-check"><input type="checkbox" name="plusOneAttending" checked={plusOne} disabled={!guest.plus_one_allowed||response!=="attending"} onChange={event=>setPlusOne(event.target.checked)}/> Plus-one attending</label>
+    <label>Reason for update<select name="reason" defaultValue="host_confirmation">
+      <option value="host_confirmation">Confirmed directly with host</option><option value="guest_request">Guest requested a change</option><option value="manual_correction">Correct a previous entry</option><option value="other">Other</option>
+    </select></label>
+    <button type="submit" disabled={pending}>{pending?"Saving…":"Save organizer update"}</button>
+    <small>Organizer changes are recorded in the RSVP history and keep seating synchronized.</small>
+    <Status state={state}/>
+  </form>;
+}
+
+function GuestRow({eventId,guest,households,invitations,rsvp,showOverride}:{eventId:string;guest:GuestRecord;households:HouseholdRecord[];invitations:InvitationRecord[];rsvp?:GuestRsvpRecord;showOverride:boolean}) {
   const router=useRouter();
   const [updateState,updateAction,updatePending]=useActionState(updateEventGuestAction,{});
   const [archiveState,archiveAction,archivePending]=useActionState(archiveEventGuestAction,{});
@@ -199,6 +224,7 @@ function GuestRow({eventId,guest,households,invitations,rsvp}:{eventId:string;gu
     <div className="people-guest-invitation">
       <InvitationControl eventId={eventId} guestId={guest.id} invitations={invitations}/>
       {rsvp?<div className="people-guest-rsvp"><small>GUEST RSVP</small><strong className={"rsvp-status status-"+(rsvp.response==="attending"?"confirmed":rsvp.response==="declined"?"declined":"pending")}>{rsvp.response==="attending"?"Attending":rsvp.response==="declined"?"Declined":"Undecided"}{rsvp.plus_one_attending?" · +1":""}</strong><time dateTime={rsvp.responded_at}>{new Intl.DateTimeFormat("en",{dateStyle:"medium",timeStyle:"short"}).format(new Date(rsvp.responded_at))}</time></div>:<div className="people-guest-rsvp"><small>GUEST RSVP</small><span>Awaiting response</span></div>}
+      {showOverride?(invitations.find(item=>item.guest_id===guest.id)?<RsvpOverrideForm eventId={eventId} guest={guest} invitationId={invitations.find(item=>item.guest_id===guest.id)!.id} rsvp={rsvp}/>:<p className="people-empty-inline">Create an invitation link before recording an organizer RSVP update.</p>):null}
     </div>
   </article>;
 }
@@ -300,7 +326,7 @@ function GuestCsvImport({eventId}:{eventId:string}) {
   </section>;
 }
 
-export function EventPeopleManager({event,guests,households,archivedGuests,archivedHouseholds,invitations,rsvps,audit,tab}:{event:EventSummary;guests:GuestRecord[];households:HouseholdRecord[];archivedGuests:GuestRecord[];archivedHouseholds:HouseholdRecord[];invitations:InvitationRecord[];rsvps:GuestRsvpRecord[];audit:AuditRecord[];tab:"guests"|"invitations"}) {
+export function EventPeopleManager({event,guests,households,archivedGuests,archivedHouseholds,invitations,rsvps,audit,rsvpAudit,tab}:{event:EventSummary;guests:GuestRecord[];households:HouseholdRecord[];archivedGuests:GuestRecord[];archivedHouseholds:HouseholdRecord[];invitations:InvitationRecord[];rsvps:GuestRsvpRecord[];audit:AuditRecord[];rsvpAudit:RsvpAuditRecord[];tab:"guests"|"invitations"}) {
   const router=useRouter();
   const [guestState,guestAction,guestPending]=useActionState(createEventGuestAction,{});
   const [householdState,householdAction,householdPending]=useActionState(createEventHouseholdAction,{});
@@ -407,7 +433,7 @@ export function EventPeopleManager({event,guests,households,archivedGuests,archi
         <button type="button" className="people-rsvp-export" onClick={()=>downloadRsvpCsv(event,guests,invitations,rsvpByGuest)}>Export RSVP CSV</button>
       </div>:null}
       {tab==="invitations"?<p className="people-rsvp-export-note">The export includes guest names, RSVP choices, plus-one status, response times, and invitation status. Contact details and private notes are excluded.</p>:null}
-      {filtered.length?filtered.map(g=><GuestRow key={g.id} eventId={event.id} guest={g} households={households} invitations={invitations} rsvp={rsvpByGuest.get(g.id)}/>):<div className="empty-state"><h3>{guests.length?"No guests match this view":"No guests have been added"}</h3><p>{guests.length?"Change the search term or RSVP filter to see more guests.":"Add your first guest or import a CSV to begin this event's private directory."}</p></div>}
+      {filtered.length?filtered.map(g=><GuestRow key={g.id} eventId={event.id} guest={g} households={households} invitations={invitations} rsvp={rsvpByGuest.get(g.id)} showOverride={tab==="invitations"}/>):<div className="empty-state"><h3>{guests.length?"No guests match this view":"No guests have been added"}</h3><p>{guests.length?"Change the search term or RSVP filter to see more guests.":"Add your first guest or import a CSV to begin this event's private directory."}</p></div>}
     </section>
 
     {tab==="guests"?<>
@@ -417,6 +443,25 @@ export function EventPeopleManager({event,guests,households,archivedGuests,archi
       {archivedGuests.map(g=><ArchivedGuestRow key={g.id} eventId={event.id} guest={g}/>)}
     </details>:null}
     </>:null}
+
+    {tab==="invitations"?<section className="people-table-panel people-audit-panel people-rsvp-audit-panel">
+      <div className="people-panel-heading"><div><span className="dash-eyebrow">RESPONSE HISTORY</span><h2>RSVP change history</h2></div><span>Latest {rsvpAudit.length} changes</span></div>
+      {rsvpAudit.length?<ol>{rsvpAudit.map(item=>{
+        const guest=guests.find(entry=>entry.id===item.guest_id);
+        const guestLabel=guest?(guest.first_name+" "+guest.last_name).trim():"Archived or unavailable guest";
+        const actorLabel=item.actor_type==="guest"?"Guest response":item.actor_type==="organizer"?"Organizer override":"System update";
+        const reasonLabel=item.reason?item.reason.replaceAll("_"," "):null;
+        const before=item.previous_response?(item.previous_response+(item.previous_plus_one_attending?" · +1":"")):"No previous response";
+        const after=item.response+(item.plus_one_attending?" · +1":"");
+        return <li key={item.id}>
+          <span><strong>{guestLabel}</strong> · {actorLabel}</span>
+          <small>{before} → {after}{reasonLabel?" · "+reasonLabel:""}</small>
+          <time dateTime={item.created_at}>{new Intl.DateTimeFormat("en",{dateStyle:"medium",timeStyle:"short"}).format(new Date(item.created_at))}</time>
+        </li>;
+      })}</ol>:<p className="people-empty-inline">Guest replies and organizer corrections will appear here.</p>}
+      <div className="people-panel-footer">History records RSVP values and the type of actor. It does not duplicate guest contact details or private notes.</div>
+    </section>:null}
+
     {tab==="guests"?<>
     <section className="people-table-panel people-audit-panel">
       <div className="people-panel-heading"><div><span className="dash-eyebrow">CHANGE HISTORY</span><h2>Recent activity</h2></div><span>Last {audit.length} records</span></div>

@@ -1,56 +1,60 @@
-# Evendia — Architecture Decisions
+# Evendia — Current Architecture Decisions
+
+This file describes the deployed system. Earlier browser-only prototypes are retained in Git history, not as current product behavior.
 
 ## ADR-001 — Separate application and data ownership
 **Status:** Accepted
 
-Evendia has its own GitHub repository, Vercel project, and production hostname. Do not reuse SAGA Portal, ROAM PH, CLEAR, PerQuest, or GatherPlay application databases.
+Evendia has its own GitHub repository, Vercel project, production hostname, and Supabase project. Do not reuse SAGA Portal, ROAM PH, CLEAR, PerQuest, or GatherPlay application databases.
 
-## ADR-002 — Database provisioning through Vercel Marketplace remains an alternative
-**Status:** Open
+## ADR-002 — Supabase is the Evendia backend
+**Status:** Accepted
 
-The connected Neon organization is managed by Vercel Marketplace. Direct Neon API project creation was rejected with: action restricted, organization is managed by Vercel. The installed Vercel integration exposes its product configuration but not the resource-creation operation in the available tool surface. Do not bypass this ownership boundary.
+Supabase PostgreSQL stores workspace, event, website, guest, household, invitation, RSVP, audit, and seating records. Supabase Auth authenticates organizers. Supabase Storage holds binary assets. The production project is `evendia-prod` in Singapore (`ap-southeast-1`).
 
-## ADR-003 — Browser-only organizer preview
-**Status:** Accepted as temporary product-preview behavior
+## ADR-003 — Tenant and event authorization
+**Status:** Accepted
 
-Event creation in the current preview stores event drafts in the visitor's browser local storage. It is not cloud-backed, synchronized, private-account scoped, or available to guests on another device. The UI must display this limitation prominently. The preview must not collect real guest data, passwords, payment details, or other sensitive information.
+- Organizer identity is verified server-side with `auth.getClaims()`.
+- Every public application table has RLS enabled.
+- Event reads and writes are scoped to workspace membership and allowed roles.
+- Owner/admin/planner/editor roles can manage guests, invitations, RSVPs, and seating. Viewers do not receive private guest contact access.
+- Public invitation and website functions return narrow allowlisted data. Private helpers use fixed search paths; direct public/anonymous access to private business tables is denied.
 
-## ADR-004 — Isolated Supabase project is the proposed application backend
-**Status:** Pending user organization selection
+## ADR-004 — Guest and invitation privacy
+**Status:** Accepted
 
-The only Supabase organization visible to the connected account is GatherPlay. A cost lookup for a new project returned $0/month under the current plan. Creating an Evendia project inside that organization creates a distinct Supabase project/database; it does not reuse GatherPlay's existing database tables. The project has not been created.
+- Guest and household contact details are private event-scoped records.
+- Invitation links use 256-bit random bearer tokens; only SHA-256 hashes are stored.
+- Public invitation resolution returns only the invited guest's permitted display data and approved event details.
+- RSVP writes are validated, idempotent, rate-limited, and synchronized with seating.
+- Guest/household audit and RSVP audit store changed values/field names needed for traceability without copying email, phone, or private notes.
+- Invitation links are manually shared. No email/SMTP feature is enabled.
 
-Before provisioning:
-- Confirm the target organization is GatherPlay.
-- Use @supabase/ssr and @supabase/supabase-js for cookie-based Next.js Auth.
-- Use RLS on all tenant-owned tables in exposed schemas.
-- Keep the Supabase secret key server-only; expose only the publishable key.
-- Verify signup, login, logout, reload, protected routes, and tenant isolation before enabling real guest records.
+## ADR-005 — Event media visibility
+**Status:** Accepted
 
-The organizer, guest-list, and seating pages currently use fictional sample data only.
+Uploaded event media is private by default. A selected cover image is copied to the public media bucket only after explicit host consent. Public published snapshots contain only approved public fields and the public media path. Event data JSON export does not include image bytes.
 
-## ADR-005 — Browser-local persistence for the seating prototype
-**Status:** Accepted for prototype only
+## ADR-006 — Seating plan integrity and recoverability
+**Status:** Accepted
 
-The seating demonstration stores its fictional table layout and guest assignments in versioned browser local storage so the demo can be resumed after a refresh on the same browser/device. Restored data is validated against the demo roster, supported table shapes, capacity choices, assignment uniqueness, and the table limit. Invalid or unreadable stored state falls back to the initial sample plan.
+Seating is event-scoped and validates capacity, numbered seat overlap, plus-ones, household grouping, and RSVP changes in database triggers/functions. Named versions capture room/table configuration and assignments, exclude guest names/contact details, compare against the current plan, and restore transactionally with a safety copy.
 
-This is not cloud persistence, account storage, a backup, or a supported way to store real guest information. The UI must state that the data remains in the current browser and is not synchronized or shared. Production seating persistence remains blocked on dedicated backend provisioning, authenticated organizer identity, tenant/event authorization, and server-side validation.
+## ADR-007 — GatherPlay remains a separate product
+**Status:** Accepted
 
-## ADR-006 — Tokenized guest invitation experience
-**Status:** Accepted for product direction; demo route only implemented
+Evendia owns events, guests, invitations, consent, and RSVPs. GatherPlay owns game sessions, player state, realtime events, and game outcomes. Integration requires server-backed GatherPlay rooms and a one-use, event-scoped guest handoff. No shared database, service-role key in the browser, organizer-cookie sharing, or unnecessary guest PII transfer.
 
-A guest invitation must be reachable from a dedicated public route and should not require a guest account. Production invitation links will use high-entropy opaque tokens, store only token hashes, and be revocable and event/recipient scoped. Public event details are allowlisted; PII and database identifiers do not appear in URLs. The current sample route uses a fixed public fixture and simulated RSVP state only. Live token issuance, email delivery, and RSVP persistence are blocked on backend provisioning and authorization testing.
+## ADR-008 — Email and public registration gate
+**Status:** Accepted
 
-## ADR-007 — Evendia and GatherPlay are separate products with a secure game handoff
-**Status:** Accepted as future integration direction
+Public registration remains disabled until verified email delivery and Supabase Auth redirect configuration have been tested. Manual invitation-link copying is supported; automated email is not. This gate is intentionally excluded from the current development scope.
 
-Evendia owns event, guest, invitation, consent, and RSVP records. GatherPlay owns game sessions, player state, realtime events, and game outcomes. Integration should use authenticated server-to-server APIs and a short-lived, one-use assertion/code scoped to an event, guest pseudonymous reference, session, audience, and join permission. No shared database, service-role key in the browser, organizer cookie sharing, or unnecessary guest PII transfer is allowed.
+## Known operational gaps
 
-The current GatherPlay Human Bingo source in engrken/connect is a browser-local same-browser preview; its README says cross-device play requires backend and realtime work. It is therefore a prerequisite, not a currently available integration. Evendia's guest page should reveal an optional Join game action only when an authorized organizer opens an event-linked session in a future release.
-
-## ADR-008 — Event-specific organizer workspace remains browser-local
-**Status:** Accepted for prototype
-
-Each locally created event has an event-specific organizer workspace route at `/dashboard/events/{eventId}`. Event name, type, date, and venue can be edited through the same browser-local event store. Creating an event opens its workspace. The event list and upcoming-event list link to that workspace.
-
-The workspace links to the existing guest, invitation, seating, and games previews for exploration, but those pages still use shared fictional/demo content and are not filtered by the selected event. The UI must state this limitation. Do not use this flow for real guest information, invitation delivery, RSVPs, or game sessions. Event-specific module persistence and authorization remain gated on a dedicated backend and authenticated tenant/event ownership.
+- Event JSON export is not a complete backup: it does not contain uploaded media bytes or a full database recovery plan.
+- Retention/deletion requests and full backup/restore procedures need to be defined and tested.
+- Workspace collaboration and member invitation are not yet available.
+- Rich RSVP fields, multi-function invitations, venue objects/constraints, undo/redo, and print-ready coordinator/caterer exports remain on the roadmap.
+- A signed-in organizer end-to-end production test is still required because production has no organizer account.

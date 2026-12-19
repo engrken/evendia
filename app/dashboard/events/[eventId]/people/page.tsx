@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { getCurrentEvent, getCurrentUserId } from "@/lib/supabase/data";
 import { EventPeopleManager } from "./people-manager";
+import { loadAllRows } from "@/lib/supabase/pagination";
 
 export default async function EventPeoplePage({ params, searchParams }: {
   params: Promise<{ eventId: string }>;
@@ -20,28 +21,31 @@ export default async function EventPeoplePage({ params, searchParams }: {
     return <div className="dash-page"><div className="people-preview-alert"><span>🔒</span><p><strong>Guest details are restricted.</strong> Your workspace role does not include access to guest names or contact information. Ask an owner, admin, planner, or editor to manage the guest directory.</p></div></div>;
   }
 
-  const [guestResult, householdResult, archivedGuestResult, archivedHouseholdResult, auditResult, invitationResult, rsvpResult] = await Promise.all([
-    context.supabase.from("event_guests")
+  const [guestResult, householdResult, archivedGuestResult, archivedHouseholdResult, auditResult, invitationResult, rsvpResult, rsvpAuditResult] = await Promise.all([
+    loadAllRows(async(from,to)=>await context.supabase.from("event_guests")
       .select("id,household_id,first_name,last_name,email,phone,guest_type,plus_one_allowed,notes,created_at")
-      .eq("event_id", eventId).is("archived_at", null).order("last_name").order("first_name"),
-    context.supabase.from("event_households")
-      .select("id,name,notes,created_at").eq("event_id", eventId).is("archived_at", null).order("name"),
-    context.supabase.from("event_guests")
+      .eq("event_id",eventId).is("archived_at",null).order("last_name").order("first_name").order("id").range(from,to)),
+    loadAllRows(async(from,to)=>await context.supabase.from("event_households")
+      .select("id,name,notes,created_at").eq("event_id",eventId).is("archived_at",null).order("name").order("id").range(from,to)),
+    loadAllRows(async(from,to)=>await context.supabase.from("event_guests")
       .select("id,household_id,first_name,last_name,email,phone,guest_type,plus_one_allowed,notes,created_at")
-      .eq("event_id", eventId).not("archived_at", "is", null).order("archived_at", { ascending: false }).limit(100),
-    context.supabase.from("event_households")
-      .select("id,name,notes,created_at").eq("event_id", eventId).not("archived_at", "is", null).order("archived_at", { ascending: false }).limit(100),
+      .eq("event_id",eventId).not("archived_at","is",null).order("archived_at",{ascending:false}).order("id").range(from,to)),
+    loadAllRows(async(from,to)=>await context.supabase.from("event_households")
+      .select("id,name,notes,created_at").eq("event_id",eventId).not("archived_at","is",null).order("archived_at",{ascending:false}).order("id").range(from,to)),
     context.supabase.from("event_guest_audit")
       .select("id,entity_type,entity_id,action,changed_fields,created_at")
-      .eq("event_id", eventId).order("created_at", { ascending: false }).limit(25),
-    context.supabase.from("event_invitations")
+      .eq("event_id",eventId).order("created_at",{ascending:false}).limit(25),
+    loadAllRows(async(from,to)=>await context.supabase.from("event_invitations")
       .select("id,guest_id,expires_at,revoked_at,created_at")
-      .eq("event_id", eventId).order("created_at", { ascending: false }).limit(1000),
-    context.supabase.from("event_guest_rsvps")
-      .select("guest_id,response,plus_one_attending,responded_at")
-      .eq("event_id", eventId),
+      .eq("event_id",eventId).order("created_at",{ascending:false}).order("id").range(from,to)),
+    loadAllRows(async(from,to)=>await context.supabase.from("event_guest_rsvps")
+      .select("guest_id,invitation_id,response,plus_one_attending,responded_at")
+      .eq("event_id",eventId).order("guest_id").range(from,to)),
+    context.supabase.from("event_guest_rsvp_audit")
+      .select("id,guest_id,invitation_id,previous_invitation_id,action,actor_type,actor_id,previous_response,response,previous_plus_one_attending,plus_one_attending,reason,created_at")
+      .eq("event_id",eventId).order("created_at",{ascending:false}).limit(50),
   ]);
-  const loadError = guestResult.error || householdResult.error || archivedGuestResult.error || archivedHouseholdResult.error || auditResult.error || invitationResult.error || rsvpResult.error;
+  const loadError = guestResult.error || householdResult.error || archivedGuestResult.error || archivedHouseholdResult.error || auditResult.error || invitationResult.error || rsvpResult.error || rsvpAuditResult.error;
   if (loadError) {
     return <div className="dash-page"><p className="people-action-error" role="alert">We couldn't load this event's guest records. Please refresh and try again.</p></div>;
   }
@@ -57,6 +61,7 @@ export default async function EventPeoplePage({ params, searchParams }: {
     }))}
     rsvps={rsvpResult.data??[]}
     audit={auditResult.data??[]}
+    rsvpAudit={rsvpAuditResult.data??[]}
     tab={tab === "invitations" ? "invitations" : "guests"}
   />;
 }

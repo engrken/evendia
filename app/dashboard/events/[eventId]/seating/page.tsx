@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getCurrentEvent, getCurrentUserId } from "@/lib/supabase/data";
 import { EventSeatingPlanner } from "./seating-planner";
+import { loadAllRows } from "@/lib/supabase/pagination";
 
 const editableRoles=["owner","admin","planner","editor"];
 
@@ -15,13 +16,13 @@ export default async function EventSeatingPage({params}:{params:Promise<{eventId
   if(membershipError||!membership||!editableRoles.includes(membership.role))notFound();
 
   const [chartsResult,tablesResult,guestsResult,householdsResult,rsvpsResult,assignmentsResult,versionsResult]=await Promise.all([
-    context.supabase.from("event_seating_charts").select("id,name,width_m,height_m").eq("event_id",eventId).order("created_at"),
-    context.supabase.from("event_seating_tables").select("id,chart_id,name,shape,capacity,position_x,position_y").eq("event_id",eventId).order("created_at"),
-    context.supabase.from("event_guests").select("id,first_name,last_name,guest_type,plus_one_allowed,household_id").eq("event_id",eventId).is("archived_at",null).order("first_name").limit(3000),
-    context.supabase.from("event_households").select("id,name").eq("event_id",eventId).is("archived_at",null).order("name"),
-    context.supabase.from("event_guest_rsvps").select("guest_id,response,plus_one_attending").eq("event_id",eventId),
-    context.supabase.from("event_seating_assignments").select("id,guest_id,table_id,seat_number").eq("event_id",eventId),
-    context.supabase.from("event_seating_versions").select("id,name,created_at,chart_count,table_count,assignment_count,snapshot").eq("event_id",eventId).order("created_at",{ascending:false}).limit(50),
+    loadAllRows(async(from,to)=>await context.supabase.from("event_seating_charts").select("id,name,width_m,height_m").eq("event_id",eventId).order("created_at").order("id").range(from,to)),
+    loadAllRows(async(from,to)=>await context.supabase.from("event_seating_tables").select("id,chart_id,name,shape,capacity,position_x,position_y").eq("event_id",eventId).order("created_at").order("id").range(from,to)),
+    loadAllRows(async(from,to)=>await context.supabase.from("event_guests").select("id,first_name,last_name,guest_type,plus_one_allowed,household_id").eq("event_id",eventId).is("archived_at",null).order("first_name").order("id").range(from,to)),
+    loadAllRows(async(from,to)=>await context.supabase.from("event_households").select("id,name").eq("event_id",eventId).is("archived_at",null).order("name").order("id").range(from,to)),
+    loadAllRows(async(from,to)=>await context.supabase.from("event_guest_rsvps").select("guest_id,response,plus_one_attending").eq("event_id",eventId).order("guest_id").range(from,to)),
+    loadAllRows(async(from,to)=>await context.supabase.from("event_seating_assignments").select("id,guest_id,table_id,seat_number").eq("event_id",eventId).order("created_at").order("id").range(from,to)),
+    loadAllRows(async(from,to)=>await context.supabase.from("event_seating_versions").select("id,name,created_at,chart_count,table_count,assignment_count,snapshot").eq("event_id",eventId).order("created_at",{ascending:false}).order("id").range(from,to)),
   ]);
   const loadError=Boolean(chartsResult.error||tablesResult.error||guestsResult.error||householdsResult.error||rsvpsResult.error||assignmentsResult.error||versionsResult.error);
   return <>

@@ -18,13 +18,9 @@
 Use a modular monolith initially. Keep domain logic separated without premature microservices.
 
 ## 3. Database foundation
-The dedicated Supabase database contains:
-- `profiles`: private organizer profile row keyed to `auth.users`.
-- `workspaces`: planner tenant.
-- `workspace_members`: membership and role.
-- `events`: workspace-owned event records.
+The dedicated Supabase database contains profiles, workspaces, workspace members, events, event websites, event households, event guests, invitation records, canonical RSVP rows, guest/household audit history, RSVP audit history, and event-scoped seating charts, tables, assignments, and named seating versions.
 
-RLS is enabled on every current public application table. New Auth users receive a private profile through an Auth trigger. Display-name metadata is used for presentation only, never authorization.
+RLS is enabled on all 15 public application tables. New Auth users receive a private profile through an Auth trigger. Display-name metadata is used for presentation only, never authorization. Private event media and the separate host-consented public cover-media bucket are configured in Supabase Storage.
 
 ## 4. Workspace creation and tenant access
 - Dashboard routes require a validated Supabase session.
@@ -33,7 +29,7 @@ RLS is enabled on every current public application table. New Auth users receive
 - Public `create_workspace` is a `SECURITY INVOKER` function, granted only to `authenticated` and denied to `anon`.
 - A database trigger assigns the authenticated creator as the initial workspace owner in the same transaction.
 - The trigger function is stored in the non-exposed `private` schema, uses a fixed empty search path, validates `auth.uid()`, and has no API execute grant.
-- Workspace membership editing/invites are not available yet; users cannot add arbitrary members through the client.
+- Workspace membership editing/invites are not available yet; users cannot add arbitrary members through the client. Collaboration remains a roadmap item.
 - A two-account SQL test confirmed account A cannot read or update account B's event.
 
 ## 5. Organizer authentication
@@ -45,13 +41,13 @@ RLS is enabled on every current public application table. New Auth users receive
 ## 6. Event data
 Event records are created and updated by server actions after validating the authenticated identity and submitted fields. The database re-checks membership roles through RLS. Event types are constrained to wedding, birthday, corporate, social, conference, or other; event status is draft, published, completed, or cancelled.
 
-## 7. Guest and RSVP privacy
-- An event owns its guest list.
-- Invitation recipients are scoped to one guest and event/function.
-- A guest response is scoped to a recipient-specific verified response token/session.
-- Public event pages expose only deliberately allowlisted fields.
-- RSVP changes update canonical records and create audit history.
-- No real guest PII is to be stored until tenant isolation, invitation lifecycle, rate limits, retention, and audit checks pass.
+## 7. Guest, invitation, and RSVP privacy
+- Event guests and households are persisted in event/workspace-scoped tables. Guest contact details are visible only to authenticated owner/admin/planner/editor roles.
+- Guest and household changes record actor, timestamp, entity, action, and changed field names without copying contact values or notes.
+- Invitation recipients are scoped to one guest and event. Opaque 256-bit tokens are stored as SHA-256 hashes only; public pages return an allowlisted payload, rate-limit submissions, and do not reveal database IDs or contact details.
+- Public RSVP changes upsert one canonical response per guest, reject unauthorized plus-ones, and synchronize seating. RSVP history records guest, organizer, or system actor type, before/after response, plus-one status, invitation reference, and reason-coded organizer corrections.
+- Organizer corrections use a checked database function and are audited. Public links remain manually shared until email delivery is separately enabled.
+- Public event pages expose only deliberately allowlisted fields. Guest details remain private by default.
 
 ## 8. Security baseline
 - Secure, HTTP-only, same-site session cookies.
@@ -60,13 +56,13 @@ Event records are created and updated by server actions after validating the aut
 - No service-role or secret API key is present in browser code or public Vercel variables.
 - Keep uploaded assets private by default; use short-lived signed URLs.
 - Apply rate limits to login, RSVP, check-in, and public submission endpoints.
-- Maintain audit history for role changes, invitation issuance, RSVP overrides, and seating publication.
+- Guest/household and RSVP changes are audited. Workspace membership/role changes and granular seating-operation history remain open requirements before broader collaboration is enabled.
 
 ## 9. Storage and integration decisions
-Supabase is the single backend provider for Evendia: Postgres for structured records, Auth for organizers, and Storage for binary assets. Use private buckets by default. The Evendia project is separate from GatherPlay; no GatherPlay database or credentials are reused.
+Supabase is the single backend provider for Evendia: Postgres for structured records, Auth for organizers, and Storage for binary assets. The `evendia-event-media` bucket is private. Selected cover images may be copied to `evendia-public-event-media` only after explicit host consent; the public site reads only the allowlisted published path. Event JSON export does not include media bytes, so it is not a complete storage backup. The Evendia project is separate from GatherPlay; no GatherPlay database or credentials are reused.
 
 ## 10. Guest invitation token model
-Production invitations use high-entropy opaque tokens (at least 256 bits of cryptographic randomness), with only token hashes and event/recipient/expiry/revocation metadata stored server-side. Never put guest PII or sequential IDs in URLs. Resolve tokens server-side with allowlisted output, rate limits, non-enumerable errors, and idempotent RSVP writes. Existing sample invitation routes are design fixtures, not secure shareable invitations.
+The production invitation route `/i/[token]` uses high-entropy opaque tokens (256 bits of cryptographic randomness), with only token hashes and event/recipient/expiry/revocation metadata stored server-side. Never put guest PII or sequential IDs in URLs. Tokens are resolved server-side with allowlisted output, rate limits, non-enumerable errors, and idempotent RSVP writes. Organizers copy links manually. Automatic email is disabled until SMTP is configured; the same-browser preview route remains separate from real invitations.
 
 ## 11. GatherPlay integration boundary
 Evendia owns workspaces, events, guests, invitations, RSVP, and organizer permissions. GatherPlay owns its game catalogue, rooms, realtime state, player participation, and game results. Integration requires server-backed GatherPlay rooms, realtime cross-device sync, and a stable authenticated launch API. Use a short-lived one-use server-side guest handoff scoped to an event and session.
@@ -74,6 +70,8 @@ Evendia owns workspaces, events, guests, invitations, RSVP, and organizer permis
 ## 12. Operations
 - Keep `main` as production source of truth; avoid unnecessary preview builds.
 - Prefer bounded database work and small releases.
+- The repository migration filenames must match the versions recorded in the production Supabase migration ledger before running the CLI against production.
+- Event JSON export provides data portability, not a complete database-and-object-storage backup. A tested full backup/restore and retention/deletion procedure remains required before onboarding real customers.
 - Run type checks and production build before deployment where possible.
-- Verify deployment status, route access behavior, and runtime logs after release.
+- Verify deployment status, route access behavior, Supabase security findings, and runtime logs after release.
 - Record commit and deployment identifiers in the development log.

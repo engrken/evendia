@@ -259,3 +259,13 @@
 - Added named save, current-vs-saved comparison, transactional restore, automatic pre-restore safety copy, and saved-version deletion controls.
 - Restore validates that referenced guests remain active and non-declined; failed restores roll back as one transaction.
 - A 50-version per-event limit bounds history growth. Email, SMTP, auth registration, and GatherPlay remain unchanged.
+
+
+## 2026-12-19 — RSVP audit history and organizer corrections
+
+- Added an event-scoped RSVP audit table recording initial submissions and material response changes, before/after response and plus-one values, invitation references, actor type, and timestamp. It does not duplicate guest contact details.
+- Public bearer-link submissions are explicitly marked as guest-originated, including when a guest opens the link in a browser with an organizer session cookie.
+- Added a role-checked organizer override function with required reason codes. Each correction is recorded as an organizer action and continues through the seating synchronization trigger.
+- Added organizer override controls and an RSVP history view to the invitation register.
+- Added RSVP history and saved seating versions to the authenticated event JSON export (schema version 2).
+- Supabase RLS and execute grants verified; no test events, guests, invitations, or RSVP rows were created.

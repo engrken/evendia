@@ -1,0 +1,5 @@
+create index event_guest_rsvp_audit_workspace_idx on public.event_guest_rsvp_audit(workspace_id);
+create index event_guest_rsvp_audit_actor_idx on public.event_guest_rsvp_audit(actor_id);
+create index event_guest_rsvp_audit_guest_event_workspace_idx on public.event_guest_rsvp_audit(guest_id,event_id,workspace_id);
+create index event_guest_rsvp_audit_invitation_event_workspace_idx on public.event_guest_rsvp_audit(invitation_id,event_id,workspace_id);
+create index event_guest_rsvp_audit_previous_invitation_event_workspace_idx on public.event_guest_rsvp_audit(previous_invitation_id,event_id,workspace_id);
