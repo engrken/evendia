@@ -1,6 +1,6 @@
 "use client";
 import { useActionState } from "react";
-import { saveEventWebsiteAction,publishEventWebsiteAction,unpublishEventWebsiteAction } from "../../actions";
+import { saveEventWebsiteAction,publishEventWebsiteAction,unpublishEventWebsiteAction } from "../../../actions";
 import type { EventRecord } from "@/lib/supabase/types";
 
 type Website= {slug:string;template_key:string;site_title:string;headline:string;host_names:string|null;welcome_message:string;show_event_date:boolean;show_venue:boolean;status:string;published_slug:string|null};
