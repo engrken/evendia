@@ -334,3 +334,27 @@
 
 ### Remaining test gap
 - This suite is a baseline regression layer, not a complete system/authorization test suite. Authenticated tenant isolation, public invitation submission, organizer RSVP correction, real Storage media retrieval, and an end-to-end full backup/restore rehearsal remain separate acceptance gates.
+
+
+## 2026-12-20 — Private seating reports and print-to-PDF exports
+
+**Outcome:** Added role-checked coordinator and caterer reports to the persisted event seating planner.
+
+### Coordinator report
+- Shows the event header, room dimensions and a print-friendly room map using persisted table positions.
+- Lists each table's active assigned guests, guest type, current RSVP state, primary seat number, and attending plus-one indicator.
+- Includes unassigned non-declined guests so coordinators can identify remaining placement work.
+- Excludes email addresses, phone numbers, private notes, invitation tokens, and household notes.
+
+### Caterer count sheet
+- Counts confirmed attending guests and attending plus-ones from the current RSVP records.
+- Breaks confirmed covers down by room and table, and separately identifies attending covers not yet assigned to a table.
+- Excludes awaiting, undecided, and declined responses from confirmed meal-cover totals.
+- Explicitly states that it is a headcount sheet, not a dietary/allergy or menu-preference register; those fields are not currently collected.
+
+### Security and delivery
+- Both report routes repeat the active-event and workspace-role authorization checks on the server and use the signed-in Supabase client with RLS.
+- Report queries are paginated; any query error blocks the report rather than silently printing partial data.
+- No database migration, new storage bucket, dependency, Auth user, production seed, SMTP setting, or GatherPlay integration was added.
+- Reports are HTML print layouts. Organizers use the browser's Print dialog and choose Save as PDF; no server-side PDF binary is generated.
+- Organizer-authenticated browser acceptance remains pending because production has no organizer account or event data.

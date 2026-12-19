@@ -1,0 +1,42 @@
+.seating-print-report{max-width:1080px;margin:0 auto;padding:24px 28px 48px;color:#34443a;font-family:Arial,Helvetica,sans-serif;background:#fff}
+.seating-print-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 auto 18px;padding:12px 16px;border:1px solid #dfe5dc;background:#fbfcf8}
+.seating-print-toolbar a{color:#587057;font-size:13px;text-decoration:none}
+.seating-print-toolbar button{min-height:36px;padding:0 14px;border:1px solid #d5dfd1;background:#edf2e9;color:#405b45;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.seating-print-header{padding-bottom:16px;border-bottom:2px solid #71886f}
+.seating-print-kicker{margin:0 0 7px;color:#8b7959;font-size:10px;font-weight:700;letter-spacing:1.7px;text-transform:uppercase}
+.seating-print-header h1{margin:0;color:#344a39;font-family:Georgia,serif;font-size:30px;font-weight:500}
+.seating-print-header p{margin:8px 0 0;color:#788477;font-size:12px}
+.seating-print-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.seating-print-stat{padding:12px;border:1px solid #e1e7de;background:#fbfcf8}
+.seating-print-stat span{display:block;color:#8a9486;font-size:9px;text-transform:uppercase;letter-spacing:.8px}
+.seating-print-stat strong{display:block;margin-top:6px;color:#4d674e;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.seating-print-room{margin:22px 0 0;padding-top:14px;border-top:1px solid #dfe5dc}
+.seating-print-room h2,.seating-print-section h2{margin:0 0 6px;color:#415943;font-family:Georgia,serif;font-size:19px;font-weight:500}
+.seating-print-subtitle{margin:0 0 12px;color:#899286;font-size:10px}
+.seating-print-map{position:relative;width:100%;min-height:230px;overflow:hidden;border:1px solid #cad7c6;background-color:#f7faf4;background-image:linear-gradient(rgba(125,148,120,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(125,148,120,.15) 1px,transparent 1px);background-size:5% 5%}
+.seating-print-map-label{position:absolute;top:8px;left:10px;color:#98a28f;font-size:8px;font-weight:700;letter-spacing:1px}
+.seating-print-map-table{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:62px;max-width:115px;min-height:34px;padding:5px 7px;transform:translate(-50%,-50%);border:1px solid #879d83;border-radius:7px;background:#fffefa;color:#405842;text-align:center;box-shadow:0 1px 3px rgba(40,60,40,.08)}
+.seating-print-map-table strong{font-size:9px;overflow-wrap:anywhere}
+.seating-print-map-table small{margin-top:3px;color:#849181;font-size:8px}
+.seating-print-section{margin:20px 0}
+.seating-print-section h3{margin:14px 0 7px;color:#526653;font-size:12px}
+.seating-print-table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:10px}
+.seating-print-table th,.seating-print-table td{padding:7px 8px;border:1px solid #dfe5dc;text-align:left;vertical-align:top}
+.seating-print-table th{background:#eff3eb;color:#536953;font-size:9px;text-transform:uppercase;letter-spacing:.45px}
+.seating-print-table tfoot td{background:#f8faf5;font-weight:700}
+.seating-print-note{margin:12px 0;padding:10px 12px;border:1px solid #e4e8df;background:#fafbf8;color:#7b8678;font-size:10px;line-height:1.55}
+.seating-print-empty{padding:14px;border:1px dashed #d7ded3;color:#899286;font-size:11px}
+.seating-print-room-total{margin:8px 0;color:#657864;font-size:10px;font-weight:700}
+.seating-print-footer{margin-top:24px;padding-top:9px;border-top:1px solid #e0e6dd;color:#99a094;font-size:8px}
+@page{size:A4 landscape;margin:12mm}
+@media(max-width:700px){.seating-print-report{padding:16px}.seating-print-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.seating-print-toolbar{align-items:flex-start;flex-direction:column}}
+@media print{
+  .seating-print-report{max-width:none;margin:0;padding:0;color:#1f2b22}
+  .seating-print-toolbar{display:none!important}
+  .seating-print-room{break-inside:avoid}
+  .seating-print-room+.seating-print-room{break-before:page}
+  .seating-print-section,.seating-print-table tr{break-inside:avoid}
+  .seating-print-map{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .seating-print-stat,.seating-print-table th,.seating-print-table tfoot td{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  a{color:inherit;text-decoration:none}
+}

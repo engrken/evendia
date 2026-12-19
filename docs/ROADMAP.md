@@ -60,7 +60,8 @@
 - [x] Keep seating synchronized with RSVP updates: remove declined guests from tables and release assignments when a newly attending plus-one would overlap or exceed capacity.
 - [x] Household group seating: assign all active, non-declined members to one table in a single capacity-checked transaction; preserve same-table assignments and reject split or partial placements.
 - [x] Named seating versions with current-plan comparison, transactional restore, automatic pre-restore safety copies, and version deletion (50-version event limit).
-- [ ] Undo/redo, detailed per-object change history, and PDF/coordinator/caterer exports.
+- [x] Private coordinator seating print pack and caterer confirmed-cover count sheet; both support browser Print / Save as PDF and omit guest contact details.
+- [ ] Undo/redo and detailed per-object change history.
 
 ## Milestone 7 — Event-day engagement and GatherPlay integration
 - [x] Define product boundaries and secure guest handoff architecture.

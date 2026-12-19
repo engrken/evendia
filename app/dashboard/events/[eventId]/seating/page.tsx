@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { getCurrentEvent, getCurrentUserId } from "@/lib/supabase/data";
 import { EventSeatingPlanner } from "./seating-planner";
 import { loadAllRows } from "@/lib/supabase/pagination";
@@ -26,6 +27,18 @@ export default async function EventSeatingPage({params}:{params:Promise<{eventId
   ]);
   const loadError=Boolean(chartsResult.error||tablesResult.error||guestsResult.error||householdsResult.error||rsvpsResult.error||assignmentsResult.error||versionsResult.error);
   return <>
+    <div style={{maxWidth:"1240px",margin:"0 auto 14px",padding:"0 24px"}}>
+      <section style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"12px",flexWrap:"wrap",padding:"13px 15px",border:"1px solid #e2e5dc",background:"#fffefa"}}>
+        <div>
+          <strong style={{display:"block",color:"#526653",fontSize:"10px"}}>Print-ready seating reports</strong>
+          <span style={{display:"block",marginTop:"4px",color:"#929a8d",fontSize:"8px"}}>Open a private report, then use Print / Save as PDF in your browser.</span>
+        </div>
+        <div style={{display:"flex",gap:"8px",flexWrap:"wrap"}}>
+          <Link href={"/dashboard/events/"+encodeURIComponent(event.id)+"/seating/print/coordinator"} target="_blank" rel="noopener noreferrer" className="dash-outline-button" style={{margin:0}}>Coordinator plan</Link>
+          <Link href={"/dashboard/events/"+encodeURIComponent(event.id)+"/seating/print/caterer"} target="_blank" rel="noopener noreferrer" className="dash-outline-button" style={{margin:0}}>Catering counts</Link>
+        </div>
+      </section>
+    </div>
     <EventSeatingPlanner
       event={{id:event.id,title:event.title,event_date:event.event_date,venue:event.venue}}
       charts={(chartsResult.data??[]) as {id:string;name:string;width_m:number;height_m:number}[]}
