@@ -608,7 +608,7 @@ function cleanImportedGuest(raw: ImportGuestInput) {
   const plusValue = String(raw.plusOneAllowed ?? "").trim().toLowerCase();
   const notes = String(raw.notes ?? "").trim();
   if (firstName.length < 1 || firstName.length > 100 || lastName.length > 100
-    || emailValue.length > 254 || (emailValue && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(emailValue))
+    || emailValue.length > 254 || (emailValue && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue))
     || phoneValue.length > 40 || householdName.length > 120
     || !["adult", "child", "vendor", "other"].includes(guestType) || notes.length > 500) return null;
   return {
