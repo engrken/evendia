@@ -224,3 +224,11 @@
 - The canvas shows numbered seat indicators and occupied/available status. Organizer assignment now supports an explicit available seat number or safe database auto-allocation.
 - Assignment trigger will serialize allocations by locking the table row and reject overlapping primary/plus-one seat ranges and capacity overflow.
 - No new storage, database environment, or SMTP dependency introduced.
+
+
+## 2026-12-19 — Numbered seating allocation guard
+
+- Added a production migration that serializes seat allocations by locking the chosen table row before reserving numbered seats.
+- When no number is supplied, the database assigns the first consecutive available seat block. Explicit seat numbers are checked for conflicts and for sufficient adjacent space for an attending plus-one.
+- Primary and plus-one seat ranges are checked for overlap, not just duplicate starting numbers.
+- Added the migration mirror to the repository migration folder; no production records were created or modified.

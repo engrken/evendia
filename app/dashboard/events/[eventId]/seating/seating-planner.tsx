@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useActionState } from "react";
 import {
@@ -236,19 +237,19 @@ export function EventSeatingPlanner({event,charts,tables,guests,rsvps,assignment
     const partySize=rsvpByGuest.get(guest.id)?.plus_one_attending?2:1;
     return {id:table.id,label:(chart?.name??"Room")+" · "+table.name,freeSeats:freeSeatStartsFor(table,partySize)};
   });
-  const handleCanvasPointerDown=(event:React.PointerEvent<HTMLDivElement>)=>{
+  const handleCanvasPointerDown=(event:ReactPointerEvent<HTMLDivElement>)=>{
     if(event.target!==event.currentTarget)return;
     dragRef.current={kind:"pan",pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,originX:pan.x,originY:pan.y,currentX:pan.x,currentY:pan.y};
     event.currentTarget.setPointerCapture(event.pointerId);
   };
-  const handleTablePointerDown=(event:React.PointerEvent<HTMLButtonElement>,table:TableRecord)=>{
+  const handleTablePointerDown=(event:ReactPointerEvent<HTMLButtonElement>,table:TableRecord)=>{
     event.preventDefault();event.stopPropagation();
     const position=positionsFor(table);
     dragRef.current={kind:"table",tableId:table.id,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,originX:position.x,originY:position.y,currentX:position.x,currentY:position.y};
     setDraggingTableId(table.id);
     stageRef.current?.setPointerCapture(event.pointerId);
   };
-  const handleCanvasPointerMove=(event:React.PointerEvent<HTMLDivElement>)=>{
+  const handleCanvasPointerMove=(event:ReactPointerEvent<HTMLDivElement>)=>{
     const drag=dragRef.current;
     if(!drag||drag.pointerId!==event.pointerId)return;
     if(drag.kind==="pan"){
@@ -274,7 +275,7 @@ export function EventSeatingPlanner({event,charts,tables,guests,rsvps,assignment
       else{setCanvasNotice("Table position saved.");router.refresh();}
     });
   };
-  const handleCanvasPointerUp=(event:React.PointerEvent<HTMLDivElement>)=>{
+  const handleCanvasPointerUp=(event:ReactPointerEvent<HTMLDivElement>)=>{
     const drag=dragRef.current;
     if(!drag||drag.pointerId!==event.pointerId)return;
     dragRef.current=null;
@@ -287,7 +288,7 @@ export function EventSeatingPlanner({event,charts,tables,guests,rsvps,assignment
       persistTablePosition(drag.tableId,finalX,finalY);
     }
   };
-  const handleTableKeyDown=(event:React.KeyboardEvent<HTMLButtonElement>,table:TableRecord)=>{
+  const handleTableKeyDown=(event:ReactKeyboardEvent<HTMLButtonElement>,table:TableRecord)=>{
     const shifts:Record<string,[number,number]>={ArrowLeft:[-2.5,0],ArrowRight:[2.5,0],ArrowUp:[0,-2.5],ArrowDown:[0,2.5]};
     const shift=shifts[event.key];
     if(!shift)return;
