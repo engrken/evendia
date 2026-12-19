@@ -84,11 +84,11 @@ function WorkspacePreview() {
     <div className="workspace-card" aria-label="Illustrative event dashboard preview">
       <div className="workspace-header">
         <div className="workspace-brand"><BrandMark small /><span>evendia</span></div>
-        <div className="avatar-stack"><i>J</i><i>M</i><b>+</b></div>
+        <div className="avatar-stack"><i>E</i><i>L</i><b>+</b></div>
       </div>
       <div className="workspace-body">
         <div className="workspace-kicker">YOUR EVENT WORKSPACE</div>
-        <div className="workspace-title">Maya & Daniel</div>
+        <div className="workspace-title">Emma & Liam</div>
         <div className="workspace-date">A day to remember · Sample event</div>
         <div className="workspace-progress">
           <div><span>Planning overview</span><b>In progress</b></div>
