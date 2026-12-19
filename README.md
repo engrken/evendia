@@ -36,7 +36,7 @@ Evendia brings event websites, guest management, private invitations, RSVP colle
 
 ## Local development
 Run `npm install`, then `npm run dev`.
-Before release, run `npm run typecheck` and `npm run build`.
+Before release, run `npm test`, `npm run typecheck`, and `npm run build`. GitHub Actions repeats the regression tests and TypeScript check on pushes to `main` and pull requests.
 
 ## Release principles
 - Keep `main` as the production source of truth.

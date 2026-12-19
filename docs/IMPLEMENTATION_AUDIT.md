@@ -48,7 +48,7 @@ Supabase still reports informational foreign-key-index and unused-index suggesti
 4. **Workspace collaboration:** membership management, invitations, role assignment, and role-change history are not implemented.
 5. **Richer RSVP requirements:** meal selection, dietary/accessibility information, custom questions, RSVP deadlines, multiple event functions, and event-specific guest party rules remain incomplete.
 6. **Seating planner completeness:** venue objects, keep-separate/accessibility constraints, undo/redo, detailed per-operation history, and print-ready PDFs for coordinators/ushers/caterers remain outstanding.
-7. **Automated regression and release controls:** there is no comprehensive automated test suite or required CI status gate. The current production build performs compilation and TypeScript checks, but does not replace end-to-end tests.
+7. **Automated regression and release controls:** added baseline Node regression tests for pagination, ZIP structure/CRC/traversal rejection, and the full-backup safety contract, plus a GitHub Actions workflow that runs those tests and TypeScript checks on `main` pushes and pull requests. There is still no comprehensive end-to-end suite, no real tenant-isolation/auth integration run, and branch protection does not yet require this status check before merge.
 8. **Event website integration:** public RSVP navigation and advanced SEO/custom-domain settings still need completion.
 
 ### P3 — Future product expansion
@@ -62,6 +62,7 @@ Supabase still reports informational foreign-key-index and unused-index suggesti
 - The production SQL execution tool blocked a rollback-only test that would have created a temporary synthetic Auth user. No attempt was made to bypass that restriction. A real signed-in organizer test remains outstanding.
 - The ZIP streaming writer was verified against the standard ZIP format with a local archive-integrity check. Production has no populated events or media, so the authenticated Supabase download path still needs organizer acceptance using a real event.
 - The full-project backup utility and restore runbook are in the repository. They have not been run against production because the current tool session has no database password/CLI workstation or off-site backup destination. No backup artifact is being claimed as created, and no restore test is claimed.
+- The new baseline regression suite exercises pagination boundaries/errors, ZIP local/central directory metadata, CRC-32 integrity, UTF-8 paths, empty archives, path traversal rejection, and backup-script safeguards. It does not replace authenticated end-to-end tests.
 - Vercel production build and route checks are the release gate for this source change.
 - Email/SMTP, public registration settings, and GatherPlay configuration were not changed.
 

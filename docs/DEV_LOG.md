@@ -315,3 +315,22 @@
 - No backup file has been created, no scheduled off-site backup has been configured, and no restore drill has been performed.
 - A separate target Supabase project would need a cost review before creation. No new project or branch was created.
 - Email/SMTP, public registration, production Auth settings, and GatherPlay were not changed.
+
+
+## 2026-12-20 — Baseline automated regression suite and CI
+
+**Outcome:** Added a dependency-light Node test suite and a main/PR GitHub Actions workflow without adding a test-framework dependency or any deployment artifacts.
+
+### Coverage
+- Pagination: contiguous ranges, short final page, exact-page boundary, null data, query error propagation, and invalid page size.
+- ZIP backup writer: local and central directory signatures, descriptor flags, UTF-8 paths, JSON and binary contents, CRC-32, empty archive, and traversal/absolute path rejection.
+- Full-project backup contract: encrypted local-volume requirement, output outside repository, roles/schema/data/migration-history dump commands, Auth dump guard, Storage count/hash verification, and GPG archive verification.
+
+### CI
+- Added .github/workflows/ci.yml for main pushes, pull requests targeting main, and manual dispatch.
+- Workflow installs the pinned package.json dependencies, runs npm test, then npm run typecheck on Node.js 24.
+- No artifact upload, preview deployment, database branch, production seed, or Supabase credential is used by CI.
+- Vercel remains responsible for the production build/deployment. GitHub branch protection has not been changed, so the CI status is not yet a required merge gate.
+
+### Remaining test gap
+- This suite is a baseline regression layer, not a complete system/authorization test suite. Authenticated tenant isolation, public invitation submission, organizer RSVP correction, real Storage media retrieval, and an end-to-end full backup/restore rehearsal remain separate acceptance gates.
