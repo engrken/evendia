@@ -14,20 +14,22 @@ export default async function EventSeatingPage({params}:{params:Promise<{eventId
     .select("role").eq("workspace_id",event.workspace_id).eq("user_id",context.userId).maybeSingle();
   if(membershipError||!membership||!editableRoles.includes(membership.role))notFound();
 
-  const [chartsResult,tablesResult,guestsResult,rsvpsResult,assignmentsResult]=await Promise.all([
+  const [chartsResult,tablesResult,guestsResult,householdsResult,rsvpsResult,assignmentsResult]=await Promise.all([
     context.supabase.from("event_seating_charts").select("id,name,width_m,height_m").eq("event_id",eventId).order("created_at"),
     context.supabase.from("event_seating_tables").select("id,chart_id,name,shape,capacity,position_x,position_y").eq("event_id",eventId).order("created_at"),
-    context.supabase.from("event_guests").select("id,first_name,last_name,guest_type,plus_one_allowed").eq("event_id",eventId).is("archived_at",null).order("first_name").limit(3000),
+    context.supabase.from("event_guests").select("id,first_name,last_name,guest_type,plus_one_allowed,household_id").eq("event_id",eventId).is("archived_at",null).order("first_name").limit(3000),
+    context.supabase.from("event_households").select("id,name").eq("event_id",eventId).is("archived_at",null).order("name"),
     context.supabase.from("event_guest_rsvps").select("guest_id,response,plus_one_attending").eq("event_id",eventId),
     context.supabase.from("event_seating_assignments").select("id,guest_id,table_id,seat_number").eq("event_id",eventId),
   ]);
-  const loadError=Boolean(chartsResult.error||tablesResult.error||guestsResult.error||rsvpsResult.error||assignmentsResult.error);
+  const loadError=Boolean(chartsResult.error||tablesResult.error||guestsResult.error||householdsResult.error||rsvpsResult.error||assignmentsResult.error);
   return <>
     <EventSeatingPlanner
       event={{id:event.id,title:event.title,event_date:event.event_date,venue:event.venue}}
       charts={(chartsResult.data??[]) as {id:string;name:string;width_m:number;height_m:number}[]}
       tables={(tablesResult.data??[]) as {id:string;chart_id:string;name:string;shape:"round"|"square"|"rectangle"|"oval"|"banquet"|"u_shape"|"head_table"|"sweetheart";capacity:number;position_x:number;position_y:number}[]}
-      guests={(guestsResult.data??[]) as {id:string;first_name:string;last_name:string;guest_type:string;plus_one_allowed:boolean}[]}
+      guests={(guestsResult.data??[]) as {id:string;first_name:string;last_name:string;guest_type:string;plus_one_allowed:boolean;household_id:string|null}[]}
+      households={(householdsResult.data??[]) as {id:string;name:string}[]}
       rsvps={(rsvpsResult.data??[]) as {guest_id:string;response:"attending"|"declined"|"undecided";plus_one_attending:boolean}[]}
       assignments={(assignmentsResult.data??[]) as {id:string;guest_id:string;table_id:string;seat_number:number|null}[]}
       loadError={loadError}

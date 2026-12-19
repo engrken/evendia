@@ -241,3 +241,13 @@
 - When an RSVP adds an attending plus-one, the trigger verifies that the adjacent numbered seat remains within table capacity and does not overlap another guest/plus-one seat range. If it conflicts, the guest is unseated and remains in the organizer's eligible pool for manual reassignment.
 - The trigger runs after public RSVP upserts, so guest-facing RSVP changes and organizer seating records remain consistent without an email service.
 - Rollback-only verification passed for a conflicting plus-one and a declined guest; no test data was retained.
+
+
+## 2026-12-19 — Atomic household group seating
+
+- Added an authenticated, SECURITY INVOKER database function to seat active members of one event household at a single table.
+- Household and guest rows are locked during allocation; declined members are excluded and attending plus-ones continue through the existing numbered-seat/capacity trigger.
+- Assignment is all-or-nothing. If the group does not fit, numbered seats cannot be allocated, or existing household members are split across tables, the transaction rejects without partial changes.
+- Added a household section to the private seating planner, showing eligible members, existing placement, remaining seat requirements, and table choices. If part of a household is already seated, the UI restricts the group action to that table.
+- Anonymous execution is revoked; only authenticated users can call the function, which independently checks event membership and organizer role.
+- The migration is deployed to production. No test users, events, guests, households, or seating records are created or retained.

@@ -747,3 +747,22 @@
  .seating-canvas-seat{width:13px;height:13px;font-size:4px}
  .seating-canvas-toolbar{align-items:flex-start;flex-direction:column}
 }
+
+
+/* Explicit household seating controls in the private event seating planner. */
+.seating-household-groups{margin:14px 0 18px;padding:13px;border:1px solid #dfe5dc;background:#f7f9f4}
+.seating-household-list{display:grid;gap:9px}
+.seating-household-card{display:grid;gap:8px;padding:11px;border:1px solid #e2e7df;background:#fffefa}
+.seating-household-card-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.seating-household-card-heading strong{display:block;color:#526653;font-size:10px}
+.seating-household-card-heading small{display:block;margin-top:3px;color:#929a8d;font-size:7px}
+.seating-household-members{display:flex;flex-wrap:wrap;gap:5px}
+.seating-household-members span{padding:4px 7px;border-radius:20px;background:#edf2e9;color:#72816e;font-size:7px}
+.seating-household-assign-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center}
+.seating-household-assign-form select{min-width:0;height:33px;padding:0 8px;border:1px solid #dfe5dc;background:#fff;color:#687866;font:inherit;font-size:8px}
+.seating-household-assign-form button{min-height:33px;padding:0 11px;border:0;background:#6c866d;color:#fff;font:inherit;font-size:8px;cursor:pointer}
+.seating-household-assign-form button:disabled{opacity:.5;cursor:not-allowed}
+.seating-household-assign-form small{grid-column:1/-1;color:#929a8d;font-size:7px;line-height:1.5}
+.seating-household-warning,.seating-household-complete{margin:0;color:#8b6c49;font-size:8px;line-height:1.5}
+.seating-household-complete{color:#6f886d}
+@media(max-width:560px){.seating-household-assign-form{grid-template-columns:1fr}.seating-household-assign-form small{grid-column:auto}}

@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useActionState } from "react";
 import {
   assignEventGuestToTableAction,
+  assignEventHouseholdToTableAction,
   createEventSeatingChartAction,
   createEventSeatingTableAction,
   deleteEventSeatingTableAction,
@@ -19,7 +20,8 @@ import {
 type ChartRecord = {id:string;name:string;width_m:number;height_m:number};
 type TableShape = "round"|"square"|"rectangle"|"oval"|"banquet"|"u_shape"|"head_table"|"sweetheart";
 type TableRecord = {id:string;chart_id:string;name:string;shape:TableShape;capacity:number;position_x:number;position_y:number};
-type GuestRecord = {id:string;first_name:string;last_name:string;guest_type:string;plus_one_allowed:boolean};
+type GuestRecord = {id:string;first_name:string;last_name:string;guest_type:string;plus_one_allowed:boolean;household_id:string|null};
+type HouseholdRecord = {id:string;name:string};
 type RsvpRecord = {guest_id:string;response:"attending"|"declined"|"undecided";plus_one_attending:boolean};
 type AssignmentRecord = {id:string;guest_id:string;table_id:string;seat_number:number|null};
 type EventRecord = {id:string;title:string;event_date:string|null;venue:string|null};
@@ -134,6 +136,26 @@ function AssignGuestForm({eventId,guest,tables}:{eventId:string;guest:GuestRecor
     <ActionFeedback state={state}/>
   </form>;
 }
+function AssignHouseholdForm({eventId,household,members,requiredSeats,tables}:{eventId:string;household:HouseholdRecord;members:number;requiredSeats:number;tables:{id:string;label:string;freeSeats:number}[]}) {
+  const router=useRouter();
+  const [state,action,pending]=useActionState(assignEventHouseholdToTableAction,{});
+  const [selectedTableId,setSelectedTableId]=useState(tables.find(table=>table.freeSeats>=requiredSeats)?.id??tables[0]?.id??"");
+  useEffect(()=>{if(state.message)router.refresh();},[state.message,router]);
+  const selectedTable=tables.find(table=>table.id===selectedTableId);
+  const canAssign=Boolean(selectedTable&&selectedTable.freeSeats>=requiredSeats);
+  return <form action={action} className="seating-household-assign-form">
+    <input type="hidden" name="eventId" value={eventId}/>
+    <input type="hidden" name="householdId" value={household.id}/>
+    <select name="tableId" value={selectedTableId} onChange={event=>setSelectedTableId(event.target.value)} required aria-label={"Choose one table for "+household.name}>
+      <option value="" disabled>Choose table</option>
+      {tables.map(table=><option key={table.id} value={table.id} disabled={table.freeSeats<requiredSeats}>{table.label} · {table.freeSeats} free</option>)}
+    </select>
+    <button type="submit" disabled={pending||!canAssign}>{pending?"Seating…":"Seat household together"}</button>
+    <small>{members} active member(s) · {requiredSeats} additional seat(s) needed, including attending plus-ones. The database checks each numbered seat before saving.</small>
+    <ActionFeedback state={state}/>
+  </form>;
+}
+
 function RemoveAssignmentForm({eventId,assignmentId,guestName}:{eventId:string;assignmentId:string;guestName:string}) {
   const router=useRouter();
   const [state,action,pending]=useActionState(removeEventGuestSeatingAction,{});
@@ -180,7 +202,7 @@ function DeleteTableForm({eventId,tableId,tableName}:{eventId:string;tableId:str
   </form>;
 }
 
-export function EventSeatingPlanner({event,charts,tables,guests,rsvps,assignments,loadError}:{event:EventRecord;charts:ChartRecord[];tables:TableRecord[];guests:GuestRecord[];rsvps:RsvpRecord[];assignments:AssignmentRecord[];loadError?:boolean}) {
+export function EventSeatingPlanner({event,charts,tables,guests,households,rsvps,assignments,loadError}:{event:EventRecord;charts:ChartRecord[];tables:TableRecord[];guests:GuestRecord[];households:HouseholdRecord[];rsvps:RsvpRecord[];assignments:AssignmentRecord[];loadError?:boolean}) {
   const router=useRouter();
   const [selectedChartId,setSelectedChartId]=useState(charts[0]?.id??"");
   const [search,setSearch]=useState("");
@@ -302,6 +324,10 @@ export function EventSeatingPlanner({event,charts,tables,guests,rsvps,assignment
   const resetCanvasView=()=>{setZoom(1);setPan({x:0,y:0});};
   const usedSeatsForTable=(tableId:string)=>activeAssignments.filter(item=>item.table_id===tableId)
     .reduce((sum,item)=>sum+1+(rsvpByGuest.get(item.guest_id)?.plus_one_attending?1:0),0);
+  const householdGroups=households.map(household=>({
+    ...household,
+    members:guests.filter(guest=>guest.household_id===household.id&&statusFor(guest.id,rsvpByGuest)!=="declined"),
+  })).filter(household=>household.members.length>1);
 
   return <div className="dash-page seating-page seating-live-page">
     <div className="back-row"><Link href={"/dashboard/events/"+encodeURIComponent(event.id)}>← Back to event workspace</Link><span>PRIVATE EVENT SEATING</span></div>
@@ -406,6 +432,32 @@ export function EventSeatingPlanner({event,charts,tables,guests,rsvps,assignment
         </section>
         <aside className="seating-live-guest-pool">
           <div className="seating-section-heading"><div><span className="dash-eyebrow">ELIGIBLE GUESTS</span><h2>Unassigned</h2><p>Assign a guest to any table in this event.</p></div><span>{unassigned.length}</span></div>
+          {householdGroups.length?<section className="seating-household-groups">
+            <div className="seating-section-heading"><div><span className="dash-eyebrow">HOUSEHOLD PLACEMENT</span><h2>Keep households together</h2><p>Seat active household members at one table. Declined guests are excluded; attending plus-ones count toward capacity.</p></div><span>{householdGroups.length} groups</span></div>
+            <div className="seating-household-list">{householdGroups.map(group=>{
+              const memberIds=new Set(group.members.map(member=>member.id));
+              const groupAssignments=activeAssignments.filter(item=>memberIds.has(item.guest_id));
+              const assignedTableIds=Array.from(new Set(groupAssignments.map(item=>item.table_id)));
+              const splitAcrossTables=assignedTableIds.length>1;
+              const currentTableId=assignedTableIds[0]??null;
+              const unassignedMembers=group.members.filter(member=>!assignedIds.has(member.id));
+              const requiredSeats=unassignedMembers.reduce((sum,member)=>sum+1+(rsvpByGuest.get(member.id)?.plus_one_attending?1:0),0);
+              const groupTableOptions=tables
+                .filter(table=>!currentTableId||table.id===currentTableId)
+                .map(table=>{
+                  const chart=charts.find(item=>item.id===table.chart_id);
+                  return {id:table.id,label:(chart?.name??"Room")+" · "+table.name,freeSeats:Math.max(0,table.capacity-usedSeatsForTable(table.id))};
+                });
+              const currentTable=tables.find(table=>table.id===currentTableId);
+              return <article key={group.id} className="seating-household-card">
+                <div className="seating-household-card-heading"><div><strong>{group.name}</strong><small>{group.members.length} eligible member(s) · {unassignedMembers.length} not yet seated</small></div></div>
+                <div className="seating-household-members">{group.members.map(member=><span key={member.id}>{member.first_name} {member.last_name}{rsvpByGuest.get(member.id)?.plus_one_attending?" · +1":""}</span>)}</div>
+                {splitAcrossTables?<p className="seating-household-warning">This household is currently spread across multiple tables. Move or remove the existing assignments before seating the group together.</p>
+                  :unassignedMembers.length===0?<p className="seating-household-complete">Already seated together{currentTable?" at "+currentTable.name:""}.</p>
+                  :<AssignHouseholdForm eventId={event.id} household={group} members={group.members.length} requiredSeats={requiredSeats} tables={groupTableOptions}/>}
+              </article>;
+            })}</div>
+          </section>:null}
           <label className="seating-live-search">⌕<input value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search names" aria-label="Search unassigned guests"/></label>
           {declinedAssigned>0?<p className="seating-declined-warning">{declinedAssigned} assigned guest(s) have since declined. Remove or review those assignments.</p>:null}
           {unassigned.length?<div className="seating-live-pool-list">{unassigned.map(guest=><article key={guest.id}>

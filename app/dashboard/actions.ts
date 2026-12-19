@@ -989,3 +989,40 @@ export async function removeEventGuestSeatingAction(_previous:SeatingActionState
   revalidateEventSeating(eventId);
   return {message:"Guest returned to the unassigned list."};
 }
+
+
+export async function assignEventHouseholdToTableAction(_previous:SeatingActionState,formData:FormData):Promise<SeatingActionState> {
+  const eventId=String(formData.get("eventId")??"");
+  const householdId=String(formData.get("householdId")??"");
+  const tableId=String(formData.get("tableId")??"");
+  const access=await getEditableEvent(eventId);
+  if("error" in access)return {error:access.error};
+  if(!uuidPattern.test(householdId)||!uuidPattern.test(tableId))return {error:"Choose an active household and a table."};
+
+  const {data,error}=await access.context.supabase.rpc("assign_event_household_to_table",{
+    p_event_id:eventId,
+    p_household_id:householdId,
+    p_table_id:tableId,
+  });
+  if(error){
+    const message=error.message.toLowerCase();
+    if(message.includes("different tables"))return {error:"This household is already split across tables. Remove or move its current assignments to one table before using group seating."};
+    if(message.includes("does not have enough seats")||message.includes("no consecutive numbered seats")){
+      return {error:"The selected table cannot fit the whole household, including attending plus-ones. No household members were moved."};
+    }
+    if(error.code==="23505")return {error:"A household member was assigned by another organizer. Refresh the planner and try again."};
+    if(error.code==="42501")return {error:"You don't have permission to seat this household."};
+    if(error.code==="23503")return {error:"The household or selected table is no longer available. Refresh the planner."};
+    if(error.code==="23514")return {error:"The household could not be seated together. Check existing assignments and available seats; no partial placement was saved."};
+    return {error:"We couldn't seat this household. Refresh the planner and try again."};
+  }
+  const result=(data??{}) as {household_name?:string;member_count?:number;assigned_count?:number;already_assigned_count?:number};
+  const name=typeof result.household_name==="string"?result.household_name:"Household";
+  const assigned=Number(result.assigned_count??0);
+  const memberCount=Number(result.member_count??0);
+  const message=assigned===0
+    ? name+" is already seated together ("+memberCount+" active members)."
+    : assigned+" household member(s) seated together at one table.";
+  revalidateEventSeating(eventId);
+  return {message};
+}
