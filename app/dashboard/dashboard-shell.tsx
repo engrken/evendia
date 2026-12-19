@@ -28,7 +28,13 @@ export function DashboardShell({ children, accountLabel }: { children: ReactNode
       <div className="sidebar-kicker">WORKSPACE</div>
       <nav className="sidebar-nav" aria-label="Organizer navigation">
         {items.map((item) => {
-          const active = item.href === "/dashboard" ? pathname === item.href : pathname.startsWith(item.href);
+          const active = item.href === "/dashboard"
+            ? pathname === item.href
+            : item.href === "/dashboard/events"
+              ? pathname.startsWith("/dashboard/events") && !pathname.includes("/seating")
+              : item.href === "/dashboard/seating"
+                ? pathname.startsWith(item.href) || pathname.includes("/seating")
+                : pathname.startsWith(item.href);
           return <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className={"sidebar-link" + (active ? " active" : "")}>
             <span className="sidebar-link-icon">{item.icon}</span><span>{item.label}</span>
             {item.upcoming ? <small>PREVIEW</small> : null}

@@ -946,10 +946,11 @@ export async function assignEventGuestToTableAction(_previous:SeatingActionState
   const access=await getEditableEvent(eventId);
   if("error" in access)return {error:access.error};
   if(!uuidPattern.test(guestId)||!uuidPattern.test(tableId))return {error:"Choose an active guest and a table."};
-  const {error}=await access.context.supabase.from("event_seating_assignments").upsert({
+  const {error}=await access.context.supabase.from("event_seating_assignments").insert({
     event_id:eventId,workspace_id:access.event.workspace_id,guest_id:guestId,table_id:tableId,
     created_by:access.context.userId,updated_by:access.context.userId,
-  },{onConflict:"guest_id,event_id"});
+  });
+  if(error?.code==="23505")return {error:"This guest already has a table assignment. Refresh the planner before assigning again."};
   if(error?.code==="23514")return {error:error.message.toLowerCase().includes("declined")?"Guests who declined cannot be seated.":"The selected table does not have enough seats for this guest and any attending plus-one."};
   if(error)return {error:"We couldn't assign this guest. Refresh the planner and try again."};
   revalidateEventSeating(eventId);

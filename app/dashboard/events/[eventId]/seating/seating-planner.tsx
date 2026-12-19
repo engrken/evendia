@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useActionState } from "react";
@@ -195,7 +196,7 @@ export function EventSeatingPlanner({event,charts,tables,guests,rsvps,assignment
     .reduce((sum,item)=>sum+1+(rsvpByGuest.get(item.guest_id)?.plus_one_attending?1:0),0);
 
   return <div className="dash-page seating-page seating-live-page">
-    <div className="back-row"><a href={"/dashboard/events/"+encodeURIComponent(event.id)}>← Back to event workspace</a><span>PRIVATE EVENT SEATING</span></div>
+    <div className="back-row"><Link href={"/dashboard/events/"+encodeURIComponent(event.id)}>← Back to event workspace</Link><span>PRIVATE EVENT SEATING</span></div>
     <div className="dash-heading seating-heading">
       <div><div className="dash-eyebrow">{event.title.toUpperCase()}</div><h1>Room for <em>everyone.</em></h1><p>Create rooms, set up tables, and assign active event guests. Changes are saved to this event.</p></div>
       <button className="dash-outline-button" type="button" onClick={()=>exportSeatingCsv(event,charts,tables,guests,rsvpByGuest,activeAssignments)} disabled={!activeAssignments.length}>Export seating CSV</button>

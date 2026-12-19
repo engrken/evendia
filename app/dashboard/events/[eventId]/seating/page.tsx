@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentEvent, getCurrentUserId } from "@/lib/supabase/data";
 import { EventSeatingPlanner } from "./seating-planner";
