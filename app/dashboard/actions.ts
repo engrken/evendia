@@ -161,10 +161,12 @@ async function saveWebsite(formData: FormData, publish: boolean): Promise<Websit
     workspace_id: event.workspace_id, event_id: event.id, slug, template_key: template,
     site_title: siteTitle, headline, host_names: hostNames || null,
     welcome_message: welcomeMessage, show_event_date: showDate, show_venue: showVenue,
-    status: publish ? "published" : "draft",
-    published_slug: publish ? slug : null,
-    published_content: publish ? content : null,
-    published_at: publish ? new Date().toISOString() : null,
+    ...(publish ? {
+      status: "published",
+      published_slug: slug,
+      published_content: content,
+      published_at: new Date().toISOString(),
+    } : {}),
     updated_at: new Date().toISOString(),
   };
   const { error } = await context.supabase.from("event_websites")

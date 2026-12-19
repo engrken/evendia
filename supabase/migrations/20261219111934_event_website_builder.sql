@@ -23,8 +23,8 @@ create table public.event_websites (
   constraint event_websites_host_names_length check (host_names is null or char_length(host_names) <= 140),
   constraint event_websites_welcome_length check (char_length(welcome_message) <= 1800),
   constraint event_websites_published_consistency check (
-    (status = 'draft' and published_content is null and published_slug is null)
-    or (status = 'published' and published_content is not null and published_slug is not null and published_at is not null)
+    status = 'draft'
+    or (published_content is not null and published_slug is not null and published_at is not null)
   )
 );
 create index event_websites_workspace_id_idx on public.event_websites(workspace_id);
