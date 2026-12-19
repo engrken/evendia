@@ -1,3 +1,4 @@
+
 # Evendia — Development Roadmap
 
 **Release strategy:** main-only, production-focused, small verified milestones.
@@ -5,37 +6,47 @@
 ## Milestone 0 — Repository and public foundation
 
 - [x] Create the Evendia GitHub repository.
-- [ ] Establish initial Next.js application and brand landing page.
-- [ ] Connect the repository to Vercel.
-- [ ] Configure production hostname.
-- [ ] Confirm production build and public page availability.
-- [ ] Record initial deployment details.
+- [x] Establish the initial Next.js application and brand landing page.
+- [x] Connect the repository to Vercel.
+- [x] Configure production hostname.
+- [x] Confirm production build and public page availability.
+- [x] Record initial deployment details.
 
 ## Milestone 1 — Product definition and design system
 
 - [x] Initial product requirements baseline.
 - [x] Initial technical architecture baseline.
-- [ ] Finalize brand tokens, logo assets, and page design standards.
+- [x] Establish initial brand tokens, logo mark, and responsive page styles.
 - [ ] Finalize event lifecycle, organizer roles, and guest privacy model.
 - [ ] Finalize MVP acceptance criteria and product analytics boundaries.
 
-## Milestone 2 — Data foundation and authentication
+## Milestone 2 — Organizer experience prototype
 
-- [ ] Select PostgreSQL provider and region.
-- [ ] Create normalized tenant, membership, event, and audit schema.
+- [x] Responsive organizer workspace shell.
+- [x] Dashboard overview and local event count.
+- [x] Event creation form with validation.
+- [x] Browser-local event preview list.
+- [x] Guest-management and seating-planner roadmap screens.
+- [ ] Replace browser-local demo records with authenticated server-side persistence.
+- [ ] Add real organizer accounts, secure sessions, and account recovery.
+- [ ] Add tenant and event-scoped authorization tests.
+
+## Milestone 3 — Data foundation and authentication
+
+- [ ] Provision a dedicated Evendia Postgres project; see [Architecture Decisions](./DECISIONS.md).
+- [ ] Implement normalized tenant, membership, event, and audit schema.
 - [ ] Implement account registration, sign-in, recovery, and session lifecycle.
 - [ ] Implement tenant-scoped authorization and automated isolation tests.
 - [ ] Define retention, export, deletion, backup, and restore procedures.
 
-## Milestone 3 — Organizer workspace and event website
+## Milestone 4 — Event website builder
 
-- [ ] Event creation and lifecycle.
-- [ ] Organizer dashboard and collaboration roles.
+- [ ] Event creation and lifecycle backed by the database.
 - [ ] Public event page builder and templates.
 - [ ] Draft/publish workflow and visibility controls.
 - [ ] Public event routes and metadata.
 
-## Milestone 4 — Guest management and invitations
+## Milestone 5 — Guest management and invitations
 
 - [ ] Guest and household management.
 - [ ] CSV import/export and duplicate handling.
@@ -44,7 +55,7 @@
 - [ ] Email delivery, reminders, and event-scoped QR invitations.
 - [ ] Check-in workflow.
 
-## Milestone 5 — Interactive seating planner
+## Milestone 6 — Interactive seating planner
 
 - [ ] Canvas viewport with pan, zoom, grid, and snap.
 - [ ] Table and venue-object editor.
@@ -55,7 +66,7 @@
 - [ ] Undo/redo, autosave, and version history.
 - [ ] PDF floor plan and CSV/PDF assignment reports.
 
-## Milestone 6 — Wedding planning suite
+## Milestone 7 — Wedding planning suite
 
 - [ ] Checklists and timelines.
 - [ ] Budget and expense tracking.
@@ -63,7 +74,7 @@
 - [ ] Event run-of-show.
 - [ ] Collaboration notifications.
 
-## Milestone 7 — Monetization and growth
+## Milestone 8 — Monetization and growth
 
 - [ ] Free and paid entitlement model.
 - [ ] Subscription checkout and billing portal.
@@ -71,7 +82,7 @@
 - [ ] Planner/business workspaces.
 - [ ] Usage, cost, and abuse controls.
 
-## Milestone 8 — Event-type expansion
+## Milestone 9 — Event-type expansion
 
 - [ ] Birthdays and anniversaries.
 - [ ] Graduations and reunions.

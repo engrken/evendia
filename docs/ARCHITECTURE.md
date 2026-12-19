@@ -1,15 +1,16 @@
+
 # Evendia — Technical Architecture Baseline
 
 ## 1. Initial deployment topology
 
 - **Web application:** Next.js App Router on Vercel.
-- **Source control:** GitHub repository \`engrken/evendia\`.
-- **Production branch:** \`main\`.
-- **Production hostname:** \`evendia.vercel.app\`.
-- **Function region:** Singapore (\`sin1\`) is the intended default for latency to the initial Philippine user base, subject to backend data-region alignment.
+- **Source control:** GitHub repository `engrken/evendia`.
+- **Production branch:** `main`.
+- **Production hostname:** `evendia.vercel.app`.
+- **Function region:** Singapore (`sin1`) is the intended default for latency to the initial Philippine user base, subject to backend data-region alignment.
 - **Application:** TypeScript, React, server-first rendering, client components only where interaction requires them.
 
-The current repository begins as a frontend and product foundation. No database, authentication provider, payment processor, email/SMS vendor, or file-storage provider has been configured yet.
+The current repository is a frontend and product foundation. A dedicated backend provider has not been provisioned. See [Architecture Decisions](./DECISIONS.md). The organizer workspace currently operates in browser-only preview mode and must not be treated as authenticated production functionality.
 
 ## 2. Proposed application boundaries
 
@@ -84,13 +85,11 @@ Every tenant-owned record must carry a trustworthy tenant or event ownership rel
 
 ## 7. Storage and integration decisions (not yet selected)
 
-Evaluate a PostgreSQL provider with region placement close to the application and a relational ORM. Evaluate private object storage for uploads. Select email delivery before enabling real invitations. Select an optional SMS provider only after modeling Philippine/international cost and consent handling.
-
-Do not provision a database or create production credentials until the schema, region, backup strategy, and access policy are agreed and recorded.
+A dedicated Evendia database is pending provisioning. The connected Vercel-managed Neon configuration is installed, but direct Neon API project creation is blocked for that managed organization and the exposed Vercel tool surface does not offer Neon resource provisioning. Do not reuse another product's existing database. After the isolated database is provisioned, choose the ORM/driver, apply a documented schema migration, enable managed authentication, configure trusted origins and production email delivery, and keep DB credentials server-only.
 
 ## 8. Operational principles
 
-- Keep \`main\` as the production source of truth.
+- Keep `main` as the production source of truth.
 - Avoid unnecessary preview builds and repeat deployments.
 - Prefer small changes and bounded database work.
 - Run type checks and production build before deployment where the environment permits.
