@@ -33,6 +33,7 @@ export default async function EventWorkspacePage({ params }: { params: Promise<{
           <EventLifecycleForm eventId={event.id} archived/>
         </section> : <>
           <details className="event-edit-details"><summary className="dash-outline-button">Edit event details</summary><EventEditForm event={event}/></details>
+          <Link className="dash-outline-button" href={"/dashboard/events/"+encodeURIComponent(event.id)+"/website"}>✳ Build event website →</Link>
           <details className="event-archive-details">
             <summary>Archive this event</summary>
             <p>Archiving removes this event from your active overview. Nothing is deleted, and you can restore it at any time.</p>

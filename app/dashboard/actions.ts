@@ -117,3 +117,89 @@ export async function archiveEventAction(_previous: EventLifecycleState, formDat
 export async function restoreEventAction(_previous: EventLifecycleState, formData: FormData): Promise<EventLifecycleState> {
   return setEventArchivedState(String(formData.get("eventId") ?? ""), false);
 }
+
+
+export type WebsiteActionState = { error?: string; message?: string; slug?: string };
+const websiteTemplates = ["garden", "editorial", "minimal"] as const;
+const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+async function saveWebsite(formData: FormData, publish: boolean): Promise<WebsiteActionState> {
+  const context = await getCurrentUserId();
+  if (!context) return { error: "Your session has expired. Sign in again." };
+  const eventId = String(formData.get("eventId") ?? "");
+  const slug = String(formData.get("slug") ?? "").trim().toLowerCase();
+  const template = String(formData.get("template") ?? "garden");
+  const siteTitle = String(formData.get("siteTitle") ?? "").trim();
+  const headline = String(formData.get("headline") ?? "").trim();
+  const hostNames = String(formData.get("hostNames") ?? "").trim();
+  const welcomeMessage = String(formData.get("welcomeMessage") ?? "").trim();
+  const showDate = formData.get("showDate") === "on";
+  const showVenue = formData.get("showVenue") === "on";
+  if (!uuidPattern.test(eventId)) return { error: "This event could not be found." };
+  if (!slugPattern.test(slug) || slug.length < 3 || slug.length > 55) return { error: "Use a public URL slug with 3–55 lowercase letters, numbers, and hyphens." };
+  if (!websiteTemplates.includes(template as typeof websiteTemplates[number])) return { error: "Choose one of the available templates." };
+  if (siteTitle.length < 2 || siteTitle.length > 120) return { error: "Website title must be 2–120 characters." };
+  if (headline.length < 2 || headline.length > 160) return { error: "Headline must be 2–160 characters." };
+  if (hostNames.length > 140 || welcomeMessage.length > 1800) return { error: "Please shorten the host names or welcome message." };
+
+  const { data: event, error: eventError } = await context.supabase.from("events")
+    .select("id,workspace_id,title,kind,event_date,venue,timezone,archived_at")
+    .eq("id", eventId).maybeSingle();
+  if (eventError || !event || event.archived_at) return { error: "This event is unavailable or archived." };
+  const { data: membership } = await context.supabase.from("workspace_members")
+    .select("role").eq("workspace_id", event.workspace_id).eq("user_id", context.userId).maybeSingle();
+  if (!membership || !["owner", "admin", "planner", "editor"].includes(membership.role)) {
+    return { error: "You don't have permission to manage this event website." };
+  }
+
+  const content = {
+    template, siteTitle, headline, hostNames: hostNames || null, welcomeMessage,
+    eventKind: event.kind, eventDate: showDate ? event.event_date : null,
+    venue: showVenue ? event.venue : null, timezone: event.timezone,
+  };
+  const values = {
+    workspace_id: event.workspace_id, event_id: event.id, slug, template_key: template,
+    site_title: siteTitle, headline, host_names: hostNames || null,
+    welcome_message: welcomeMessage, show_event_date: showDate, show_venue: showVenue,
+    status: publish ? "published" : "draft",
+    published_slug: publish ? slug : null,
+    published_content: publish ? content : null,
+    published_at: publish ? new Date().toISOString() : null,
+    updated_at: new Date().toISOString(),
+  };
+  const { error } = await context.supabase.from("event_websites")
+    .upsert(values, { onConflict: "event_id" });
+  if (error) {
+    if (error.code === "23505") return { error: "That public URL is already in use. Choose another slug." };
+    return { error: "We couldn't save the event website. Please try again." };
+  }
+  revalidatePath("/dashboard/events/" + eventId);
+  revalidatePath("/dashboard/events/" + eventId + "/website");
+  revalidatePath("/e/" + slug);
+  return { message: publish ? "Your event website is published." : "Your website draft is saved.", slug };
+}
+
+export async function saveEventWebsiteAction(_previous: WebsiteActionState, formData: FormData): Promise<WebsiteActionState> {
+  return saveWebsite(formData, false);
+}
+export async function publishEventWebsiteAction(_previous: WebsiteActionState, formData: FormData): Promise<WebsiteActionState> {
+  return saveWebsite(formData, true);
+}
+export async function unpublishEventWebsiteAction(_previous: WebsiteActionState, formData: FormData): Promise<WebsiteActionState> {
+  const context = await getCurrentUserId();
+  if (!context) return { error: "Your session has expired. Sign in again." };
+  const eventId = String(formData.get("eventId") ?? "");
+  if (!uuidPattern.test(eventId)) return { error: "This event could not be found." };
+  const { data: event } = await context.supabase.from("events").select("workspace_id").eq("id", eventId).maybeSingle();
+  if (!event) return { error: "This event could not be found." };
+  const { data: membership } = await context.supabase.from("workspace_members").select("role")
+    .eq("workspace_id", event.workspace_id).eq("user_id", context.userId).maybeSingle();
+  if (!membership || !["owner", "admin", "planner", "editor"].includes(membership.role)) return { error: "You don't have permission to unpublish this website." };
+  const { error } = await context.supabase.from("event_websites").update({
+    status: "draft", published_slug: null, published_content: null, published_at: null, updated_at: new Date().toISOString(),
+  }).eq("event_id", eventId);
+  if (error) return { error: "We couldn't unpublish this website. Please try again." };
+  revalidatePath("/e/" + String(formData.get("slug") ?? ""));
+  revalidatePath("/dashboard/events/" + eventId + "/website");
+  return { message: "The public website is now unpublished." };
+}

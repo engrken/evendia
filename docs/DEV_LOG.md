@@ -112,3 +112,14 @@
 ### Verification
 - Supabase migration applied successfully.
 - Vercel production build and runtime verification are required for this source release.
+
+
+## 2026-12-19 — Event website builder foundation
+
+- Added a tenant-scoped `event_websites` table with three template keys, draft/published states, unique slugs, and a published JSON snapshot.
+- Enabled RLS for workspace members and editor roles; anonymous users receive no table privileges.
+- Added a fixed-search-path SECURITY DEFINER RPC that returns only the published snapshot for a matching slug, and suppresses archived events.
+- Added organizer website editor, template selection, draft save, publish and unpublish actions, and a public `/e/[slug]` page.
+- Public content is plain text rendered by React (no raw HTML); the snapshot allowlist excludes guest data, organizer identity, workspace identifiers, and private event fields.
+- Email delivery, RSVP persistence, guest records, uploads, and GatherPlay integration remain out of scope.
+- Supabase migration applied as `20261219111934_event_website_builder`.

@@ -35,7 +35,8 @@
 - [ ] Define retention, export, deletion, backup, and restore procedures.
 
 ## Milestone 4 — Event website builder
-- [ ] Event website builder, reusable templates, draft/publish workflow, visibility, and public field allowlist.
+- [x] Event website builder foundation: three templates, editable public content, draft/publish/unpublish controls, and an allowlisted public snapshot route.
+- [ ] Visual asset uploads, RSVP integration, custom domains, and public-page SEO settings.
 
 ## Milestone 5 — Guest management and invitations
 - [x] Guest and invitation preview UI with fictional data and a public-facing sample guest view.
