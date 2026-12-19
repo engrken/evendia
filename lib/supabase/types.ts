@@ -12,6 +12,8 @@ export type EventRecord = {
   status: EventStatus;
   description: string | null;
   created_at: string;
+  archived_at: string | null;
+  archived_by: string | null;
 };
 
 export function eventKindLabel(kind: EventKind) {

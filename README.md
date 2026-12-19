@@ -10,7 +10,7 @@ Evendia is an event-management SaaS platform designed to bring event websites, i
 - Backend: dedicated Supabase project evendia-prod in Singapore.
 
 ## Product status
-Organizer password sign-in and private cloud-backed events are implemented. Public account registration remains disabled pending verified custom email delivery and Auth redirect configuration. Event-specific guest directory and invitation screens are connected to cloud event records, but guest names, invitation tokens, and RSVP examples remain fictional browser-local previews. They are not shareable live invitations and do not collect or persist real guest contact data. Seating and GatherPlay modules remain demonstrations.
+Organizer password sign-in and private cloud-backed events are implemented. Events support reversible archive and restore; hard deletion is not exposed. Public account registration remains disabled pending verified custom email delivery and Auth redirect configuration. Event-specific guest directory and invitation screens are connected to cloud event records, but guest names, invitation tokens, and RSVP examples remain fictional browser-local previews. They are not shareable live invitations and do not collect or persist real guest contact data. Seating and GatherPlay modules remain demonstrations.
 
 ## Technology
 - Next.js App Router / React / TypeScript

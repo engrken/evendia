@@ -87,3 +87,28 @@
 ### Verification
 - Pending Vercel production build and deployment check for this source commit.
 - No database migration was required.
+
+
+## 2026-12-19 — Reversible event archive and restore
+
+**Outcome:** Added a safe event lifecycle operation that removes archived records from active event views without deleting the underlying event row.
+
+### Database
+- Added nullable `archived_at` and `archived_by` columns to `public.events`.
+- No event rows were changed; the production events table was empty at migration time.
+- Existing tenant RLS policies continue to govern event access. Server actions additionally limit archive/restore to workspace owners, admins, planners, and editors.
+
+### Application
+- Added archive and restore server actions with UUID validation, workspace-membership role checks, and revalidation of affected organizer routes.
+- Active event lists and dashboard overview exclude archived records.
+- Added an Archived events view with restore actions.
+- Archived event workspaces are read-only, and their fictional guest/invitation preview route returns to the archived event workspace.
+- Archive confirmation clearly states that the event is retained and can be restored.
+
+### Safety boundaries
+- This is soft archival only. No SQL DELETE, hard-delete server action, or automated retention purge was added.
+- Existing guest/invitation previews remain fictional and browser-local. Public registration and guest PII remain gated on email and security milestones.
+
+### Verification
+- Supabase migration applied successfully.
+- Vercel production build and runtime verification are required for this source release.

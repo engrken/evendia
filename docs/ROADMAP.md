@@ -18,7 +18,8 @@
 - [x] Fictional local guest/invitation/RSVP/seating demonstrations.
 - [x] Cloud-backed event create/list/read/update, scoped to workspace membership.
 - [x] Connect event-specific guest/invitation previews to cloud event workspaces while retaining fictional browser-local records.
-- [ ] Event archive/delete lifecycle and collaboration.
+- [x] Reversible event archive/restore with role-checked server actions and a separate archived-events view.
+- [ ] Workspace collaboration and membership management.
 
 ## Milestone 3 — Data foundation and authentication
 - [x] Provision isolated Supabase project in Singapore.
@@ -64,5 +65,6 @@
 ## Release guardrails
 - Do not create unnecessary previews, database environments, or seeds.
 - Do not store real guest data before tenant isolation, invitation lifecycle, rate limits, audit, and data-governance controls pass.
+- Keep event archival reversible; do not expose hard deletion until retention, export, audit, and recovery workflows are defined.
 - Do not integrate payments before refunds, fees, reconciliation, and support workflows are designed.
 - Do not enable public registration until verified email delivery is available.

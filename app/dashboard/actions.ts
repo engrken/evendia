@@ -73,3 +73,47 @@ export async function updateEventAction(_previous: EventActionState, formData: F
   revalidatePath("/dashboard/events/" + eventId);
   return { message: "Event details saved." };
 }
+
+
+export type EventLifecycleState = { error?: string; message?: string };
+
+async function setEventArchivedState(eventId: string, archived: boolean): Promise<EventLifecycleState> {
+  const context = await getCurrentUserId();
+  if (!context) return { error: "Your session has expired. Sign in again to continue." };
+  if (!uuidPattern.test(eventId)) return { error: "This event could not be found." };
+
+  const { data: event, error: eventError } = await context.supabase
+    .from("events").select("workspace_id,archived_at").eq("id", eventId).maybeSingle();
+  if (eventError || !event) return { error: "This event could not be found in your workspace." };
+
+  const { data: membership, error: membershipError } = await context.supabase
+    .from("workspace_members").select("role")
+    .eq("workspace_id", event.workspace_id).eq("user_id", context.userId).maybeSingle();
+  if (membershipError || !membership || !["owner", "admin", "planner", "editor"].includes(membership.role)) {
+    return { error: "You don't have permission to change this event's archive status." };
+  }
+
+  if (archived && event.archived_at) return { message: "This event is already archived." };
+  if (!archived && !event.archived_at) return { message: "This event is already active." };
+
+  const changes = archived
+    ? { archived_at: new Date().toISOString(), archived_by: context.userId }
+    : { archived_at: null, archived_by: null };
+  const { data, error } = await context.supabase.from("events")
+    .update(changes).eq("id", eventId).select("id").maybeSingle();
+  if (error || !data) return { error: "We couldn't update this event. Check your access and try again." };
+
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/events");
+  revalidatePath("/dashboard/events/" + eventId);
+  revalidatePath("/dashboard/events/" + eventId + "/people");
+  return { message: archived ? "Event archived. You can restore it at any time." : "Event restored to your active events." };
+}
+
+export async function archiveEventAction(_previous: EventLifecycleState, formData: FormData): Promise<EventLifecycleState> {
+  return setEventArchivedState(String(formData.get("eventId") ?? ""), true);
+}
+
+export async function restoreEventAction(_previous: EventLifecycleState, formData: FormData): Promise<EventLifecycleState> {
+  return setEventArchivedState(String(formData.get("eventId") ?? ""), false);
+}
