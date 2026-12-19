@@ -697,3 +697,20 @@ export async function importEventGuestsAction(_previous: PeopleActionState, form
   revalidatePath("/dashboard/guests");
   return { message:"Guest import complete.", inserted:inserted?.length ?? payload.length, skipped };
 }
+
+
+export async function restoreEventHouseholdAction(_previous: PeopleActionState, formData: FormData): Promise<PeopleActionState> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const householdId = String(formData.get("householdId") ?? "");
+  const access = await getEditableEvent(eventId);
+  if ("error" in access) return { error: access.error };
+  if (!uuidPattern.test(householdId)) return { error: "This household could not be found." };
+  const { data, error } = await access.context.supabase.from("event_households")
+    .update({ archived_at: null, updated_by: access.context.userId, updated_at: new Date().toISOString() })
+    .eq("id", householdId).eq("event_id", eventId).not("archived_at", "is", null)
+    .select("id").maybeSingle();
+  if (error?.code === "23505") return { error: "Another active household already uses this name." };
+  if (error || !data) return { error: "We couldn't restore this household." };
+  revalidatePath("/dashboard/events/" + eventId + "/people");
+  return { message: "Household restored." };
+}

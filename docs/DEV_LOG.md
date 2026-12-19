@@ -159,3 +159,6 @@
 - Replaced the event's browser-local sample guest directory with server-loaded records. Invitation pages remain explicitly disabled pending token hashing, expiry/revocation, recipient-scoped access, rate limiting, and email configuration.
 - Applied Supabase migration `20261219114219_evendia_event_guest_households`. Production database currently contains no guest or household records.
 - The next release must verify signed-in role behavior and tenant isolation before inviting users to enter real guest contact information.
+
+- Added restore controls for archived guests and households; archived records remain retained and can be restored by authorized event editors.
+- Added database write guards that bind created/updated actor IDs to the authenticated user and prevent guest/household row IDs or event/workspace ownership from being reassigned.

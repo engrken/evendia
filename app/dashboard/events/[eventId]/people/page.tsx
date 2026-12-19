@@ -32,17 +32,22 @@ export default async function EventPeoplePage({ params, searchParams }: {
     </div>;
   }
 
-  const [guestResult, householdResult, auditResult] = await Promise.all([
+  const [guestResult, householdResult, archivedGuestResult, archivedHouseholdResult, auditResult] = await Promise.all([
     context.supabase.from("event_guests")
       .select("id,household_id,first_name,last_name,email,phone,guest_type,plus_one_allowed,notes,created_at")
       .eq("event_id", eventId).is("archived_at", null).order("last_name").order("first_name"),
     context.supabase.from("event_households")
       .select("id,name,notes,created_at").eq("event_id", eventId).is("archived_at", null).order("name"),
+    context.supabase.from("event_guests")
+      .select("id,household_id,first_name,last_name,email,phone,guest_type,plus_one_allowed,notes,created_at")
+      .eq("event_id", eventId).not("archived_at", "is", null).order("archived_at", { ascending: false }).limit(100),
+    context.supabase.from("event_households")
+      .select("id,name,notes,created_at").eq("event_id", eventId).not("archived_at", "is", null).order("archived_at", { ascending: false }).limit(100),
     context.supabase.from("event_guest_audit")
       .select("id,entity_type,entity_id,action,changed_fields,created_at")
       .eq("event_id", eventId).order("created_at", { ascending: false }).limit(25),
   ]);
-  const loadError = guestResult.error || householdResult.error || auditResult.error;
+  const loadError = guestResult.error || householdResult.error || archivedGuestResult.error || archivedHouseholdResult.error || auditResult.error;
   if (loadError) {
     return <div className="dash-page"><p className="people-action-error" role="alert">We couldn't load this event's guest records. Please refresh and try again.</p></div>;
   }
@@ -50,6 +55,8 @@ export default async function EventPeoplePage({ params, searchParams }: {
     event={{id:event.id,name:event.title,date:event.event_date??"",venue:event.venue??""}}
     guests={guestResult.data??[]}
     households={householdResult.data??[]}
+    archivedGuests={archivedGuestResult.data??[]}
+    archivedHouseholds={archivedHouseholdResult.data??[]}
     audit={auditResult.data??[]}
   />;
 }

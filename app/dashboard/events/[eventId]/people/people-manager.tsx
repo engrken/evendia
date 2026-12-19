@@ -5,8 +5,9 @@ import { useEffect, useMemo, useState, useActionState } from "react";
 import { useRouter } from "next/navigation";
 import {
   archiveEventGuestAction, archiveEventHouseholdAction, createEventGuestAction,
-  createEventHouseholdAction, importEventGuestsAction, updateEventGuestAction,
-  updateEventHouseholdAction, type PeopleActionState,
+  createEventHouseholdAction, importEventGuestsAction, restoreEventGuestAction,
+  restoreEventHouseholdAction, updateEventGuestAction, updateEventHouseholdAction,
+  type PeopleActionState,
 } from "../../../actions";
 import { formatEventDate } from "@/lib/supabase/types";
 
@@ -33,7 +34,7 @@ function HouseholdRow({eventId,household,guestCount}:{eventId:string;household:H
   const router=useRouter();
   const [updateState,updateAction,updatePending]=useActionState(updateEventHouseholdAction,{});
   const [archiveState,archiveAction,archivePending]=useActionState(archiveEventHouseholdAction,{});
-  useEffect(()=>{if(updateState.message||archiveState.message)router.refresh();},[updateState.message,archiveState.message,router]);
+  useEffect(()=>{if(updateState.message||archiveState.message)router.refresh();},[updateState,archiveState,router]);
   return <article className="people-household-row">
     <div><strong>{household.name}</strong><small>{guestCount} active {guestCount===1?"guest":"guests"}</small></div>
     <details><summary>Edit</summary>
@@ -57,7 +58,7 @@ function GuestRow({eventId,guest,households}:{eventId:string;guest:GuestRecord;h
   const router=useRouter();
   const [updateState,updateAction,updatePending]=useActionState(updateEventGuestAction,{});
   const [archiveState,archiveAction,archivePending]=useActionState(archiveEventGuestAction,{});
-  useEffect(()=>{if(updateState.message||archiveState.message)router.refresh();},[updateState.message,archiveState.message,router]);
+  useEffect(()=>{if(updateState.message||archiveState.message)router.refresh();},[updateState,archiveState,router]);
   const label=(guest.first_name+" "+guest.last_name).trim();
   return <article className="people-guest-row">
     <div className="people-guest-main">
@@ -92,6 +93,34 @@ function GuestRow({eventId,guest,households}:{eventId:string;guest:GuestRecord;h
       <button className="people-remove-button" type="submit" disabled={archivePending}>{archivePending?"Archiving…":"Archive guest"}</button>
     </form>
     <Status state={archiveState}/>
+  </article>;
+}
+
+function ArchivedGuestRow({eventId,guest}:{eventId:string;guest:GuestRecord}) {
+  const router=useRouter();
+  const [state,action,pending]=useActionState(restoreEventGuestAction,{});
+  useEffect(()=>{if(state.message)router.refresh();},[state,router]);
+  return <article className="people-archived-row">
+    <span>{(guest.first_name+" "+guest.last_name).trim()}</span>
+    <small>Archived · {guest.email||guest.phone||"No contact details"}</small>
+    <form action={action}>
+      <input type="hidden" name="eventId" value={eventId}/><input type="hidden" name="guestId" value={guest.id}/>
+      <button type="submit" disabled={pending}>{pending?"Restoring…":"Restore guest"}</button>
+    </form>
+    <Status state={state}/>
+  </article>;
+}
+function ArchivedHouseholdRow({eventId,household}:{eventId:string;household:HouseholdRecord}) {
+  const router=useRouter();
+  const [state,action,pending]=useActionState(restoreEventHouseholdAction,{});
+  useEffect(()=>{if(state.message)router.refresh();},[state,router]);
+  return <article className="people-archived-row">
+    <span>{household.name}</span><small>Archived household</small>
+    <form action={action}>
+      <input type="hidden" name="eventId" value={eventId}/><input type="hidden" name="householdId" value={household.id}/>
+      <button type="submit" disabled={pending}>{pending?"Restoring…":"Restore household"}</button>
+    </form>
+    <Status state={state}/>
   </article>;
 }
 
@@ -134,7 +163,7 @@ function GuestCsvImport({eventId}:{eventId:string}) {
   const [rows,setRows]=useState("");
   const [fileName,setFileName]=useState("");
   const [parseError,setParseError]=useState("");
-  useEffect(()=>{if(state.message)router.refresh();},[state.message,router]);
+  useEffect(()=>{if(state.message)router.refresh();},[state,router]);
   async function readFile(file:File|null){
     setRows("");setFileName("");setParseError("");
     if(!file)return;
@@ -164,12 +193,12 @@ function GuestCsvImport({eventId}:{eventId:string}) {
   </section>;
 }
 
-export function EventPeopleManager({event,guests,households,audit}:{event:EventSummary;guests:GuestRecord[];households:HouseholdRecord[];audit:AuditRecord[]}) {
+export function EventPeopleManager({event,guests,households,archivedGuests,archivedHouseholds,audit}:{event:EventSummary;guests:GuestRecord[];households:HouseholdRecord[];archivedGuests:GuestRecord[];archivedHouseholds:HouseholdRecord[];audit:AuditRecord[]}) {
   const router=useRouter();
   const [guestState,guestAction,guestPending]=useActionState(createEventGuestAction,{});
   const [householdState,householdAction,householdPending]=useActionState(createEventHouseholdAction,{});
   const [search,setSearch]=useState("");
-  useEffect(()=>{if(guestState.message||householdState.message)router.refresh();},[guestState.message,householdState.message,router]);
+  useEffect(()=>{if(guestState.message||householdState.message)router.refresh();},[guestState,householdState,router]);
   const householdCounts=useMemo(()=>new Map(households.map(h=>[h.id,guests.filter(g=>g.household_id===h.id).length])),[households,guests]);
   const filtered=useMemo(()=>{
     const term=search.trim().toLowerCase();
@@ -231,6 +260,11 @@ export function EventPeopleManager({event,guests,households,audit}:{event:EventS
       {filtered.length?filtered.map(g=><GuestRow key={g.id} eventId={event.id} guest={g} households={households}/>):<div className="empty-state"><h3>{guests.length?"No matching guests":"No guests have been added"}</h3><p>{guests.length?"Try another search term.":"Add your first guest or import a CSV to begin this event's private directory."}</p></div>}
     </section>
 
+    {(archivedGuests.length>0||archivedHouseholds.length>0)?<details className="people-table-panel people-archived-panel">
+      <summary>Archived records · {archivedGuests.length} guests · {archivedHouseholds.length} households</summary>
+      {archivedHouseholds.map(h=><ArchivedHouseholdRow key={h.id} eventId={event.id} household={h}/>)}
+      {archivedGuests.map(g=><ArchivedGuestRow key={g.id} eventId={event.id} guest={g}/>)}
+    </details>:null}
     <section className="people-table-panel people-audit-panel">
       <div className="people-panel-heading"><div><span className="dash-eyebrow">CHANGE HISTORY</span><h2>Recent activity</h2></div><span>Last {audit.length} records</span></div>
       {audit.length?<ol>{audit.map(item=><li key={item.id}>
