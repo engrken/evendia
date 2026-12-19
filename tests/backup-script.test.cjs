@@ -19,7 +19,7 @@ test("full-project backup exports roles, schema, data, and the migration ledger"
 });
 
 test("full-project backup refuses an incomplete Auth dump", () => {
-  assert.match(source, /auth\.users/);
+  assert.ok(source.includes("auth\\.users"), "Auth dump guard must inspect the auth.users COPY statement");
   assert.match(source, /authUsers\) > 0 && !authCopyPresent/);
 });
 
