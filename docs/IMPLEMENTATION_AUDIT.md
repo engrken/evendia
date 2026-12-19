@@ -13,7 +13,7 @@ The product is **not yet ready for broad customer onboarding**. The main remaini
 
 - Added event-scoped RSVP history for guest submissions and organizer corrections. The history captures before/after response, plus-one status, invitation reference, actor type, timestamp, and a reason code for organizer overrides. It does not copy guest contact details.
 - Added an authorized organizer RSVP override action. The database function validates workspace role, active event/guest, invitation association, and plus-one permission. A correction also invokes the existing RSVP-to-seating synchronization.
-- Added RSVP history and named seating versions to the private event JSON export. Export schema is now version 2; token hashes and raw invitation tokens remain excluded.
+- Added RSVP history and named seating versions to the private event data export. Added a streamed, versioned event ZIP containing the private records and the currently referenced private/public website cover image files. The ZIP rewrites those Storage paths to package-relative paths; token hashes and raw invitation tokens remain excluded. The JSON-only export remains available for data portability.
 - Added stable 1,000-row pagination to event guest, household, invitation, RSVP, and seating data reads so a large event is not silently truncated by the API row cap.
 - Reconciled seven migration filenames so local filenames match the versions in the production Supabase migration ledger. This is a repository correction; already-applied database migrations were not replayed.
 - Updated the README, architecture, decisions, roadmap, and development log to reflect the currently deployed implementation rather than early browser-only prototypes.
@@ -28,7 +28,7 @@ The product is **not yet ready for broad customer onboarding**. The main remaini
 | RSVP audit trigger function | Fixed empty search path; execute revoked from API roles |
 | Anonymous RSVP | Continues through the limited bearer-token RPC with rate limiting |
 | Guest and seating data | No anonymous table access |
-| Event media | Private upload bucket; separate public cover bucket requires host consent |
+| Event media | Private upload bucket; separate public cover bucket requires host consent; event ZIP includes only currently referenced website cover files |
 | Vercel production environment | No service-role key exposed in public environment variables |
 | Runtime errors | None found in the most recent 7-day check |
 | Production data | No Auth users, workspaces, events, guests, invitations, RSVPs, or seating records |
@@ -39,7 +39,7 @@ Supabase still reports informational foreign-key-index and unused-index suggesti
 
 ### P1 — Must close before real customer data
 
-1. **Full backup and recovery:** the event JSON export is data portability, not a full backup. It does not contain media bytes or a complete database/object-storage recovery procedure. A recovery runbook and a tested restore need to be completed before onboarding real events.
+1. **Full-project backup and recovery:** the event-level ZIP now contains the event's private records and its current website cover media, but it is not a full project backup. It excludes Auth/workspace records and unreferenced Storage objects, and there is no automated import. Database backups also do not include Supabase Storage object bytes; a complete recovery plan must back up both the database and all required Storage objects and test restoration before real customer onboarding.
 2. **Retention and deletion:** define the event/guest data retention period, deletion request process, archival lifecycle, invitation cleanup, and media cleanup. Current archival is reversible; hard deletion and a retention purge are intentionally not exposed.
 3. **Signed-in production acceptance:** production currently has no organizer account. Real sign-in, event creation, guest management, public invitation/RSVP, organizer correction, seating, image consent, and export flows still need acceptance with a real organizer session. Public registration remains disabled under the separate email gate.
 
@@ -60,12 +60,13 @@ Supabase still reports informational foreign-key-index and unused-index suggesti
 
 - The RSVP audit schema, RLS policies, grants, and function signatures were inspected after migration. Supabase security checks returned no security findings.
 - The production SQL execution tool blocked a rollback-only test that would have created a temporary synthetic Auth user. No attempt was made to bypass that restriction. A real signed-in organizer test remains outstanding.
+- The ZIP streaming writer was verified against the standard ZIP format with a local archive-integrity check. Production has no populated events or media, so the authenticated Supabase download path still needs organizer acceptance using a real event.
 - Vercel production build and route checks are the release gate for this source change.
 - Email/SMTP, public registration settings, and GatherPlay configuration were not changed.
 
 ## Recommended next development order
 
-1. Complete and test database plus Storage backup/restore and the data retention/deletion runbook.
+1. Complete full-project database plus Storage backup/restore and the data retention/deletion runbook; the current ZIP closes only the event-level export/media portability gap.
 2. Add a small automated regression suite for tenant isolation, invitation access, RSVP auditing, capacity rules, and event export.
 3. Finish coordinator/caterer print exports and the remaining seating controls.
 4. Implement workspace collaboration and richer RSVP fields.

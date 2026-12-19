@@ -20,7 +20,7 @@ export default async function EventWorkspacePage({ params }: { params: Promise<{
   const statusLabel = event.archived_at ? "ARCHIVED" : event.status === "published" ? "PUBLISHED" : event.status.toUpperCase();
 
   return <div className="dash-page event-workspace-page">
-    <div className="back-row"><Link href={event.archived_at ? "/dashboard/events?view=archived" : "/dashboard/events"}>← Back to my events</Link><div className="event-workspace-actions"><span>PRIVATE EVENT WORKSPACE</span><a className="dash-outline-button event-export-link" href={"/dashboard/events/"+encodeURIComponent(event.id)+"/export"} download>Download event data ↓</a></div></div>
+    <div className="back-row"><Link href={event.archived_at ? "/dashboard/events?view=archived" : "/dashboard/events"}>← Back to my events</Link><div className="event-workspace-actions"><span>PRIVATE EVENT WORKSPACE</span><a className="dash-outline-button event-export-link" href={"/dashboard/events/"+encodeURIComponent(event.id)+"/export"} download>Download event backup (.zip) ↓</a></div></div>
     <section className="event-workspace-hero">
       <div className={"event-workspace-art art-" + event.kind}><span>{event.kind === "wedding" ? "♡" : event.kind === "birthday" ? "✳" : event.kind === "conference" ? "✦" : "◇"}</span><small>{eventKindLabel(event.kind).toUpperCase()}</small></div>
       <div className="event-workspace-intro">
@@ -49,7 +49,7 @@ export default async function EventWorkspacePage({ params }: { params: Promise<{
           <span className="event-workspace-module-icon">{item.icon}</span><div><h3>{item.title}</h3><p>{item.description}</p><Link href={item.href}>{item.label} →</Link></div>
         </article>)}
       </div>
-      <div className="event-workspace-privacy"><strong>Private by default</strong><p>Guest details, invitations, RSVP records, and seating assignments are protected by event- and workspace-scoped database policies. A guest-specific bearer invitation exposes only that invited guest's permitted event details and RSVP; share each link privately.</p></div>
+      <div className="event-workspace-privacy"><strong>Private by default</strong><p>Guest details, invitations, RSVP records, and seating assignments are protected by event- and workspace-scoped database policies. A guest-specific bearer invitation exposes only that invited guest's permitted event details and RSVP; share each link privately.</p><p>The ZIP backup includes private event records and the current website cover image files. Treat it as confidential. It is an event-level portability package, not a full project backup or automatic restore.</p></div>
     </> : <div className="event-archive-paused"><strong>Workspace modules are paused for archived events.</strong><p>Restore this event to continue planning. Your stored event record is unchanged.</p></div>}
   </div>;
 }

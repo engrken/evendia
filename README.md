@@ -17,12 +17,12 @@ Evendia brings event websites, guest management, private invitations, RSVP colle
 - Recipient-scoped invitation links using 256-bit opaque tokens, SHA-256 hashes at rest, 30-day expiry, replacement, and revocation.
 - Public RSVP collection with validation, rate limiting, seating synchronization, and an organizer RSVP change history with reason-coded overrides.
 - Event-scoped room/table seating, numbered seats, plus-one capacity validation, household group seating, named plan versions, comparison, and transactional restore.
-- Authenticated event JSON export. It includes private guest data and therefore uses a private, no-store response; it is not a full database or Storage backup.
+- Authenticated event backup ZIP with private event data, RSVP history, seating versions, and the current website cover images referenced by the event. The ZIP is streamed and private/no-store; a JSON-only export remains available. It is event-level portability, not a full database or Storage backup.
 
 ## Product boundaries and release gates
 - Invitation links are currently copied and shared manually. Automatic email, reminders, signup confirmation, and password reset delivery require separately configured SMTP and are intentionally not part of this release.
 - Public registration remains disabled until verified email delivery and Supabase Auth redirect settings are completed.
-- Uploaded media bytes are stored separately in Supabase Storage. Event JSON export does not include the file bytes.
+- The event ZIP includes the current private website cover and its separately approved public copy when configured. Unreferenced objects, Auth/workspace records, and invitation token material are excluded; full-project recovery remains separate.
 - GatherPlay is not connected. Cross-device multiplayer and the secure event-scoped guest handoff must be ready first.
 - Workspace collaboration, rich RSVP fields, venue objects and constraints, undo/redo, print-ready coordinator/caterer exports, retention/deletion workflow, and complete backup/restore remain on the roadmap.
 

@@ -269,3 +269,26 @@
 - Added organizer override controls and an RSVP history view to the invitation register.
 - Added RSVP history and saved seating versions to the authenticated event JSON export (schema version 2).
 - Supabase RLS and execute grants verified; no test events, guests, invitations, or RSVP rows were created.
+
+
+## 2026-12-19 — Streamed event-level backup ZIP
+
+**Outcome:** Replaced the event workspace's primary download action with a private, streamed ZIP package while preserving the JSON-only export through the explicit `?format=json` option.
+
+### Application changes
+- Added a small dependency-free ZIP streaming writer using ZIP data descriptors and CRC-32 checksums. The response is streamed so event packages are not constrained by Vercel's non-streamed 4.5 MB response limit.
+- The ZIP includes `event.json`, a package manifest, handling/limitations notes, and the event's current private website cover image plus its separate public copy only when the public cover reference is present.
+- Website media paths in the ZIP data are rewritten to package-relative `media/` filenames, so the archive does not expose internal workspace/object paths.
+- Preserved an authorized JSON-only event data export for compatibility.
+- Added a privacy notice beside the download action because the archive contains guest names, contact details, invitation metadata, RSVP history, and seating information.
+
+### Exclusions and restore boundary
+- The archive omits invitation token hashes and raw invitation links, account credentials, Auth users, workspace memberships, and unreferenced Storage objects.
+- This is event-level data portability, not full database recovery. Supabase database backups do not include Storage object bytes; a full-project recovery process must back up both database state and Storage objects.
+- No automated event restore/import UI or provider-level database restore was added in this milestone.
+
+### Verification
+- ZIP format was locally checked with an archive reader; both JSON and binary fixture entries were readable and passed CRC/integrity verification.
+- Production has no real organizer/event/media records, so organizer-authenticated download and media-path acceptance remain pending a real event.
+- Production deployment must pass Vercel compilation, TypeScript, and public route checks before this milestone is considered released.
+- Email/SMTP, public registration, and GatherPlay were not changed.
