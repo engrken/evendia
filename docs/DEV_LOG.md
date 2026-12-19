@@ -32,3 +32,36 @@
 - Implement server actions for workspace creation and event CRUD, then test cross-tenant RLS isolation.
 - Add private event asset bucket policies and upload constraints before file uploads.
 - Build guest/invitation/RSVP schema only after tenant authorization tests.
+
+
+## 2026-12-19 — Authenticated organizer workspace and tenant isolation
+
+**Outcome:** Added Supabase Auth server actions and account flows, protected organizer routes, and moved event creation/listing/detail editing to cloud-backed records. The production signup gate remains closed until email delivery is verified.
+
+### Application changes
+- Added password sign-in, email-confirmation callback, password-reset request, password update, and sign-out.
+- Added a session guard for all `/dashboard` routes using verified `auth.getClaims()`.
+- Added user profile display in the organizer shell.
+- Added workspace bootstrap and server-side event create/update actions.
+- Moved dashboard overview, event list, and event detail to Supabase queries scoped to the signed-in user's workspace memberships.
+- Kept guests, invitations, RSVP, seating, and GatherPlay as previews; no real guest contact data is collected.
+
+### Database security refinements
+- Added an auth-user trigger that creates a private profile row.
+- Public workspace creation remains `SECURITY INVOKER`; its database trigger atomically creates an owner membership.
+- The elevated trigger function is inside the non-exposed `private` schema, has a fixed empty search path, validates the authenticated creator, and has no API execute grants.
+- Public RPC execution is denied to `anon` and granted to `authenticated`.
+- Consolidated workspace SELECT access into one policy to avoid redundant permissive-policy warnings.
+- Cross-workspace access was tested using two synthetic accounts inside a transaction that was rolled back: each account saw only its own event; the first account could neither read nor update the second account's event.
+
+### Production configuration
+- Added production-only `NEXT_PUBLIC_SITE_URL`.
+- Added production-only `EVENDIA_AUTH_SIGNUP_ENABLED=false`. Registration remains closed until custom SMTP and the Supabase Auth Site URL/redirect allowlist are configured.
+- No service-role or secret key is present in public Vercel variables.
+
+### Verification and remaining gates
+- Database issue checks show no security warnings; remaining findings are informational unused-index recommendations.
+- Two-account tenant isolation SQL simulation passed; all synthetic accounts and test rows were rolled back.
+- Full Vercel typecheck/build and production runtime checks are required for this source commit.
+- Verify Auth redirects and password-reset emails using actual mailboxes after custom SMTP and allowlist configuration.
+- Do not enable guest PII, invitation tokens, RSVP persistence, or public registration until the email and security acceptance checks pass.

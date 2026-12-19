@@ -1,16 +1,16 @@
-
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useState } from "react";
+import { signOutAction } from "@/app/auth/actions";
 
 const items = [
   { label: "Overview", href: "/dashboard", icon: "⌂" },
   { label: "My events", href: "/dashboard/events", icon: "✳" },
-  { label: "Invitations", href: "/dashboard/invitations", icon: "✉" },
-  { label: "Guest list", href: "/dashboard/guests", icon: "♡" },
+  { label: "Invitations", href: "/dashboard/invitations", icon: "✉", upcoming: true },
+  { label: "Guest list", href: "/dashboard/guests", icon: "♡", upcoming: true },
   { label: "Seating planner", href: "/dashboard/seating", icon: "▦", upcoming: true },
   { label: "Games & activities", href: "/dashboard/games", icon: "✦", upcoming: true },
 ];
@@ -19,7 +19,7 @@ function BrandMark() {
   return <span className="dash-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 3.8 23.7 15l11.2 5-11.2 3.7L20 35l-3.7-11.3L5 20l11.3-5L20 3.8Z" fill="currentColor"/><circle cx="30.5" cy="9.5" r="3" fill="#C8A96B"/></svg></span>;
 }
 
-export function DashboardShell({ children }: { children: ReactNode }) {
+export function DashboardShell({ children, accountLabel }: { children: ReactNode; accountLabel: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   return <div className="organizer-app">
@@ -31,24 +31,25 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           const active = item.href === "/dashboard" ? pathname === item.href : pathname.startsWith(item.href);
           return <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className={"sidebar-link" + (active ? " active" : "")}>
             <span className="sidebar-link-icon">{item.icon}</span><span>{item.label}</span>
-            {item.upcoming ? <small>SOON</small> : null}
+            {item.upcoming ? <small>PREVIEW</small> : null}
           </Link>;
         })}
       </nav>
       <div className="sidebar-bottom">
-        <div className="sidebar-note"><span>✦</span><strong>Made for meaningful moments.</strong><p>Your event details, thoughtfully brought together.</p><Link href="/">Discover Evendia ↗</Link></div>
-        <div className="sidebar-user"><span className="sidebar-avatar">E</span><div><strong>Organizer preview</strong><small>Local demo workspace</small></div></div>
+        <div className="sidebar-note"><span>✦</span><strong>Made for meaningful moments.</strong><p>Your events are saved to your private Evendia workspace.</p><Link href="/">Discover Evendia ↗</Link></div>
+        <div className="sidebar-user"><span className="sidebar-avatar">E</span><div><strong>{accountLabel}</strong><small>Signed-in organizer</small></div></div>
+        <form action={signOutAction} className="sidebar-signout"><button type="submit">Sign out</button></form>
       </div>
     </aside>
     <section className="organizer-main">
       <header className="organizer-topbar">
         <button className="mobile-nav-button" type="button" onClick={() => setOpen(!open)} aria-label="Toggle navigation">{open ? "×" : "☰"}</button>
         <div className="topbar-crumb">Evendia <span>/</span> <strong>Organizer workspace</strong></div>
-        <div className="topbar-actions"><span className="preview-label"><i/> PREVIEW MODE</span><Link href="/">View public site ↗</Link></div>
+        <div className="topbar-actions"><span className="preview-label connected-label"><i/> CONNECTED</span><Link href="/">View public site ↗</Link></div>
       </header>
-      <div className="preview-notice"><b>ⓘ</b><p><strong>Preview workspace.</strong> Events you create here are saved only in this browser. Accounts, cloud sync, and shared guest access are not connected yet.</p></div>
+      <div className="preview-notice connected-notice"><b>ⓘ</b><p><strong>Private organizer workspace.</strong> Your account and event records are connected to Evendia. Guest lists, invitations, seating, and GatherPlay remain previews until their production workflows are released.</p></div>
       <main className="organizer-content">{children}</main>
-      <footer className="organizer-footer"><span>EVENDIA ORGANIZER PREVIEW</span><span>PLAN. CELEBRATE. REMEMBER.</span></footer>
+      <footer className="organizer-footer"><span>EVENDIA ORGANIZER WORKSPACE</span><span>PLAN. CELEBRATE. REMEMBER.</span></footer>
     </section>
     {open ? <button className="sidebar-overlay" aria-label="Close navigation" onClick={() => setOpen(false)}/> : null}
   </div>;
