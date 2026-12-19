@@ -34,12 +34,13 @@ export async function GET(_request:Request,{params}:{params:Promise<{eventId:str
   if(!context)return Response.json({error:"Sign in to export event data."},{status:401});
 
   const {data:event,error:eventError}=await context.supabase.from("events")
-    .select("id,title,kind,event_date,venue,timezone,status,description,created_at,updated_at,archived_at")
+    .select("id,workspace_id,title,kind,event_date,venue,timezone,status,description,created_at,updated_at,archived_at")
     .eq("id",eventId).maybeSingle();
   if(eventError||!event)return Response.json({error:"Event not found."},{status:404});
+  const {workspace_id:workspaceId,...exportableEvent}=event;
 
   const {data:membership,error:membershipError}=await context.supabase.from("workspace_members")
-    .select("role").eq("workspace_id",event.workspace_id).eq("user_id",context.userId).maybeSingle();
+    .select("role").eq("workspace_id",workspaceId).eq("user_id",context.userId).maybeSingle();
   if(membershipError)return Response.json({error:"We couldn't verify your event permissions."},{status:500});
   if(!membership||!exportRoles.includes(membership.role)){
     return Response.json({error:"Your workspace role cannot export private event records."},{status:403});
@@ -87,7 +88,7 @@ export async function GET(_request:Request,{params}:{params:Promise<{eventId:str
       format:"evendia-event-data-export",
       schemaVersion:1,
       generatedAt:new Date().toISOString(),
-      event,
+      event:exportableEvent,
       records:{
         households,
         guests,
