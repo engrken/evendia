@@ -20,7 +20,7 @@ export default async function EventWorkspacePage({ params }: { params: Promise<{
   const statusLabel = event.archived_at ? "ARCHIVED" : event.status === "published" ? "PUBLISHED" : event.status.toUpperCase();
 
   return <div className="dash-page event-workspace-page">
-    <div className="back-row"><Link href={event.archived_at ? "/dashboard/events?view=archived" : "/dashboard/events"}>← Back to my events</Link><span>PRIVATE EVENT WORKSPACE</span></div>
+    <div className="back-row"><Link href={event.archived_at ? "/dashboard/events?view=archived" : "/dashboard/events"}>← Back to my events</Link><div className="event-workspace-actions"><span>PRIVATE EVENT WORKSPACE</span><a className="dash-outline-button event-export-link" href={"/dashboard/events/"+encodeURIComponent(event.id)+"/export"} download>Download event data ↓</a></div></div>
     <section className="event-workspace-hero">
       <div className={"event-workspace-art art-" + event.kind}><span>{event.kind === "wedding" ? "♡" : event.kind === "birthday" ? "✳" : event.kind === "conference" ? "✦" : "◇"}</span><small>{eventKindLabel(event.kind).toUpperCase()}</small></div>
       <div className="event-workspace-intro">

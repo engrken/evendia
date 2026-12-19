@@ -32,7 +32,8 @@
 - [ ] Configure Supabase Auth Site URL and redirect allowlist.
 - [ ] Configure verified custom SMTP and test confirmation/reset emails on real mailboxes.
 - [ ] Enable public registration only after SMTP and redirects pass.
-- [ ] Define retention, export, deletion, backup, and restore procedures.
+- [x] Authorized event-level JSON export for event details, archived and active guest/household records, invitation metadata, RSVPs, audit history, website settings, and seating records. Invitation token hashes and uploaded media bytes are excluded.
+- [ ] Define retention/deletion procedures and a complete database plus private/public Storage backup and restore process.
 
 ## Milestone 4 — Event website builder
 - [x] Event website builder foundation: three templates, editable public content, draft/publish/unpublish controls, and an allowlisted public snapshot route.

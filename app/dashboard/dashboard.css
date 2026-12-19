@@ -694,3 +694,13 @@
  .seating-live-page .dash-heading{align-items:flex-start;flex-direction:column}
  .seating-live-page .dash-heading>.dash-outline-button{align-self:flex-start}
 }
+
+
+/* Private event data portability control. */
+.event-workspace-actions{display:flex;align-items:center;gap:12px}
+.event-workspace-actions>span{color:#a0967f;font-size:6px;font-weight:700;letter-spacing:1px;white-space:nowrap}
+.event-export-link{margin:0;min-height:34px;padding:0 10px;font-family:inherit;font-size:7px}
+@media(max-width:760px){
+ .event-workspace-actions{align-items:flex-end;flex-direction:column;gap:7px}
+ .event-workspace-actions>span{font-size:5px}
+}

@@ -204,3 +204,14 @@
 - Explicitly revoked direct chart deletion from authenticated clients; chart deletion is intentionally not part of the first seating release.
 - Supabase security, performance, and health advisor checks completed. No security findings were returned; remaining index warnings belong to pre-existing domain tables or are informational unused-index notices while the new tables have no rows.
 - Verified the three seating tables have RLS enabled and no anonymous select/insert access. Production seating charts, tables, assignments, and Auth users remain at zero rows.
+
+
+## 2026-12-19 — Authorized event data export
+
+- Added a private event JSON export endpoint, available to workspace owners, admins, planners, and editors for active or archived events.
+- Export includes event details, active and archived guest/household records, RSVP responses, safe invitation metadata, guest audit history, website settings/content, room charts, tables, and guest seating assignments.
+- Invitation SHA-256 token hashes and raw bearer links are never selected or included. The export does include guest contact details and private notes, so it remains an authenticated, no-store download.
+- Export queries are paginated in 1,000-row ranges to avoid silently truncating larger event directories.
+- The event workspace now exposes a Download event data action, including for archived events.
+- The JSON explicitly states that uploaded media file bytes are not included; this export is data portability, not a complete database/object-storage backup.
+- No schema migration or SMTP dependency was introduced.
