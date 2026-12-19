@@ -546,3 +546,26 @@
 .people-archived-row form button{padding:6px 9px;border:1px solid #dae2d6;background:#edf2ea;color:#5c715a;font:inherit;font-size:7px;cursor:pointer}
 .people-archived-row .people-action-error,.people-archived-row .people-action-message{grid-column:1/-1}
 @media(max-width:640px){.people-archived-row{grid-template-columns:1fr auto}.people-archived-row>small{grid-column:1/-1;order:2}}
+
+
+/* Secure bearer invitation issuance and RSVP status in the organizer directory. */
+.people-invitation-control{display:flex;flex-direction:column;gap:6px;padding:9px 10px;border:1px solid #e8e6de;background:#faf9f4}
+.people-invitation-meta{color:#7c8c79;font-size:7px}
+.people-invitation-active{color:#547354;font-weight:700}
+.people-invitation-inactive{color:#92968a}
+.people-invitation-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.people-invitation-actions button,.people-invitation-ready button{
+ min-height:28px;padding:0 9px;border:1px solid #d7e0d3;background:#edf2ea;color:#536c54;font:inherit;font-size:7px;font-weight:700;cursor:pointer
+}
+.people-invitation-actions button:disabled{opacity:.6;cursor:wait}
+.people-invitation-actions .people-invitation-revoke{border-color:#e6d9d1;background:#f7efeb;color:#936b5e}
+.people-invitation-ready{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.people-invitation-ready a{color:#5e765f;font-size:7px;font-weight:700}
+.people-guest-invitation{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+.people-guest-rsvp{display:flex;flex-direction:column;gap:4px;min-width:110px}
+.people-guest-rsvp small{color:#92998d;font-size:6px;font-weight:700;letter-spacing:.7px}
+.people-guest-rsvp strong{font-size:7px}
+.people-guest-rsvp span{color:#969b8f;font-size:7px}
+.people-guest-rsvp time{color:#a0a095;font-size:6px}
+.people-guest-invitation .people-action-error,.people-guest-invitation .people-action-message{margin:0;font-size:7px}
+@media(max-width:640px){.people-guest-invitation{grid-template-columns:1fr}.people-guest-rsvp{flex-direction:row;align-items:center;flex-wrap:wrap}}

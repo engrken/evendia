@@ -5,9 +5,10 @@ import { useEffect, useMemo, useState, useActionState } from "react";
 import { useRouter } from "next/navigation";
 import {
   archiveEventGuestAction, archiveEventHouseholdAction, createEventGuestAction,
-  createEventHouseholdAction, importEventGuestsAction, restoreEventGuestAction,
-  restoreEventHouseholdAction, updateEventGuestAction, updateEventHouseholdAction,
-  type PeopleActionState,
+  createEventHouseholdAction, importEventGuestsAction, issueEventInvitationAction,
+  restoreEventGuestAction, restoreEventHouseholdAction, revokeEventInvitationAction,
+  updateEventGuestAction, updateEventHouseholdAction,
+  type InvitationActionState, type PeopleActionState,
 } from "../../../actions";
 import { formatEventDate } from "@/lib/supabase/types";
 
@@ -21,6 +22,8 @@ type AuditRecord = {
   id:number;entity_type:"guest"|"household";entity_id:string;action:"created"|"updated";
   changed_fields:string[];created_at:string;
 };
+type InvitationRecord = {id:string;guest_id:string;expires_at:string;revoked_at:string|null;created_at:string;is_active:boolean};
+type GuestRsvpRecord = {guest_id:string;response:"attending"|"declined"|"undecided";plus_one_attending:boolean;responded_at:string};
 type EventSummary = {id:string;name:string;date:string;venue:string};
 
 function Status({state}:{state:PeopleActionState}) {
@@ -54,7 +57,63 @@ function HouseholdRow({eventId,household,guestCount}:{eventId:string;household:H
   </article>;
 }
 
-function GuestRow({eventId,guest,households}:{eventId:string;guest:GuestRecord;households:HouseholdRecord[]}) {
+function InvitationControl({eventId,guestId,invitations}:{eventId:string;guestId:string;invitations:InvitationRecord[]}) {
+  const router=useRouter();
+  const [issueState,issueAction,issuePending]=useActionState(issueEventInvitationAction,{});
+  const [revokeState,revokeAction,revokePending]=useActionState(revokeEventInvitationAction,{});
+  const [copyMessage,setCopyMessage]=useState("");
+  const active=invitations.find(item=>item.guest_id===guestId&&item.is_active);
+  const latest=invitations.find(item=>item.guest_id===guestId);
+  const link=issueState.token?"/i/"+issueState.token:"";
+  useEffect(()=>{
+    if(issueState.message||revokeState.message)router.refresh();
+  },[issueState.message,revokeState.message,router]);
+
+  async function copyInvitationLink() {
+    if(!issueState.token)return;
+    try {
+      await navigator.clipboard.writeText(window.location.origin+link);
+      setCopyMessage("Secure invitation link copied.");
+    } catch {
+      setCopyMessage("Copy was unavailable. Use the Open invitation link instead.");
+    }
+  }
+
+  return <div className="people-invitation-control">
+    <div className="people-invitation-meta">
+      {active
+        ? <span className="people-invitation-active">Active link · expires {new Intl.DateTimeFormat("en",{dateStyle:"medium",timeZone:"UTC"}).format(new Date(active.expires_at))}</span>
+        : latest?.revoked_at
+          ? <span className="people-invitation-inactive">Previous link revoked</span>
+          : latest
+            ? <span className="people-invitation-inactive">Previous link expired</span>
+            : <span className="people-invitation-inactive">No live invitation</span>}
+    </div>
+    <div className="people-invitation-actions">
+      <form action={issueAction}>
+        <input type="hidden" name="eventId" value={eventId}/>
+        <input type="hidden" name="guestId" value={guestId}/>
+        <button type="submit" disabled={issuePending}>{issuePending?"Creating…":active?"Replace link":"Create 30-day link"}</button>
+      </form>
+      {active?<form action={revokeAction}>
+        <input type="hidden" name="eventId" value={eventId}/>
+        <input type="hidden" name="invitationId" value={active.id}/>
+        <button type="submit" className="people-invitation-revoke" disabled={revokePending}>{revokePending?"Revoking…":"Revoke"}</button>
+      </form>:null}
+    </div>
+    {issueState.token&&!revokeState.message?<div className="people-invitation-ready">
+      <Link href={link} target="_blank" rel="noreferrer">Open invitation ↗</Link>
+      <button type="button" onClick={()=>void copyInvitationLink()}>Copy secure link</button>
+    </div>:null}
+    {issueState.error?<p className="people-action-error" role="alert">{issueState.error}</p>:null}
+    {issueState.message?<p className="people-action-message" role="status">{issueState.message}</p>:null}
+    {revokeState.error?<p className="people-action-error" role="alert">{revokeState.error}</p>:null}
+    {revokeState.message?<p className="people-action-message" role="status">{revokeState.message}</p>:null}
+    {copyMessage?<p className="people-action-message" role="status">{copyMessage}</p>:null}
+  </div>;
+}
+
+function GuestRow({eventId,guest,households,invitations,rsvp}:{eventId:string;guest:GuestRecord;households:HouseholdRecord[];invitations:InvitationRecord[];rsvp?:GuestRsvpRecord}) {
   const router=useRouter();
   const [updateState,updateAction,updatePending]=useActionState(updateEventGuestAction,{});
   const [archiveState,archiveAction,archivePending]=useActionState(archiveEventGuestAction,{});
@@ -93,6 +152,10 @@ function GuestRow({eventId,guest,households}:{eventId:string;guest:GuestRecord;h
       <button className="people-remove-button" type="submit" disabled={archivePending}>{archivePending?"Archiving…":"Archive guest"}</button>
     </form>
     <Status state={archiveState}/>
+    <div className="people-guest-invitation">
+      <InvitationControl eventId={eventId} guestId={guest.id} invitations={invitations}/>
+      {rsvp?<div className="people-guest-rsvp"><small>GUEST RSVP</small><strong className={"rsvp-status status-"+(rsvp.response==="attending"?"confirmed":rsvp.response==="declined"?"declined":"pending")}>{rsvp.response==="attending"?"Attending":rsvp.response==="declined"?"Declined":"Undecided"}{rsvp.plus_one_attending?" · +1":""}</strong><time dateTime={rsvp.responded_at}>{new Intl.DateTimeFormat("en",{dateStyle:"medium",timeStyle:"short"}).format(new Date(rsvp.responded_at))}</time></div>:<div className="people-guest-rsvp"><small>GUEST RSVP</small><span>Awaiting response</span></div>}
+    </div>
   </article>;
 }
 
@@ -193,7 +256,7 @@ function GuestCsvImport({eventId}:{eventId:string}) {
   </section>;
 }
 
-export function EventPeopleManager({event,guests,households,archivedGuests,archivedHouseholds,audit}:{event:EventSummary;guests:GuestRecord[];households:HouseholdRecord[];archivedGuests:GuestRecord[];archivedHouseholds:HouseholdRecord[];audit:AuditRecord[]}) {
+export function EventPeopleManager({event,guests,households,archivedGuests,archivedHouseholds,invitations,rsvps,audit,tab}:{event:EventSummary;guests:GuestRecord[];households:HouseholdRecord[];archivedGuests:GuestRecord[];archivedHouseholds:HouseholdRecord[];invitations:InvitationRecord[];rsvps:GuestRsvpRecord[];audit:AuditRecord[];tab:"guests"|"invitations"}) {
   const router=useRouter();
   const [guestState,guestAction,guestPending]=useActionState(createEventGuestAction,{});
   const [householdState,householdAction,householdPending]=useActionState(createEventHouseholdAction,{});
@@ -209,13 +272,17 @@ export function EventPeopleManager({event,guests,households,archivedGuests,archi
   const childCount=guests.filter(g=>g.guest_type==="child").length;
   return <div className="dash-page event-people-page">
     <div className="back-row"><Link href={"/dashboard/events/"+encodeURIComponent(event.id)}>← Back to event workspace</Link><span>PRIVATE GUEST DIRECTORY</span></div>
-    <div className="dash-heading"><div><div className="dash-eyebrow">{event.name.toUpperCase()}</div><h1>Guest <em>directory.</em></h1><p>{formatEventDate(event.date)} · {event.venue||"Venue to be decided"}</p></div><Link className="dash-outline-button" href={"/dashboard/events/"+encodeURIComponent(event.id)+"/website"}>Event website →</Link></div>
-    <div className="people-preview-alert people-private-alert"><span>⌑</span><p><strong>Private event records.</strong> Guest names and contact details are stored in your event workspace. Only workspace owners, admins, planners, and editors can access this directory. No invitation or RSVP is sent from this page.</p></div>
+    <div className="dash-heading"><div><div className="dash-eyebrow">{event.name.toUpperCase()}</div><h1>{tab==="invitations"?<>Invitations <em>& RSVP.</em></>:<>Guest <em>directory.</em></>}</h1><p>{formatEventDate(event.date)} · {event.venue||"Venue to be decided"}</p></div><Link className="dash-outline-button" href={"/dashboard/events/"+encodeURIComponent(event.id)+"/website"}>Event website →</Link></div>
+    <div className="people-tabs" role="tablist" aria-label="Event guest management">
+      <Link role="tab" aria-selected={tab==="guests"} className={tab==="guests"?"active":""} href={"/dashboard/events/"+encodeURIComponent(event.id)+"/people"}>Guest directory <span>{guests.length}</span></Link>
+      <Link role="tab" aria-selected={tab==="invitations"} className={tab==="invitations"?"active":""} href={"/dashboard/events/"+encodeURIComponent(event.id)+"/people?tab=invitations"}>Invitations <span>{invitations.filter(item=>item.is_active).length}</span></Link>
+    </div>
+    <div className="people-preview-alert people-private-alert"><span>⌑</span><p><strong>{tab==="invitations"?"Secure guest links.":"Private event records."}</strong> {tab==="invitations"?"Each invitation is an individual bearer link, expires after 30 days, and can be revoked. Copy the link manually; Evendia does not send email yet.":"Guest names and contact details are stored in your event workspace. Only workspace owners, admins, planners, and editors can access this directory."}</p></div>
     <div className="people-count-grid">
       <article><small>Active guests</small><strong>{guests.length}</strong></article>
-      <article><small>Households</small><strong>{households.length}</strong></article>
-      <article><small>Adults</small><strong>{adultCount}</strong></article>
-      <article><small>Children</small><strong>{childCount}</strong></article>
+      <article><small>Active links</small><strong>{invitations.filter(item=>item.is_active).length}</strong></article>
+      <article><small>RSVP responses</small><strong>{rsvps.length}</strong></article>
+      <article><small>Awaiting RSVP</small><strong>{Math.max(guests.length-rsvps.length,0)}</strong></article>
     </div>
 
     <div className="people-management-grid">
@@ -257,7 +324,7 @@ export function EventPeopleManager({event,guests,households,archivedGuests,archi
         <input aria-label="Search guests" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search names, email, phone, household…"/>
         <span>Private · {guests.length} active</span>
       </div>
-      {filtered.length?filtered.map(g=><GuestRow key={g.id} eventId={event.id} guest={g} households={households}/>):<div className="empty-state"><h3>{guests.length?"No matching guests":"No guests have been added"}</h3><p>{guests.length?"Try another search term.":"Add your first guest or import a CSV to begin this event's private directory."}</p></div>}
+      {filtered.length?filtered.map(g=><GuestRow key={g.id} eventId={event.id} guest={g} households={households} invitations={invitations} rsvp={rsvps.find(item=>item.guest_id===g.id)}/>):<div className="empty-state"><h3>{guests.length?"No matching guests":"No guests have been added"}</h3><p>{guests.length?"Try another search term.":"Add your first guest or import a CSV to begin this event's private directory."}</p></div>}
     </section>
 
     {(archivedGuests.length>0||archivedHouseholds.length>0)?<details className="people-table-panel people-archived-panel">
