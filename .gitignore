@@ -1,0 +1,31 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js
+/.next/
+/out/
+/build/
+
+# Production
+/dist/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Deployment
+.vercel
+
+# Editor and OS
+.DS_Store
+*.pem
+.idea/
+.vscode/*
+!.vscode/extensions.json
