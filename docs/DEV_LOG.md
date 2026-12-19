@@ -1,3 +1,35 @@
+## 2026-12-19 — Event-specific organizer workspace
+
+**Outcome:** Every browser-local event now opens a dedicated planning hub. Organizers can edit its basic details and reach the existing module previews from a single event context.
+
+### Changed paths
+- `lib/demo-events.ts` — validates event-kind values when restoring local records and adds a safe update helper for event name, type, date, and venue.
+- `app/dashboard/events/[eventId]/page.tsx` — event workspace, missing-event handling, editable details form, module navigation, and clear preview limitations.
+- `app/dashboard/events/page.tsx` — event cards now open their event workspace.
+- `app/dashboard/events/new/event-form.tsx` — successful event creation opens the newly created event workspace.
+- `app/dashboard/page.tsx` — upcoming event rows link to the corresponding event workspace.
+- `app/dashboard/dashboard.css` — responsive event workspace layout and focus/hover treatments.
+- `README.md`, `docs/ROADMAP.md`, and `docs/DECISIONS.md` — records scope and browser-local limitations.
+
+### Acceptance criteria
+- Creating an event opens its event-specific workspace.
+- Existing browser-local event cards and upcoming-event rows link to the matching event ID.
+- The workspace shows event kind, name, date, and venue.
+- Organizers can edit event name, type, date, and venue with basic validation.
+- Missing or unavailable local event IDs display a helpful recovery state.
+- Linked guest, invitation, seating, and game destinations are clearly identified as shared previews, not event-specific records.
+- No real guest data, RSVP, invitation delivery, authentication, cloud persistence, database project, or new preview environment is introduced.
+
+### Verification
+- TypeScript and optimized production build are verified by the Vercel production deployment.
+- Production route response and runtime error checks are recorded after deployment.
+- The localStorage edit flow is implemented in the browser client; no separate automated browser-session test suite is currently configured.
+
+### Remaining limitations
+- Event details exist only in the browser where the event was created and can be lost when browser storage is cleared.
+- Shared module previews are not associated with the selected event.
+- Multi-user event collaboration, guest data, invitations, RSVPs, and GatherPlay session controls remain blocked on the dedicated backend and integration prerequisites.
+
 # Evendia — Development Log
 
 ## 2026-12-19 — Persistent seating demo and sample consistency
@@ -15,7 +47,6 @@
 - Invalid stored data is rejected and the initial sample arrangement is used instead.
 - Guest assignments cannot be duplicated across tables, declined sample guests cannot be seated, and table capacities remain enforced by the restored-state validator.
 - The demo remains limited to fictional sample people and browser-local state.
-- No database project, API credential, preview branch, or real guest record is introduced.
 
 ### Verification and release
 - TypeScript and production compilation are verified through the Vercel production build for this main-branch commit.
@@ -25,7 +56,7 @@
 ### Remaining limitations
 - Browser storage is device/browser-specific and can be cleared by the user or browser settings.
 - No account sync, cloud backup, multi-user collaboration, or production guest-data storage is available.
-- Production seating remains gated on isolated backend provisioning, authentication, tenant/event authorization, and server-side invariants.
+- Production seating remains gated on isolated backend provisioning, authenticated organizer identity, tenant/event authorization, and server-side invariants.
 
 ## 2026-12-19 — Guest invitation view and GatherPlay integration architecture
 

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -19,8 +18,8 @@ export function EventCreateForm() {
     if (title.length < 2) { setError("Give your event a name with at least two characters."); return; }
     if (date && Number.isNaN(new Date(date + "T12:00:00").getTime())) { setError("Please choose a valid date."); return; }
     setError("");
-    addDemoEvent({ name: title, kind, date, venue: venue.trim() });
-    router.push("/dashboard/events?created=preview");
+    const created = addDemoEvent({ name: title, kind, date, venue: venue.trim() });
+    router.push("/dashboard/events/" + encodeURIComponent(created.id));
   }
 
   return <form className="event-form" onSubmit={submit}>

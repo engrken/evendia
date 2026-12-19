@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -31,7 +30,7 @@ export default function OrganizerOverviewPage() {
     <div className="section-heading-row upcoming-heading"><div><span className="dash-eyebrow">WHAT'S ON YOUR CALENDAR</span><h2>Coming up</h2></div></div>
     {!ready ? <div className="empty-state"><h3>Preparing your workspace</h3><p>Loading events saved in this browser.</p></div> :
       upcoming.length === 0 ? <div className="empty-state"><span>✧</span><h3>Your next celebration starts here.</h3><p>Create an event to begin organizing the details. This preview keeps its sample records in this browser only.</p><Link className="dash-outline-button" href="/dashboard/events/new">Create an event →</Link></div> :
-      <div className="upcoming-list">{upcoming.slice(0,3).map((event) => <article key={event.id}><div className="date-tile"><b>{event.date ? new Date(event.date + "T12:00:00").getDate() : "—"}</b><span>{event.date ? new Intl.DateTimeFormat("en",{month:"short"}).format(new Date(event.date + "T12:00:00")) : "TBD"}</span></div><div><small>{event.kind.toUpperCase()}</small><h3>{event.name}</h3><p>{event.venue || "Venue not set"} · {formatEventDate(event.date)}</p></div><span className="draft-badge">LOCAL DRAFT</span></article>)}</div>
+      <div className="upcoming-list">{upcoming.slice(0,3).map((event) => <Link className="upcoming-event-link" href={"/dashboard/events/" + encodeURIComponent(event.id)} key={event.id}><article><div className="date-tile"><b>{event.date ? new Date(event.date + "T12:00:00").getDate() : "—"}</b><span>{event.date ? new Intl.DateTimeFormat("en",{month:"short"}).format(new Date(event.date + "T12:00:00")) : "TBD"}</span></div><div><small>{event.kind.toUpperCase()}</small><h3>{event.name}</h3><p>{event.venue || "Venue not set"} · {formatEventDate(event.date)}</p></div><span className="draft-badge">LOCAL DRAFT</span></article></Link>)}</div>
     }
     <div className="roadmap-banner"><span>✦</span><div><strong>What's coming next</strong><p>Guest management, invitations, RSVP collection, and the visual seating planner are in the product roadmap.</p></div><Link href="/dashboard/seating">Seating planner roadmap →</Link></div>
   </div>;

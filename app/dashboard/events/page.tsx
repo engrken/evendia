@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -14,7 +13,10 @@ export default function EventsPage() {
     <div className="events-toolbar"><strong>{ready ? events.length : "—"} <small>{events.length === 1 ? "event in this browser" : "events in this browser"}</small></strong><span>● LOCAL PREVIEW DATA</span></div>
     {!ready ? <div className="empty-state">Loading your events…</div> : events.length === 0 ?
       <div className="empty-state events-empty"><span>✳</span><h3>No events yet.</h3><p>Create your first event and give your plans a place to come together.</p><Link className="dash-button" href="/dashboard/events/new">＋ Create your first event</Link></div> :
-      <div className="event-grid">{events.map((event) => <article className="event-card" key={event.id}><div className={"event-card-art art-" + event.kind}><span>{event.kind === "wedding" ? "♡" : event.kind === "birthday" ? "✳" : event.kind === "graduation" ? "✦" : "◇"}</span><small>{eventKindLabel(event.kind).toUpperCase()}</small></div><div className="event-card-copy"><div className="event-meta"><span>LOCAL DRAFT</span><span>{formatEventDate(event.date)}</span></div><h2>{event.name}</h2><p>{event.venue || "Venue to be decided"}</p><footer>Created in this browser <b>↗</b></footer></div></article>)}</div>
+      <div className="event-grid">{events.map((event) => <Link className="event-card event-card-link" key={event.id} href={"/dashboard/events/" + encodeURIComponent(event.id)} aria-label={"Open workspace for " + event.name}>
+        <div className={"event-card-art art-" + event.kind}><span>{event.kind === "wedding" ? "♡" : event.kind === "birthday" ? "✳" : event.kind === "graduation" ? "✦" : "◇"}</span><small>{eventKindLabel(event.kind).toUpperCase()}</small></div>
+        <div className="event-card-copy"><div className="event-meta"><span>LOCAL DRAFT</span><span>{formatEventDate(event.date)}</span></div><h2>{event.name}</h2><p>{event.venue || "Venue to be decided"}</p><footer><span>Created in this browser</span><b>Open workspace ↗</b></footer></div>
+      </Link>)}</div>
     }
   </div>;
 }

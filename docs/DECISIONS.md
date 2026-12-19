@@ -1,4 +1,3 @@
-
 # Evendia — Architecture Decisions
 
 ## ADR-001 — Separate application and data ownership
@@ -30,7 +29,6 @@ Before provisioning:
 
 The organizer, guest-list, and seating pages currently use fictional sample data only.
 
-
 ## ADR-005 — Browser-local persistence for the seating prototype
 **Status:** Accepted for prototype only
 
@@ -49,3 +47,10 @@ A guest invitation must be reachable from a dedicated public route and should no
 Evendia owns event, guest, invitation, consent, and RSVP records. GatherPlay owns game sessions, player state, realtime events, and game outcomes. Integration should use authenticated server-to-server APIs and a short-lived, one-use assertion/code scoped to an event, guest pseudonymous reference, session, audience, and join permission. No shared database, service-role key in the browser, organizer cookie sharing, or unnecessary guest PII transfer is allowed.
 
 The current GatherPlay Human Bingo source in engrken/connect is a browser-local same-browser preview; its README says cross-device play requires backend and realtime work. It is therefore a prerequisite, not a currently available integration. Evendia's guest page should reveal an optional Join game action only when an authorized organizer opens an event-linked session in a future release.
+
+## ADR-008 — Event-specific organizer workspace remains browser-local
+**Status:** Accepted for prototype
+
+Each locally created event has an event-specific organizer workspace route at `/dashboard/events/{eventId}`. Event name, type, date, and venue can be edited through the same browser-local event store. Creating an event opens its workspace. The event list and upcoming-event list link to that workspace.
+
+The workspace links to the existing guest, invitation, seating, and games previews for exploration, but those pages still use shared fictional/demo content and are not filtered by the selected event. The UI must state this limitation. Do not use this flow for real guest information, invitation delivery, RSVPs, or game sessions. Event-specific module persistence and authorization remain gated on a dedicated backend and authenticated tenant/event ownership.
