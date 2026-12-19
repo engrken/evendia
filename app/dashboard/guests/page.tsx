@@ -39,7 +39,7 @@ export default function GuestListPage() {
       <article><small>Declined</small><strong>{counts.declined}</strong></article>
     </div>
     <section className="guest-list-panel">
-      <div className="guest-panel-heading"><div><span className="dash-eyebrow">MAYA & DANIEL · SAMPLE WEDDING</span><h2>Guest directory</h2></div><span className="guest-panel-count">{visible.length} of {sampleGuests.length} guests</span></div>
+      <div className="guest-panel-heading"><div><span className="dash-eyebrow">EMMA & LIAM · SAMPLE WEDDING</span><h2>Guest directory</h2></div><span className="guest-panel-count">{visible.length} of {sampleGuests.length} guests</span></div>
       <div className="guest-toolbar">
         <label className="guest-search"><span>⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search names or groups" aria-label="Search guests"/></label>
         <select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Filter guest group"><option>All groups</option><option>Family</option><option>Friends</option><option>Wedding party</option><option>Colleagues</option></select>

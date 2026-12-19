@@ -8,7 +8,7 @@ The first complete product experience will focus on weddings. The shared platfor
 
 ## Product status
 
-The repository currently contains the initial web foundation and public product landing page. Guest accounts, event workspaces, invitations, RSVP processing, payments, vendor workflows, and the interactive seating planner are planned product capabilities—not yet live services.
+The production site currently includes the public landing page and an organizer preview with browser-local event drafts, a fictional guest directory, and an interactive seating planner whose sample table layouts and assignments persist in the current browser. These are demonstrations, not authenticated cloud services. Guest accounts, shared workspaces, invitations, live RSVP processing, payments, and vendor workflows are not active.
 
 ## Technology foundation
 
@@ -23,7 +23,7 @@ Repository: https://github.com/engrken/evendia
 
 ## Local development
 
-Requirements: Node.js 20.9 or later and npm.
+Requirements: Node.js 24.x and npm.
 
 \`\`\`bash
 npm install
@@ -39,7 +39,7 @@ npm run typecheck
 npm run build
 \`\`\`
 
-## Product documents
+## Preview limitations\n\n- Event drafts and seating-demo changes are stored locally in the current browser only. They are not synchronized across devices or backed up by Evendia.\n- The guest directory and seating roster contain fictional sample people. Do not enter real guest or sensitive event information.\n- Account creation and sign-in are intentionally inactive until dedicated backend, authentication, email delivery, and tenant-isolation checks are complete.\n\n## Product documents
 
 - [Product requirements](docs/PRODUCT_REQUIREMENTS.md)
 - [Technical architecture](docs/ARCHITECTURE.md)

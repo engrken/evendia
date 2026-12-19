@@ -29,3 +29,11 @@ Before provisioning:
 - Verify signup, login, logout, reload, protected routes, and tenant isolation before enabling real guest records.
 
 The organizer, guest-list, and seating pages currently use fictional sample data only.
+
+
+## ADR-005 — Browser-local persistence for the seating prototype
+**Status:** Accepted for prototype only
+
+The seating demonstration stores its fictional table layout and guest assignments in versioned browser local storage so the demo can be resumed after a refresh on the same browser/device. Restored data is validated against the demo roster, supported table shapes, capacity choices, assignment uniqueness, and the table limit. Invalid or unreadable stored state falls back to the initial sample plan.
+
+This is not cloud persistence, account storage, a backup, or a supported way to store real guest information. The UI must state that the data remains in the current browser and is not synchronized or shared. Production seating persistence remains blocked on dedicated backend provisioning, authenticated organizer identity, tenant/event authorization, and server-side validation.

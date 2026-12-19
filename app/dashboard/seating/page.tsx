@@ -1,9 +1,9 @@
 
 "use client";
 
-import { useMemo, useState, type DragEvent } from "react";
+import { useEffect, useMemo, useState, type DragEvent } from "react";
 import Link from "next/link";
-import { initialDemoTables, sampleGuests, statusLabel, type DemoTable, type TableShape } from "@/lib/seating-demo";
+import { initialDemoTables, readDemoTables, sampleGuests, statusLabel, writeDemoTables, type DemoTable, type TableShape } from "@/lib/seating-demo";
 
 function seatClass(shape: TableShape) {
   return shape === "round" ? "seat-shape-round" : shape === "sweetheart" ? "seat-shape-sweetheart" : "seat-shape-rectangle";
@@ -13,7 +13,7 @@ export default function SeatingPlannerPage() {
   const [tables, setTables] = useState<DemoTable[]>(initialDemoTables);
   const [selectedGuestId, setSelectedGuestId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [message, setMessage] = useState("Drag a sample guest onto a table, or select a guest and then choose a table.");
+  const [message, setMessage] = useState("Drag a sample guest onto a table, or select a guest and then choose a table.");\n  const [ready, setReady] = useState(false);\n\n  useEffect(() => {\n    setTables(readDemoTables());\n    setReady(true);\n  }, []);\n\n  useEffect(() => {\n    if (ready) writeDemoTables(tables);\n  }, [ready, tables]);
 
   const assignedIds = useMemo(() => new Set(tables.flatMap((table) => table.guestIds)), [tables]);
   const allUnassigned = sampleGuests.filter((guest) => !assignedIds.has(guest.id) && guest.status !== "declined");
@@ -88,7 +88,7 @@ export default function SeatingPlannerPage() {
       <div><div className="dash-eyebrow">A SEAT FOR EVERY STORY</div><h1>Make room for <em>everyone.</em></h1><p>Arrange the sample reception, then move guests between tables to explore the planner.</p></div>
       <div className="seating-heading-actions"><button type="button" className="dash-outline-button" onClick={resetPlan}>Reset sample plan</button><button type="button" className="dash-button" onClick={addTable}>＋ Add table</button></div>
     </div>
-    <div className="guest-preview-note"><span>ⓘ</span><p><strong>Interactive demo only.</strong> All people and assignments are fictional and held in page memory. Nothing is uploaded, shared, or saved.</p></div>
+    <div className="guest-preview-note"><span>ⓘ</span><p><strong>Browser-only demo.</strong> All people are fictional. Table layouts and guest assignments are saved in this browser on this device only; they are not uploaded, synchronized, or shared.</p></div>
     <div className="seating-stats">
       <article><small>Guests seated</small><strong>{seatedCount}<span> / {eligibleCount}</span></strong></article>
       <article><small>Still unassigned</small><strong>{allUnassigned.length}</strong></article>
@@ -137,9 +137,9 @@ export default function SeatingPlannerPage() {
             </article>)}
           </div>
         </div>
-        <div className="seating-canvas-status"><span>ⓘ</span>{message}</div>
+        <div className="seating-canvas-status" role="status" aria-live="polite"><span>ⓘ</span>{ready ? message : "Restoring your sample seating plan…"}</div>
       </section>
     </div>
-    <div className="seating-bottom-note"><strong>What this prototype demonstrates</strong><p>Guest assignment, table capacity, table shape, add/remove table, and an unassigned guest pool. The production planner will add saved charts, room dimensions, snapping, zoom, seat-level assignment, undo/redo, version history, and PDF exports.</p><Link href="/dashboard/guests">View sample guest directory →</Link></div>
+    <div className="seating-bottom-note"><strong>What this prototype demonstrates</strong><p>Guest assignment, table capacity, table shape, add/remove table, and an unassigned guest pool. The production planner will add account-backed charts, room dimensions, snapping, zoom, seat-level assignment, undo/redo, version history, and PDF exports.</p><Link href="/dashboard/guests">View sample guest directory →</Link></div>
   </div>;
 }

@@ -40,3 +40,69 @@ export const initialDemoTables: DemoTable[] = [
 export const statusLabel: Record<DemoGuestStatus, string> = {
   confirmed: "Confirmed", pending: "Awaiting RSVP", declined: "Declined",
 };
+
+
+const SEATING_STORAGE_KEY = "evendia:seating-demo-plan:v1";
+const allowedShapes = new Set<TableShape>(["round", "rectangle", "banquet", "sweetheart"]);
+const allowedCapacities = new Set([2, 4, 6, 8, 10, 12, 14, 16]);
+const eligibleGuestIds = new Set(sampleGuests.filter((guest) => guest.status !== "declined").map((guest) => guest.id));
+
+function cloneInitialTables(): DemoTable[] {
+  return initialDemoTables.map((table) => ({ ...table, guestIds: [...table.guestIds] }));
+}
+
+function isDemoTableList(value: unknown): value is DemoTable[] {
+  if (!Array.isArray(value) || value.length > 20) return false;
+  const tableIds = new Set<string>();
+  const assignedGuestIds = new Set<string>();
+
+  for (const entry of value) {
+    if (!entry || typeof entry !== "object") return false;
+    const table = entry as Record<string, unknown>;
+    if (typeof table.id !== "string" || !table.id.trim() || tableIds.has(table.id)) return false;
+    if (typeof table.name !== "string" || !table.name.trim()) return false;
+    if (typeof table.shape !== "string" || !allowedShapes.has(table.shape as TableShape)) return false;
+    if (typeof table.capacity !== "number" || !allowedCapacities.has(table.capacity)) return false;
+    if (!Array.isArray(table.guestIds) || table.guestIds.length > table.capacity) return false;
+
+    const rowGuestIds = new Set<string>();
+    for (const guestId of table.guestIds) {
+      if (typeof guestId !== "string" || !eligibleGuestIds.has(guestId)) return false;
+      if (rowGuestIds.has(guestId) || assignedGuestIds.has(guestId)) return false;
+      rowGuestIds.add(guestId);
+      assignedGuestIds.add(guestId);
+    }
+    tableIds.add(table.id);
+  }
+
+  return true;
+}
+
+/** Restore a validated, fictional seating plan from this browser only. */
+export function readDemoTables(): DemoTable[] {
+  if (typeof window === "undefined") return cloneInitialTables();
+
+  try {
+    const stored = window.localStorage.getItem(SEATING_STORAGE_KEY);
+    if (!stored) return cloneInitialTables();
+
+    const parsed: unknown = JSON.parse(stored);
+    if (!isDemoTableList(parsed)) return cloneInitialTables();
+
+    return parsed.map((table) => ({ ...table, guestIds: [...table.guestIds] }));
+  } catch {
+    return cloneInitialTables();
+  }
+}
+
+/** Save a valid demo plan locally; never sends data to a server. */
+export function writeDemoTables(tables: DemoTable[]): boolean {
+  if (typeof window === "undefined" || !isDemoTableList(tables)) return false;
+
+  try {
+    window.localStorage.setItem(SEATING_STORAGE_KEY, JSON.stringify(tables));
+    return true;
+  } catch {
+    return false;
+  }
+}

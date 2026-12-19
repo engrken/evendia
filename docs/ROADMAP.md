@@ -20,7 +20,7 @@
 - [x] Responsive organizer workspace shell and dashboard overview.
 - [x] Event creation form with validation and browser-local event preview list.
 - [x] Guest-management screen with fictional records, group/status filters, and RSVP summary.
-- [x] Interactive seating prototype with guest drag/drop, table shapes, capacity, add/remove, and assignment validation.
+- [x] Interactive seating prototype with guest drag/drop, table shapes, capacity, add/remove, and assignment validation.\n- [x] Browser-local seating persistence with validation and restore across refreshes (fictional demo data only).
 - [ ] Replace browser-local event records with authenticated server-side persistence.
 - [ ] Add real organizer accounts, secure sessions, and account recovery.
 - [ ] Add tenant and event-scoped authorization tests.
