@@ -160,7 +160,7 @@ function isEventMediaPath(path: string, workspaceId: string, eventId: string) {
   return parts.length === 3
     && parts[0] === workspaceId
     && parts[1] === eventId
-    && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.(jpg|png|webp)$/i.test(parts[2]);
+    && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(jpg|png|webp)$/i.test(parts[2]);
 }
 function getPublishedCoverImagePath(content: unknown, workspaceId: string, eventId: string): string | null {
   if (!content || typeof content !== "object" || Array.isArray(content)) return null;
@@ -351,7 +351,7 @@ export async function setEventWebsiteCoverImageAction(
     return { error: "You don't have permission to change this event website." };
   }
 
-  const pathPattern = new RegExp("^" + event.workspace_id + "/" + event.id + "/[0-9a-f-]{36}\\.(jpg|png|webp)$", "i");
+  const pathPattern = new RegExp("^" + event.workspace_id + "/" + event.id + "/[0-9a-f-]{36}\.(jpg|png|webp)$", "i");
   if (!pathPattern.test(path)) return { error: "The uploaded image path is invalid for this event." };
 
   const { data: website, error: readError } = await context.supabase.from("event_websites")

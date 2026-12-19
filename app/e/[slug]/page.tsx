@@ -26,7 +26,7 @@ export default async function PublicEventWebsite({params}:{params:Promise<{slug:
  const validPublicMediaPath=mediaParts.length===3
   && /^[0-9a-f-]{36}$/i.test(mediaParts[0])
   && /^[0-9a-f-]{36}$/i.test(mediaParts[1])
-  && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.(jpg|png|webp)$/i.test(mediaParts[2]);
+  && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(jpg|png|webp)$/i.test(mediaParts[2]);
  const coverImageUrl=validPublicMediaPath
   ? supabase.storage.from("evendia-public-event-media").getPublicUrl(c.coverImagePath as string).data.publicUrl
   : null;

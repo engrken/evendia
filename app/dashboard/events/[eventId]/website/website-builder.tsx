@@ -106,7 +106,7 @@ export function WebsiteBuilder({event,website,coverImageUrl,publishedCoverImageP
    </div>
    {saveState.error?<p className="form-error" role="alert">{saveState.error}</p>:null}
    {saveState.message?<p className="event-workspace-message" role="status">{saveState.message}</p>:null}
-   <button className="dash-outline-button" type="submit" disabled={savePending}>{savePending?"Saving…":"Save draft"}</button>
+   <button className="dash-outline-button" type="submit" disabled={savePending||isUploading||coverPending||isPending}>{savePending?"Saving…":"Save draft"}</button>
   </form>
   <aside className="website-preview-panel">
    <div className="website-preview-heading"><span>LIVE PREVIEW</span><span>PRIVATE UNTIL PUBLISHED</span></div>
@@ -118,7 +118,7 @@ export function WebsiteBuilder({event,website,coverImageUrl,publishedCoverImageP
     <p>{welcomeMessage}</p>
    </div>
    <p className="website-preview-note">This preview updates as you edit. Save draft to keep your changes. The cover image appears publicly only when you select the separate public-image consent option before publishing.</p>
-   <button className="dash-button" type="submit" form="website-editor-form" formAction={publishFormAction} disabled={publishPending}>{publishPending?"Publishing…":"Publish website →"}</button>
+   <button className="dash-button" type="submit" form="website-editor-form" formAction={publishFormAction} disabled={publishPending||isUploading||coverPending||isPending}>{publishPending?"Publishing…":"Publish website →"}</button>
    {publishState.error?<p className="form-error" role="alert">{publishState.error}</p>:null}
    {publishState.message?<p className="event-workspace-message" role="status">{publishState.message}</p>:null}
    {website?.status==="published"&&website.published_slug?<><a className="website-public-link" href={"/e/"+website.published_slug} target="_blank" rel="noreferrer">Open published website ↗</a><form action={unpublishAction}><input type="hidden" name="eventId" value={event.id}/><input type="hidden" name="slug" value={website.published_slug}/><button type="submit" disabled={unpublishPending}>Unpublish website</button>{unpublishState.error?<p className="form-error">{unpublishState.error}</p>:null}{unpublishState.message?<p>{unpublishState.message}</p>:null}</form></>:null}
