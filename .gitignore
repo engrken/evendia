@@ -29,3 +29,10 @@ next-env.d.ts
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Private Evendia backup artifacts (never commit)
+EvendiaBackups/
+**/EvendiaBackups/
+*.tar.gz
+*.tar.gz.gpg
+*.tar.gz.gpg.sha256

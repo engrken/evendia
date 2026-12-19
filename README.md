@@ -18,11 +18,13 @@ Evendia brings event websites, guest management, private invitations, RSVP colle
 - Public RSVP collection with validation, rate limiting, seating synchronization, and an organizer RSVP change history with reason-coded overrides.
 - Event-scoped room/table seating, numbered seats, plus-one capacity validation, household group seating, named plan versions, comparison, and transactional restore.
 - Authenticated event backup ZIP with private event data, RSVP history, seating versions, and the current website cover images referenced by the event. The ZIP is streamed and private/no-store; a JSON-only export remains available. It is event-level portability, not a full database or Storage backup.
+- Local full-project backup utility and recovery runbook for PostgreSQL dumps plus every Supabase Storage bucket, with object checksums and GPG encryption. It has not yet been run against production; off-site storage and a restore rehearsal remain operational requirements.
 
 ## Product boundaries and release gates
 - Invitation links are currently copied and shared manually. Automatic email, reminders, signup confirmation, and password reset delivery require separately configured SMTP and are intentionally not part of this release.
 - Public registration remains disabled until verified email delivery and Supabase Auth redirect settings are completed.
 - The event ZIP includes the current private website cover and its separately approved public copy when configured. Unreferenced objects, Auth/workspace records, and invitation token material are excluded; full-project recovery remains separate.
+- Full-project backup and recovery procedure: see [docs/BACKUP_AND_RECOVERY.md](docs/BACKUP_AND_RECOVERY.md). Supabase Free does not provide automatic daily database backups; schedule encrypted exports and independent off-site copies.
 - GatherPlay is not connected. Cross-device multiplayer and the secure event-scoped guest handoff must be ready first.
 - Workspace collaboration, rich RSVP fields, venue objects and constraints, undo/redo, print-ready coordinator/caterer exports, retention/deletion workflow, and complete backup/restore remain on the roadmap.
 

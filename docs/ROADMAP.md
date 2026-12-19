@@ -33,7 +33,8 @@
 - [ ] Configure verified custom SMTP and test confirmation/reset emails on real mailboxes.
 - [ ] Enable public registration only after SMTP and redirects pass.
 - [x] Authorized event-data JSON export plus streamed event-level ZIP backup for event details, active/archived people records, invitation metadata, RSVPs and audit history, website settings, seating records, and currently referenced private/public website cover files. Invitation token hashes, raw invitation links, Auth/workspace records, and unreferenced Storage objects are excluded.
-- [ ] Define retention/deletion procedures and complete full-project database plus private/public Storage backup and restore; event ZIP portability is not a whole-project recovery system.
+- [x] Add a local encrypted full-project backup utility and database + private/public Storage recovery runbook, including object counts and checksums.
+- [ ] Execute the first production backup, configure private off-site storage and a recurring schedule/retention policy, and complete a separate-project restore rehearsal before customer onboarding.
 
 ## Milestone 4 — Event website builder
 - [x] Event website builder foundation: three templates, editable public content, draft/publish/unpublish controls, and an allowlisted public snapshot route.

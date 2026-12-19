@@ -292,3 +292,26 @@
 - Production has no real organizer/event/media records, so organizer-authenticated download and media-path acceptance remain pending a real event.
 - Production deployment must pass Vercel compilation, TypeScript, and public route checks before this milestone is considered released.
 - Email/SMTP, public registration, and GatherPlay were not changed.
+
+
+## 2026-12-20 — Full-project backup utility and recovery runbook
+
+**Outcome:** Added a local encrypted backup utility and a documented restore sequence for the Free-plan Evendia Supabase project. This establishes the operational procedure; it does not claim that a production backup or restore has already run.
+
+### Current provider and data inventory
+- Verified that the owning Supabase organization is on the Free plan. Supabase's automatic daily database backups are only included on paid plans; Free projects are directed to regular CLI database dumps and independent off-site backups.
+- Verified both Storage buckets: evendia-event-media (private) and evendia-public-event-media (host-consent public bucket). Both currently contain zero objects.
+- Verified current Auth, workspace, event, people, invitation, RSVP, audit, and seating record counts are zero.
+
+### Repository changes
+- Added scripts/backup/create-supabase-backup.mjs. It creates role/schema/data exports, exports the Supabase migration ledger separately, downloads all Storage bucket objects, checks copied object counts, computes per-object SHA-256 hashes, and produces a GPG AES-256 encrypted archive.
+- The utility requires a caller-supplied encrypted local backup volume outside the repository. It does not write database data, Auth data, or object bytes to GitHub or a public artifact.
+- It stops if Auth users exist but the data dump does not include the expected auth.users COPY block. It also stops if a Storage bucket's copied object count differs from the source count.
+- Added docs/BACKUP_AND_RECOVERY.md with prerequisites, Windows PowerShell invocation, backup contents, restore sequencing, recovery boundaries, and current completion status.
+- Added Git ignore rules for backup archives and local backup directories.
+
+### Operational boundary
+- The backup utility has not been run against production. This tool session did not have a local privileged database connection string, the CLI workstation, a GPG passphrase, or an independent off-site destination.
+- No backup file has been created, no scheduled off-site backup has been configured, and no restore drill has been performed.
+- A separate target Supabase project would need a cost review before creation. No new project or branch was created.
+- Email/SMTP, public registration, production Auth settings, and GatherPlay were not changed.

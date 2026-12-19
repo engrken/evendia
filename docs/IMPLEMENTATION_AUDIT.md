@@ -39,7 +39,7 @@ Supabase still reports informational foreign-key-index and unused-index suggesti
 
 ### P1 — Must close before real customer data
 
-1. **Full-project backup and recovery:** the event-level ZIP now contains the event's private records and its current website cover media, but it is not a full project backup. It excludes Auth/workspace records and unreferenced Storage objects, and there is no automated import. Database backups also do not include Supabase Storage object bytes; a complete recovery plan must back up both the database and all required Storage objects and test restoration before real customer onboarding.
+1. **Full-project backup and recovery:** added a local encrypted CLI backup utility and restore runbook covering database roles/schema/data, migration history, and all Storage buckets with count/hash verification. This remains an operational gap: the utility has not yet been run against production, no private off-site destination or recurring schedule is configured, and no separate-project restore rehearsal has been completed. The event ZIP remains event-level portability, not a whole-project backup.
 2. **Retention and deletion:** define the event/guest data retention period, deletion request process, archival lifecycle, invitation cleanup, and media cleanup. Current archival is reversible; hard deletion and a retention purge are intentionally not exposed.
 3. **Signed-in production acceptance:** production currently has no organizer account. Real sign-in, event creation, guest management, public invitation/RSVP, organizer correction, seating, image consent, and export flows still need acceptance with a real organizer session. Public registration remains disabled under the separate email gate.
 
@@ -61,12 +61,13 @@ Supabase still reports informational foreign-key-index and unused-index suggesti
 - The RSVP audit schema, RLS policies, grants, and function signatures were inspected after migration. Supabase security checks returned no security findings.
 - The production SQL execution tool blocked a rollback-only test that would have created a temporary synthetic Auth user. No attempt was made to bypass that restriction. A real signed-in organizer test remains outstanding.
 - The ZIP streaming writer was verified against the standard ZIP format with a local archive-integrity check. Production has no populated events or media, so the authenticated Supabase download path still needs organizer acceptance using a real event.
+- The full-project backup utility and restore runbook are in the repository. They have not been run against production because the current tool session has no database password/CLI workstation or off-site backup destination. No backup artifact is being claimed as created, and no restore test is claimed.
 - Vercel production build and route checks are the release gate for this source change.
 - Email/SMTP, public registration settings, and GatherPlay configuration were not changed.
 
 ## Recommended next development order
 
-1. Complete full-project database plus Storage backup/restore and the data retention/deletion runbook; the current ZIP closes only the event-level export/media portability gap.
+1. Run the encrypted local backup utility, place a verified copy in independent private off-site storage, and rehearse restore to a separate approved Supabase project; then define retention/deletion.
 2. Add a small automated regression suite for tenant isolation, invitation access, RSVP auditing, capacity rules, and event export.
 3. Finish coordinator/caterer print exports and the remaining seating controls.
 4. Implement workspace collaboration and richer RSVP fields.
