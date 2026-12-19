@@ -13,7 +13,17 @@ export default function SeatingPlannerPage() {
   const [tables, setTables] = useState<DemoTable[]>(initialDemoTables);
   const [selectedGuestId, setSelectedGuestId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [message, setMessage] = useState("Drag a sample guest onto a table, or select a guest and then choose a table.");\n  const [ready, setReady] = useState(false);\n\n  useEffect(() => {\n    setTables(readDemoTables());\n    setReady(true);\n  }, []);\n\n  useEffect(() => {\n    if (ready) writeDemoTables(tables);\n  }, [ready, tables]);
+  const [message, setMessage] = useState("Drag a sample guest onto a table, or select a guest and then choose a table.");
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    setTables(readDemoTables());
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (ready) writeDemoTables(tables);
+  }, [ready, tables]);
 
   const assignedIds = useMemo(() => new Set(tables.flatMap((table) => table.guestIds)), [tables]);
   const allUnassigned = sampleGuests.filter((guest) => !assignedIds.has(guest.id) && guest.status !== "declined");
@@ -50,8 +60,9 @@ export default function SeatingPlannerPage() {
 
   function addTable() {
     if (tables.length >= 20) { setMessage("The preview supports up to 20 tables."); return; }
-    const number = tables.length + 1;
-    setTables((current) => [...current, { id: "t-" + Date.now(), name: "Table " + String(number).padStart(2, "0"), shape: "round", capacity: 8, guestIds: [] }]);
+    const number = Math.max(0, ...tables.map((table) => Number(table.name.match(/^Table (\d+)$/)?.[1] ?? 0))) + 1;
+    const id = "t-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+    setTables((current) => [...current, { id, name: "Table " + String(number).padStart(2, "0"), shape: "round", capacity: 8, guestIds: [] }]);
     setMessage("Table " + String(number).padStart(2, "0") + " added.");
   }
 

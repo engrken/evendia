@@ -4,8 +4,8 @@ export type DemoGuestCategory = "Family" | "Friends" | "Wedding party" | "Collea
 export type DemoGuest = { id: string; name: string; group: string; category: DemoGuestCategory; status: DemoGuestStatus };
 
 export const sampleGuests: DemoGuest[] = [
-  { id: "g-01", name: "Maya Bennett", group: "Bennett family", category: "Family", status: "confirmed" },
-  { id: "g-02", name: "Daniel Bennett", group: "Bennett family", category: "Family", status: "confirmed" },
+  { id: "g-01", name: "Emma Bennett", group: "Bennett family", category: "Family", status: "confirmed" },
+  { id: "g-02", name: "Liam Bennett", group: "Bennett family", category: "Family", status: "confirmed" },
   { id: "g-03", name: "Olivia Bennett", group: "Bennett family", category: "Family", status: "confirmed" },
   { id: "g-04", name: "Noah Bennett", group: "Bennett family", category: "Family", status: "confirmed" },
   { id: "g-05", name: "Sofia Reyes", group: "Reyes family", category: "Family", status: "confirmed" },
