@@ -1,6 +1,6 @@
-import test from "node:test";
-import assert from "node:assert/strict";
-import { createZipStream, bytesToReadableStream } from "../lib/backup/zip-stream.ts";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { createZipStream, bytesToReadableStream } = require("../.test-dist/lib/backup/zip-stream.js");
 
 async function readAll(stream) {
   const reader = stream.getReader();

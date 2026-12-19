@@ -1,11 +1,9 @@
-import test from "node:test";
-import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const path = require("node:path");
 
-const source = await readFile(
-  new URL("../scripts/backup/create-supabase-backup.mjs", import.meta.url),
-  "utf8",
-);
+const source = readFileSync(path.join(process.cwd(), "scripts/backup/create-supabase-backup.mjs"), "utf8");
 
 test("full-project backup keeps output outside the repository and requires encrypted storage", () => {
   assert.match(source, /EVENDIA_BACKUP_ROOT/);

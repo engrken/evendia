@@ -1,6 +1,6 @@
-import test from "node:test";
-import assert from "node:assert/strict";
-import { loadAllRows } from "../lib/supabase/pagination.ts";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { loadAllRows } = require("../.test-dist/lib/supabase/pagination.js");
 
 test("loadAllRows requests contiguous pages and stops after a short page", async () => {
   const calls = [];

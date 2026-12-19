@@ -36,3 +36,6 @@ EvendiaBackups/
 *.tar.gz
 *.tar.gz.gpg
 *.tar.gz.gpg.sha256
+
+# Temporary TypeScript output from the regression test runner
+.test-dist/
