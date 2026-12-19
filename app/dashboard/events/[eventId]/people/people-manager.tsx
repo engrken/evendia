@@ -69,6 +69,9 @@ function InvitationControl({eventId,guestId,invitations}:{eventId:string;guestId
   useEffect(()=>{
     if(issueState.message||revokeState.message)router.refresh();
   },[issueState.message,revokeState.message,router]);
+  useEffect(()=>{
+    if(revokeState.message)setHideIssuedLink(true);
+  },[revokeState.message]);
 
   async function copyInvitationLink() {
     if(!issueState.token)return;
@@ -99,7 +102,7 @@ function InvitationControl({eventId,guestId,invitations}:{eventId:string;guestId
       {active?<form action={revokeAction}>
         <input type="hidden" name="eventId" value={eventId}/>
         <input type="hidden" name="invitationId" value={active.id}/>
-        <button type="submit" onClick={()=>setHideIssuedLink(true)} className="people-invitation-revoke" disabled={revokePending}>{revokePending?"Revoking…":"Revoke"}</button>
+        <button type="submit" className="people-invitation-revoke" disabled={revokePending}>{revokePending?"Revoking…":"Revoke"}</button>
       </form>:null}
     </div>
     {issueState.token&&!hideIssuedLink?<div className="people-invitation-ready">
@@ -109,7 +112,7 @@ function InvitationControl({eventId,guestId,invitations}:{eventId:string;guestId
     {issueState.error?<p className="people-action-error" role="alert">{issueState.error}</p>:null}
     {issueState.message?<p className="people-action-message" role="status">{issueState.message}</p>:null}
     {revokeState.error?<p className="people-action-error" role="alert">{revokeState.error}</p>:null}
-    {revokeState.message?<p className="people-action-message" role="status">{revokeState.message}</p>:null}
+    {revokeState.message&&hideIssuedLink?<p className="people-action-message" role="status">{revokeState.message}</p>:null}
     {copyMessage?<p className="people-action-message" role="status">{copyMessage}</p>:null}
   </div>;
 }

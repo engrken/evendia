@@ -36,7 +36,7 @@ export default async function EventPeoplePage({ params, searchParams }: {
       .eq("event_id", eventId).order("created_at", { ascending: false }).limit(25),
     context.supabase.from("event_invitations")
       .select("id,guest_id,expires_at,revoked_at,created_at")
-      .eq("event_id", eventId).order("created_at", { ascending: false }),
+      .eq("event_id", eventId).order("created_at", { ascending: false }).limit(1000),
     context.supabase.from("event_guest_rsvps")
       .select("guest_id,response,plus_one_attending,responded_at")
       .eq("event_id", eventId),
