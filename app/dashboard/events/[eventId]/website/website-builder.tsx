@@ -102,7 +102,7 @@ export function WebsiteBuilder({event,website,coverImageUrl,publishedCoverImageP
     {coverState.error?<p className="form-error" role="alert">{coverState.error}</p>:null}
     {coverState.message?<p className="event-workspace-message" role="status">{coverState.message}</p>:null}
     {imageUrl?<div className="website-cover-current" style={{backgroundImage:"url("+JSON.stringify(imageUrl)+")"}} aria-label="Private cover image preview"/>:null}
-    {website?.cover_image_path?<button type="submit" formAction={removeCoverAction} disabled={removeCoverPending}>Remove cover image</button>:null}
+    {website?.cover_image_path?<button type="submit" formAction={removeCoverAction} disabled={removeCoverPending||isUploading||coverPending||isPending}>Remove cover image</button>:null}
    </div>
    {saveState.error?<p className="form-error" role="alert">{saveState.error}</p>:null}
    {saveState.message?<p className="event-workspace-message" role="status">{saveState.message}</p>:null}

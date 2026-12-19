@@ -351,8 +351,9 @@ export async function setEventWebsiteCoverImageAction(
     return { error: "You don't have permission to change this event website." };
   }
 
-  const pathPattern = new RegExp("^" + event.workspace_id + "/" + event.id + "/[0-9a-f-]{36}\.(jpg|png|webp)$", "i");
-  if (!pathPattern.test(path)) return { error: "The uploaded image path is invalid for this event." };
+  if (!isEventMediaPath(path, event.workspace_id, event.id)) {
+    return { error: "The uploaded image path is invalid for this event." };
+  }
 
   const { data: website, error: readError } = await context.supabase.from("event_websites")
     .select("id,cover_image_path").eq("event_id", event.id).maybeSingle();
