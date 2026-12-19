@@ -309,7 +309,7 @@ export function EventSeatingPlanner({event,charts,tables,guests,rsvps,assignment
       <div><div className="dash-eyebrow">{event.title.toUpperCase()}</div><h1>Room for <em>everyone.</em></h1><p>Create rooms, set up tables, and assign active event guests. Changes are saved to this event.</p></div>
       <button className="dash-outline-button" type="button" onClick={()=>exportSeatingCsv(event,charts,tables,guests,rsvpByGuest,activeAssignments)} disabled={!activeAssignments.length}>Export seating CSV</button>
     </div>
-    <div className="guest-preview-note seating-live-note"><span>⌑</span><p><strong>Private event planner.</strong> Rooms, tables, and guest assignments are stored in your event workspace. Capacity checks run in the database, including a permitted attending plus-one. Declined guests stay out of the available guest pool.</p></div>
+    <div className="guest-preview-note seating-live-note"><span>⌑</span><p><strong>Private event planner.</strong> Room positions and numbered seat assignments are saved to this event. Capacity checks include attending plus-ones. RSVP changes stay in sync: declined guests are unseated, and a plus-one that cannot fit releases the conflicting assignment for the organizer to place again.</p></div>
     {loadError?<div className="empty-state"><h3>Seating data could not be loaded.</h3><p>Refresh the page. Existing event guest records have not been changed.</p><button className="dash-outline-button" type="button" onClick={()=>router.refresh()}>Refresh planner</button></div>:<>
       <div className="seating-stats seating-live-stats">
         <article><small>Guests assigned</small><strong>{activeAssignments.length}<span> / {guests.length}</span></strong></article>

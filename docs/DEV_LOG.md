@@ -232,3 +232,12 @@
 - When no number is supplied, the database assigns the first consecutive available seat block. Explicit seat numbers are checked for conflicts and for sufficient adjacent space for an attending plus-one.
 - Primary and plus-one seat ranges are checked for overlap, not just duplicate starting numbers.
 - Added the migration mirror to the repository migration folder; no production records were created or modified.
+
+
+## 2026-12-19 — Automatic RSVP-to-seating synchronization
+
+- Added a private SECURITY DEFINER trigger function with a fixed empty search path; it is not executable by API roles.
+- When a guest changes their RSVP to declined, their seating assignment is removed automatically.
+- When an RSVP adds an attending plus-one, the trigger verifies that the adjacent numbered seat remains within table capacity and does not overlap another guest/plus-one seat range. If it conflicts, the guest is unseated and remains in the organizer's eligible pool for manual reassignment.
+- The trigger runs after public RSVP upserts, so guest-facing RSVP changes and organizer seating records remain consistent without an email service.
+- Rollback-only verification passed for a conflicting plus-one and a declined guest; no test data was retained.
