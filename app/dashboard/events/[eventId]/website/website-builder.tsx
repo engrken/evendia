@@ -36,7 +36,6 @@ export function WebsiteBuilder({event,website,coverImageUrl}:{event:EventRecord;
  const [uploadError,setUploadError]=useState("");
  const [localCoverUrl,setLocalCoverUrl]=useState<string|null>(null);
  const [isUploading,setIsUploading]=useState(false);
- const [isRemoving,setIsRemoving]=useState(false);
  const [isPending,startTransition]=useTransition();
  const slugDefault=website?.slug??event.title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"").slice(0,40)+"-"+event.id.slice(0,5);
 
@@ -96,8 +95,7 @@ export function WebsiteBuilder({event,website,coverImageUrl}:{event:EventRecord;
     {coverState.error?<p className="form-error" role="alert">{coverState.error}</p>:null}
     {coverState.message?<p className="event-workspace-message" role="status">{coverState.message}</p>:null}
     {imageUrl?<div className="website-cover-current" style={{backgroundImage:"url("+JSON.stringify(imageUrl)+")"}} aria-label="Private cover image preview"/>:null}
-    {website?.cover_image_path?<button type="submit" formAction={removeCoverAction} form="website-remove-cover-form" disabled={removeCoverPending||isRemoving}>Remove cover image</button>:null}
-    <form id="website-remove-cover-form" action={removeCoverAction}><input type="hidden" name="eventId" value={event.id}/></form>
+    {website?.cover_image_path?<button type="submit" formAction={removeCoverAction} disabled={removeCoverPending}>Remove cover image</button>:null}
    </div>
    {saveState.error?<p className="form-error" role="alert">{saveState.error}</p>:null}
    {saveState.message?<p className="event-workspace-message" role="status">{saveState.message}</p>:null}
