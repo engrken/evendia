@@ -7,9 +7,9 @@ import { eventKindLabel, formatEventDate, readDemoEvents, updateDemoEvent, type 
 
 type EventDraft = Pick<DemoEvent, "name" | "kind" | "date" | "venue">;
 
-const modules = [
-  { title: "Guest list", description: "Explore the sample directory, guest groups, and RSVP summary.", href: "/dashboard/guests", icon: "♡", label: "Open shared preview" },
-  { title: "Invitations", description: "Preview the guest invitation design and planned RSVP journey.", href: "/dashboard/invitations", icon: "✉", label: "Open invitation preview" },
+const modules = (eventId: string) => [
+  { title: "Guest list", description: "Manage this event's separate fictional sample guest roster.", href: "/dashboard/events/" + encodeURIComponent(eventId) + "/people?tab=guests", icon: "♡", label: "Open event guest list" },
+  { title: "Invitations", description: "Open individual invitation previews and simulate guest RSVP responses.", href: "/dashboard/events/" + encodeURIComponent(eventId) + "/people?tab=invitations", icon: "✉", label: "Open event invitations" },
   { title: "Seating planner", description: "Try table layouts, capacity settings, and sample guest assignments.", href: "/dashboard/seating", icon: "▦", label: "Open seating preview" },
   { title: "Games & activities", description: "See the planned Evendia and GatherPlay event-day experience.", href: "/dashboard/games", icon: "✦", label: "Explore planned games" },
 ];
@@ -87,12 +87,12 @@ export default function EventWorkspacePage() {
       <div className="form-submit"><button className="dash-button" type="submit">Save event details →</button><small>Saved on this device only</small></div>
     </form> : null}
 
-    <div className="event-workspace-section-heading"><div><span className="dash-eyebrow">YOUR EVENT, ONE HOME</span><h2>Planning workspace</h2><p>Each area below opens a product preview. Event-specific guest and invitation data will be connected after backend setup.</p></div></div>
+    <div className="event-workspace-section-heading"><div><span className="dash-eyebrow">YOUR EVENT, ONE HOME</span><h2>Planning workspace</h2><p>Guest and invitation previews are now separated by event in this browser. Seating and GatherPlay still open shared product previews.</p></div></div>
     <div className="event-workspace-module-grid">
-      {modules.map((item) => <article className="event-workspace-module" key={item.title}>
+      {modules(eventId).map((item) => <article className="event-workspace-module" key={item.title}>
         <span className="event-workspace-module-icon">{item.icon}</span><div><h3>{item.title}</h3><p>{item.description}</p><Link href={item.href}>{item.label} →</Link></div>
       </article>)}
     </div>
-    <div className="event-workspace-privacy"><span>ⓘ</span><p><strong>Preview data only.</strong> This event is saved in this browser. The linked guest, invitation, and seating pages currently show shared fictional sample data, not records for this event. No invitation is sent and no live RSVP or game session is created.</p></div>
+    <div className="event-workspace-privacy"><span>ⓘ</span><p><strong>Preview data only.</strong> This event and its sample guest roster are saved in this browser. Guest and invitation previews are scoped to this event here; seating and GatherPlay remain shared previews. No invitation is sent and no live game session is created.</p></div>
   </div>;
 }

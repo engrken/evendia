@@ -1,3 +1,36 @@
+## 2026-12-19 — Event-specific guest roster and invitation preview
+
+**Outcome:** Added a separate fictional roster and individual invitation preview path under each local event. Guest RSVP actions are simulated and saved only in the same browser.
+
+### Changed paths
+- `lib/demo-guests.ts` — event-keyed local sample rosters, per-guest preview tokens, sample-only add/remove actions, invitation lookup, and local RSVP updates.
+- `app/dashboard/events/[eventId]/people/page.tsx` — event guest directory and invitation tabs, independent per-event counts, guest sample actions, and per-guest preview links.
+- `app/i/preview/[eventId]/[token]/page.tsx` — guest-facing event invitation preview and local RSVP simulation.
+- `app/dashboard/guests/page.tsx` and `app/dashboard/invitations/page.tsx` — event selectors for their respective modules.
+- `app/dashboard/events/[eventId]/page.tsx` and `app/dashboard/dashboard-shell.tsx` — event-specific navigation and active module links.
+- `app/dashboard/dashboard.css` — responsive roster, invitation list, and event selection styling.
+- `docs/ROADMAP.md` — separates completed local prototypes from production data requirements.
+
+### Acceptance criteria
+- Every event initializes its own independent fictional guest roster in the current browser.
+- The organizer can add a predefined fictional sample guest or remove an existing sample guest.
+- The guest list and invitation preview tabs display per-event RSVP counts.
+- Each sample guest has an individual preview path scoped to the event and local invitation token.
+- Accept/decline actions update that guest's sample RSVP in the same browser and appear in the organizer invitation list after refresh.
+- Opening a preview on another browser/device shows an unavailable message rather than pretending the invitation was delivered.
+- No guest emails, phone numbers, real contact data, external messages, auth credentials, database project, or GatherPlay session is collected or connected.
+
+### Verification
+- TypeScript and optimized production build are required for the production deployment.
+- Build output must include the event people route and nested guest invitation preview route.
+- Runtime error scan and production deployment status are checked after the release.
+- No automated cross-device or browser automation suite is currently configured.
+
+### Remaining limitations
+- Event sample records and RSVP simulations exist only in the organizer's current browser.
+- Preview tokens are demo navigation identifiers, not production invitation credentials.
+- Email delivery, shareable links, revocation, expiry, server persistence, privacy/tenant isolation, and audit history remain gated on backend provisioning and authentication.
+
 ## 2026-12-19 — Event-specific organizer workspace
 
 **Outcome:** Every browser-local event now opens a dedicated planning hub. Organizers can edit its basic details and reach the existing module previews from a single event context.

@@ -9,8 +9,8 @@ import { useState } from "react";
 const items = [
   { label: "Overview", href: "/dashboard", icon: "⌂" },
   { label: "My events", href: "/dashboard/events", icon: "✳" },
-  { label: "Invitations", href: "/dashboard/invitations", icon: "✉", upcoming: true },
-  { label: "Guest list", href: "/dashboard/guests", icon: "♡", upcoming: true },
+  { label: "Invitations", href: "/dashboard/invitations", icon: "✉" },
+  { label: "Guest list", href: "/dashboard/guests", icon: "♡" },
   { label: "Seating planner", href: "/dashboard/seating", icon: "▦", upcoming: true },
   { label: "Games & activities", href: "/dashboard/games", icon: "✦", upcoming: true },
 ];

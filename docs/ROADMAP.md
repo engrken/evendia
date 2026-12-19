@@ -19,10 +19,13 @@
 - [x] Responsive organizer workspace shell and dashboard overview.
 - [x] Event creation form with validation and browser-local event preview list.
 - [x] Event-specific organizer workspace with editable local event details and navigation to planning module previews.
+- [x] Separate fictional sample guest roster for each event, with add/remove sample actions and RSVP summary in browser-local storage.
+- [x] Event-specific invitation preview links for each sample guest, with simulated RSVP responses saved in the same browser.
 - [x] Guest-management screen with fictional records, group/status filters, and RSVP summary.
 - [x] Interactive seating prototype with guest drag/drop, table shapes, capacity, add/remove, and assignment validation.
 - [x] Browser-local seating persistence with validation and restore across refreshes (fictional demo data only).
-- [ ] Replace browser-local event records with authenticated server-side persistence.
+- [ ] Replace browser-local event and guest records with authenticated server-side persistence.
+- [ ] Add real guest and household CRUD, contact details, import/export, and duplicate management after authorization is active.
 - [ ] Scope guest, invitation, seating, and activity modules to the selected event after backend provisioning.
 - [ ] Add real organizer accounts, secure sessions, and account recovery.
 - [ ] Add tenant and event-scoped authorization tests.
@@ -41,6 +44,7 @@
 ## Milestone 5 — Guest management and invitations
 - [x] Public guest invitation-view prototype with a fixed demo link and simulated RSVP responses.
 - [ ] Production invitation issuance, opaque token hashing, expiry, revocation, and recipient-level access.
+- [ ] Persist RSVP submissions server-side with idempotency, validation, rate limits, and audit history.
 - [ ] Guest/household CRUD, categories, plus-ones, and multiple event functions.
 - [ ] CSV import/export and duplicate handling.
 - [ ] Invitation recipient and opaque token model.
