@@ -162,3 +162,15 @@
 
 - Added restore controls for archived guests and households; archived records remain retained and can be restored by authorized event editors.
 - Added database write guards that bind created/updated actor IDs to the authenticated user and prevent guest/household row IDs or event/workspace ownership from being reassigned.
+
+
+## 2026-12-19 — Secure guest invitations and public RSVP
+
+- Added event invitation records with one active link per guest, 256-bit URL-safe random tokens, SHA-256 token hashes only at rest, a 30-day default expiry, replacement, and revocation.
+- Public invitation read/RSVP uses narrowly scoped RPCs. The public payload includes only event display details, the invited guest's display name/type and plus-one permission, expiry, and that guest's RSVP. Guest emails, phone numbers, workspace IDs, and the wider guest directory are never returned.
+- Public RSVP is an idempotent upsert (one current response per guest), supports attending/declined/undecided plus an allowed plus-one, and is throttled to 10 updates per invitation per 15 minutes.
+- Organizer actions generate raw tokens server-side and return them once for manual link copying. Supabase stores only token hashes; organizers cannot select token hashes and cannot directly insert/update invitation rows.
+- Elevated implementations live in the private schema with fixed search paths; public API wrappers are SECURITY INVOKER.
+- Guest archival and event archival automatically revoke active invitations. Restoring an archived guest or event does not reactivate the old invitation.
+- The old same-browser `/i/preview/...` sample route remains separate. The real `/i/[token]` page is backed by server-side token validation and no-referrer/noindex metadata.
+- Email sending and signup remain disabled until custom SMTP and Auth redirects are verified. No real invitation was issued during implementation.
