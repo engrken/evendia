@@ -1,20 +1,32 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { InvitationPreview } from "./invitation-preview";
+import { createClient } from "@/lib/supabase/server";
+import { LiveInvitation, type PublicInvitationPayload } from "./live-invitation";
 
 type InvitationPageProps = {
   params: Promise<{ token: string }>;
 };
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
-  title: "A special invitation",
-  description: "A private celebration invitation preview from Evendia.",
-  robots: { index: false, follow: false },
+  title: "Your Evendia invitation",
+  description: "A private guest invitation.",
+  robots: { index: false, follow: false, noarchive: true },
+  referrer: "no-referrer",
 };
+
+const tokenPattern = /^[A-Za-z0-9_-]{43}$/;
 
 export default async function GuestInvitationPage({ params }: InvitationPageProps) {
   const { token } = await params;
-  // This fixed token is a public demo fixture, not a production invitation token.
-  if (token !== "sample-emma-liam") notFound();
-  return <InvitationPreview />;
+  if (!tokenPattern.test(token)) notFound();
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_public_event_invitation", {
+    p_token: token,
+  });
+  if (error || !data || typeof data !== "object") notFound();
+
+  return <LiveInvitation token={token} invitation={data as PublicInvitationPayload} />;
 }
