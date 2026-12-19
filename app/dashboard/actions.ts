@@ -1026,3 +1026,16 @@ export async function assignEventHouseholdToTableAction(_previous:SeatingActionS
   revalidateEventSeating(eventId);
   return {message};
 }
+
+export type SeatingVersionRecord = {id:string;name:string;created_at:string;chart_count:number;table_count:number;assignment_count:number;snapshot:{format_version?:number;charts:{id:string;name:string;width_m:number;height_m:number}[];tables:{id:string;chart_id:string;name:string;shape:string;capacity:number;position_x:number;position_y:number}[];assignments:{id:string;guest_id:string;table_id:string;seat_number:number|null}[]}};
+export async function createEventSeatingVersionAction(_previous:SeatingActionState,formData:FormData):Promise<SeatingActionState>{
+ const eventId=String(formData.get("eventId")??""),name=String(formData.get("name")??"").trim();const access=await getEditableEvent(eventId);if("error"in access)return{error:access.error};if(name.length<1||name.length>80)return{error:"Version name must be between 1 and 80 characters."};
+ const{data,error}=await access.context.supabase.rpc("create_event_seating_version",{p_event_id:eventId,p_name:name});if(error)return{error:error.message.includes("50 saved")?"This event has reached 50 saved versions. Delete an older version first.":"We couldn't save this seating version."};revalidateEventSeating(eventId);return{message:"Seating version saved.",chartId:typeof data==="string"?data:undefined};
+}
+export async function restoreEventSeatingVersionAction(_previous:SeatingActionState,formData:FormData):Promise<SeatingActionState>{
+ const eventId=String(formData.get("eventId")??""),versionId=String(formData.get("versionId")??"");const access=await getEditableEvent(eventId);if("error"in access)return{error:access.error};if(!uuidPattern.test(versionId))return{error:"Choose a valid saved version."};
+ const{error}=await access.context.supabase.rpc("restore_event_seating_version",{p_event_id:eventId,p_version_id:versionId});if(error){if(error.code==="23514")return{error:"This version references a guest who has since been archived or declined. No changes were made."};if(error.code==="23503")return{error:"This saved version is no longer available or references a removed room/table."};return{error:"We couldn't restore this version. No partial changes were saved."};}revalidateEventSeating(eventId);return{message:"Seating plan restored. A safety copy of the previous plan was saved."};
+}
+export async function deleteEventSeatingVersionAction(_previous:SeatingActionState,formData:FormData):Promise<SeatingActionState>{
+ const eventId=String(formData.get("eventId")??""),versionId=String(formData.get("versionId")??"");const access=await getEditableEvent(eventId);if("error"in access)return{error:access.error};if(!uuidPattern.test(versionId))return{error:"Choose a valid saved version."};const{data,error}=await access.context.supabase.rpc("delete_event_seating_version",{p_event_id:eventId,p_version_id:versionId});if(error||data!==true)return{error:"We couldn't delete this saved version."};revalidateEventSeating(eventId);return{message:"Saved version deleted."};
+}

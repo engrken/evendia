@@ -8,6 +8,10 @@ import { useActionState } from "react";
 import {
   assignEventGuestToTableAction,
   assignEventHouseholdToTableAction,
+  createEventSeatingVersionAction,
+  restoreEventSeatingVersionAction,
+  deleteEventSeatingVersionAction,
+  type SeatingVersionRecord,
   createEventSeatingChartAction,
   createEventSeatingTableAction,
   deleteEventSeatingTableAction,
@@ -202,10 +206,23 @@ function DeleteTableForm({eventId,tableId,tableName}:{eventId:string;tableId:str
   </form>;
 }
 
-export function EventSeatingPlanner({event,charts,tables,guests,households,rsvps,assignments,loadError}:{event:EventRecord;charts:ChartRecord[];tables:TableRecord[];guests:GuestRecord[];households:HouseholdRecord[];rsvps:RsvpRecord[];assignments:AssignmentRecord[];loadError?:boolean}) {
+
+function SaveSeatingVersionForm({eventId}:{eventId:string}) {
+ const router=useRouter();const[state,action,pending]=useActionState(createEventSeatingVersionAction,{});
+ useEffect(()=>{if(state.message)router.refresh();},[state.message,router]);
+ return <form action={action} className="seating-version-save-form"><input type="hidden" name="eventId" value={eventId}/><label>Version name<input name="name" maxLength={80} required placeholder="e.g. Reception draft 1"/></label><button type="submit" disabled={pending}>{pending?"Saving…":"Save version"}</button><ActionFeedback state={state}/></form>;
+}
+function SeatingVersionActions({eventId,version}:{eventId:string;version:SeatingVersionRecord}) {
+ const router=useRouter();const[rs,ra,rp]=useActionState(restoreEventSeatingVersionAction,{});const[ds,da,dp]=useActionState(deleteEventSeatingVersionAction,{});
+ useEffect(()=>{if(rs.message||ds.message)router.refresh();},[rs.message,ds.message,router]);
+ return <div className="seating-version-actions"><form action={ra} onSubmit={e=>{if(!window.confirm("Restore this seating plan? The current plan will first be saved as a safety version."))e.preventDefault();}}><input type="hidden" name="eventId" value={eventId}/><input type="hidden" name="versionId" value={version.id}/><button type="submit" disabled={rp}>{rp?"Restoring…":"Restore"}</button><ActionFeedback state={rs}/></form><form action={da} onSubmit={e=>{if(!window.confirm("Delete this saved version? This cannot be undone."))e.preventDefault();}}><input type="hidden" name="eventId" value={eventId}/><input type="hidden" name="versionId" value={version.id}/><button type="submit" disabled={dp}>{dp?"Deleting…":"Delete"}</button><ActionFeedback state={ds}/></form></div>;
+}
+
+export function EventSeatingPlanner({event,charts,tables,guests,households,rsvps,assignments,versions,loadError}:{event:EventRecord;charts:ChartRecord[];tables:TableRecord[];guests:GuestRecord[];households:HouseholdRecord[];rsvps:RsvpRecord[];assignments:AssignmentRecord[];versions:SeatingVersionRecord[];loadError?:boolean}) {
   const router=useRouter();
   const [selectedChartId,setSelectedChartId]=useState(charts[0]?.id??"");
   const [search,setSearch]=useState("");
+  const [compareVersionId,setCompareVersionId]=useState(versions[0]?.id??"");
   const [zoom,setZoom]=useState(1);
   const [pan,setPan]=useState({x:0,y:0});
   const [snapEnabled,setSnapEnabled]=useState(true);
@@ -225,6 +242,16 @@ export function EventSeatingPlanner({event,charts,tables,guests,households,rsvps
   },[charts,selectedChartId]);
   const assignedSeats=activeAssignments.reduce((sum,item)=>sum+1+(rsvpByGuest.get(item.guest_id)?.plus_one_attending?1:0),0);
   const totalCapacity=tables.reduce((sum,table)=>sum+table.capacity,0);
+  const compareVersion=versions.find(v=>v.id===compareVersionId)??null;
+  const comparison=compareVersion?{
+    roomsAdded:charts.filter(x=>!compareVersion.snapshot.charts.some(y=>y.id===x.id)).length,
+    roomsRemoved:compareVersion.snapshot.charts.filter(x=>!charts.some(y=>y.id===x.id)).length,
+    tablesAdded:tables.filter(x=>!compareVersion.snapshot.tables.some(y=>y.id===x.id)).length,
+    tablesRemoved:compareVersion.snapshot.tables.filter(x=>!tables.some(y=>y.id===x.id)).length,
+    tablesMoved:tables.filter(x=>{const y=compareVersion.snapshot.tables.find(z=>z.id===x.id);return y&&(Number(y.position_x)!==Number(x.position_x)||Number(y.position_y)!==Number(x.position_y));}).length,
+    assignmentsAdded:assignments.filter(x=>!compareVersion.snapshot.assignments.some(y=>y.id===x.id)).length,
+    assignmentsRemoved:compareVersion.snapshot.assignments.filter(x=>!assignments.some(y=>y.id===x.id)).length,
+  }:null;
   const unassigned=guests.filter(guest=>!assignedIds.has(guest.id)&&statusFor(guest.id,rsvpByGuest)!=="declined"
     &&(guest.first_name+" "+guest.last_name).toLowerCase().includes(search.trim().toLowerCase()));
   const declinedAssigned=activeAssignments.filter(item=>statusFor(item.guest_id,rsvpByGuest)==="declined").length;
@@ -335,6 +362,13 @@ export function EventSeatingPlanner({event,charts,tables,guests,households,rsvps
       <div><div className="dash-eyebrow">{event.title.toUpperCase()}</div><h1>Room for <em>everyone.</em></h1><p>Create rooms, set up tables, and assign active event guests. Changes are saved to this event.</p></div>
       <button className="dash-outline-button" type="button" onClick={()=>exportSeatingCsv(event,charts,tables,guests,rsvpByGuest,activeAssignments)} disabled={!activeAssignments.length}>Export seating CSV</button>
     </div>
+    <section className="seating-versions-panel"><div className="seating-section-heading"><div><span className="dash-eyebrow">PLAN HISTORY</span><h2>Saved seating versions</h2><p>Save named layouts, compare with the current plan, and restore a prior version. Restoring first saves the current plan automatically.</p></div><span>{versions.length} / 50 saved</span></div>
+      <SaveSeatingVersionForm eventId={event.id}/>
+      {versions.length?<div className="seating-version-compare"><label>Compare current plan with<select value={compareVersionId} onChange={e=>setCompareVersionId(e.target.value)}><option value="">Choose a saved version</option>{versions.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}</select></label>
+        {comparison?<div className="seating-version-diff"><span><strong>{comparison.roomsAdded}</strong> rooms added · <strong>{comparison.roomsRemoved}</strong> removed</span><span><strong>{comparison.tablesAdded}</strong> tables added · <strong>{comparison.tablesRemoved}</strong> removed</span><span><strong>{comparison.tablesMoved}</strong> tables moved</span><span><strong>{comparison.assignmentsAdded}</strong> assignments added · <strong>{comparison.assignmentsRemoved}</strong> removed</span></div>:null}
+      </div>:<p className="seating-version-empty">No saved versions yet. Save a named version before major layout changes.</p>}
+      {versions.map(version=><article className="seating-version-row" key={version.id}><div><strong>{version.name}</strong><small>{new Date(version.created_at).toLocaleString()} · {version.chart_count} rooms · {version.table_count} tables · {version.assignment_count} guests seated</small></div><SeatingVersionActions eventId={event.id} version={version}/></article>)}
+    </section>
     <div className="guest-preview-note seating-live-note"><span>⌑</span><p><strong>Private event planner.</strong> Room positions and numbered seat assignments are saved to this event. Capacity checks include attending plus-ones. RSVP changes stay in sync: declined guests are unseated, and a plus-one that cannot fit releases the conflicting assignment for the organizer to place again.</p></div>
     {loadError?<div className="empty-state"><h3>Seating data could not be loaded.</h3><p>Refresh the page. Existing event guest records have not been changed.</p><button className="dash-outline-button" type="button" onClick={()=>router.refresh()}>Refresh planner</button></div>:<>
       <div className="seating-stats seating-live-stats">

@@ -766,3 +766,23 @@
 .seating-household-warning,.seating-household-complete{margin:0;color:#8b6c49;font-size:8px;line-height:1.5}
 .seating-household-complete{color:#6f886d}
 @media(max-width:560px){.seating-household-assign-form{grid-template-columns:1fr}.seating-household-assign-form small{grid-column:auto}}
+
+/* Named seating versions and safe restore. */
+.seating-versions-panel{margin:14px 0;padding:14px;border:1px solid #e1e5dc;background:#fafbf7}
+.seating-version-save-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin:10px 0}
+.seating-version-save-form label,.seating-version-compare label{display:grid;gap:5px;color:#788476;font-size:8px}
+.seating-version-save-form input,.seating-version-compare select{height:34px;padding:0 9px;border:1px solid #dfe5dc;background:#fff;color:#526653;font:inherit;font-size:8px}
+.seating-version-save-form button,.seating-version-actions button{min-height:34px;padding:0 12px;border:1px solid #d5dfd1;background:#edf2e9;color:#587057;font:inherit;font-size:8px;font-weight:700;cursor:pointer}
+.seating-version-save-form button:disabled,.seating-version-actions button:disabled{opacity:.55;cursor:wait}
+.seating-version-compare{display:grid;gap:9px;margin:12px 0;padding:10px;border:1px solid #e5e9e1;background:#fffefa}
+.seating-version-diff{display:flex;gap:8px 15px;flex-wrap:wrap;color:#818b7d;font-size:7px}
+.seating-version-diff strong{color:#536a54;font-variant-numeric:tabular-nums}
+.seating-version-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #e7eae2}
+.seating-version-row>div:first-child{display:grid;gap:4px;min-width:0}
+.seating-version-row strong{color:#526653;font-size:9px;overflow-wrap:anywhere}
+.seating-version-row small{color:#929a8d;font-size:7px}
+.seating-version-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.seating-version-actions form{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.seating-version-actions form+form button{border-color:#eadbd4;background:#faf3ef;color:#956e5e}
+.seating-version-empty{margin:8px 0;color:#929a8d;font-size:8px}
+@media(max-width:560px){.seating-version-save-form{grid-template-columns:1fr}.seating-version-row{align-items:flex-start;flex-direction:column}.seating-version-actions{justify-content:flex-start}}

@@ -251,3 +251,11 @@
 - Added a household section to the private seating planner, showing eligible members, existing placement, remaining seat requirements, and table choices. If part of a household is already seated, the UI restricts the group action to that table.
 - Anonymous execution is revoked; only authenticated users can call the function, which independently checks event membership and organizer role.
 - The migration is deployed to production. No test users, events, guests, households, or seating records are created or retained.
+
+
+## 2026-12-19 — Named seating versions and transactional restore
+
+- Added event-scoped seating snapshots containing room dimensions, table layout/positions/capacities, and guest-to-table assignments. Guest names and contact fields are not copied into snapshots.
+- Added named save, current-vs-saved comparison, transactional restore, automatic pre-restore safety copy, and saved-version deletion controls.
+- Restore validates that referenced guests remain active and non-declined; failed restores roll back as one transaction.
+- A 50-version per-event limit bounds history growth. Email, SMTP, auth registration, and GatherPlay remain unchanged.
