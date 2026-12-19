@@ -25,6 +25,46 @@ type AuditRecord = {
 type InvitationRecord = {id:string;guest_id:string;expires_at:string;revoked_at:string|null;created_at:string;is_active:boolean};
 type GuestRsvpRecord = {guest_id:string;response:"attending"|"declined"|"undecided";plus_one_attending:boolean;responded_at:string};
 type EventSummary = {id:string;name:string;date:string;venue:string};
+type RsvpFilter = "all" | "awaiting" | GuestRsvpRecord["response"];
+
+function downloadRsvpCsv(event:EventSummary,guests:GuestRecord[],invitations:InvitationRecord[],rsvpByGuest:Map<string,GuestRsvpRecord>) {
+  const latestInvitationByGuest=new Map<string,InvitationRecord>();
+  for(const invitation of invitations){
+    if(!latestInvitationByGuest.has(invitation.guest_id))latestInvitationByGuest.set(invitation.guest_id,invitation);
+  }
+  const rows=[
+    ["Guest name","Guest type","Plus-one permitted","RSVP response","Plus-one attending","Responded at","Invitation status","Invitation expires at"],
+    ...guests.map(guest=>{
+      const rsvp=rsvpByGuest.get(guest.id);
+      const latest=latestInvitationByGuest.get(guest.id);
+      const active=latest?.is_active===true;
+      const invitationStatus=active?"active":latest?.revoked_at?"revoked":latest?"expired":"not issued";
+      return [
+        (guest.first_name+" "+guest.last_name).trim(),
+        guest.guest_type,
+        guest.plus_one_allowed?"yes":"no",
+        rsvp?.response??"awaiting",
+        rsvp?.plus_one_attending?"yes":"no",
+        rsvp?.responded_at??"",
+        invitationStatus,
+        latest?.expires_at??"",
+      ];
+    }),
+  ];
+  const csv=rows.map(row=>row.map(value=>{
+    const safe=/^\\s*[=+@-]/.test(value)?"'"+value:value;
+    return '"'+safe.replace(/"/g,'""')+'"';
+  }).join(",")).join("\\r\\n");
+  const safeEventName=event.name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"").slice(0,40)||"event";
+  const url=URL.createObjectURL(new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"}));
+  const anchor=document.createElement("a");
+  anchor.href=url;
+  anchor.download="evendia-"+safeEventName+"-rsvp-"+new Date().toISOString().slice(0,10)+".csv";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 
 function Status({state}:{state:PeopleActionState}) {
   if(state.error)return <p className="people-action-error" role="alert">{state.error}</p>;
@@ -265,13 +305,36 @@ export function EventPeopleManager({event,guests,households,archivedGuests,archi
   const [guestState,guestAction,guestPending]=useActionState(createEventGuestAction,{});
   const [householdState,householdAction,householdPending]=useActionState(createEventHouseholdAction,{});
   const [search,setSearch]=useState("");
+  const [rsvpFilter,setRsvpFilter]=useState<RsvpFilter>("all");
   useEffect(()=>{if(guestState.message||householdState.message)router.refresh();},[guestState,householdState,router]);
   const householdCounts=useMemo(()=>new Map(households.map(h=>[h.id,guests.filter(g=>g.household_id===h.id).length])),[households,guests]);
+  const rsvpByGuest=useMemo(()=>new Map(rsvps.map(item=>[item.guest_id,item])),[rsvps]);
+  const rsvpSummary=useMemo(()=>{
+    let attendingGuests=0,attendingSeats=0,declined=0,undecided=0,awaiting=0;
+    for(const guest of guests){
+      const rsvp=rsvpByGuest.get(guest.id);
+      if(!rsvp){awaiting++;continue;}
+      if(rsvp.response==="attending"){
+        attendingGuests++;
+        attendingSeats+=1+(rsvp.plus_one_attending?1:0);
+      }else if(rsvp.response==="declined")declined++;
+      else undecided++;
+    }
+    return {attendingGuests,attendingSeats,declined,undecided,awaiting};
+  },[guests,rsvpByGuest]);
+  const activeInvitationCount=useMemo(()=>{
+    const activeGuestIds=new Set(guests.map(guest=>guest.id));
+    return invitations.filter(item=>item.is_active&&activeGuestIds.has(item.guest_id)).length;
+  },[guests,invitations]);
   const filtered=useMemo(()=>{
     const term=search.trim().toLowerCase();
-    if(!term)return guests;
-    return guests.filter(g=>[g.first_name,g.last_name,g.email??"",g.phone??"",households.find(h=>h.id===g.household_id)?.name??""].join(" ").toLowerCase().includes(term));
-  },[search,guests,households]);
+    return guests.filter(g=>{
+      const matchesSearch=!term||[g.first_name,g.last_name,g.email??"",g.phone??"",households.find(h=>h.id===g.household_id)?.name??""].join(" ").toLowerCase().includes(term);
+      if(!matchesSearch)return false;
+      if(tab!=="invitations"||rsvpFilter==="all")return true;
+      return (rsvpByGuest.get(g.id)?.response??"awaiting")===rsvpFilter;
+    });
+  },[search,guests,households,rsvpByGuest,rsvpFilter,tab]);
   return <div className="dash-page event-people-page">
     <div className="back-row"><Link href={"/dashboard/events/"+encodeURIComponent(event.id)}>← Back to event workspace</Link><span>PRIVATE GUEST DIRECTORY</span></div>
     <div className="dash-heading"><div><div className="dash-eyebrow">{event.name.toUpperCase()}</div><h1>{tab==="invitations"?<>Invitations <em>& RSVP.</em></>:<>Guest <em>directory.</em></>}</h1><p>{formatEventDate(event.date)} · {event.venue||"Venue to be decided"}</p></div><Link className="dash-outline-button" href={"/dashboard/events/"+encodeURIComponent(event.id)+"/website"}>Event website →</Link></div>
@@ -282,9 +345,11 @@ export function EventPeopleManager({event,guests,households,archivedGuests,archi
     <div className="people-preview-alert people-private-alert"><span>⌑</span><p><strong>{tab==="invitations"?"Secure guest links.":"Private event records."}</strong> {tab==="invitations"?"Each invitation is an individual bearer link, expires after 30 days, and can be revoked. Copy the link manually; Evendia does not send email yet.":"Guest names and contact details are stored in your event workspace. Only workspace owners, admins, planners, and editors can access this directory."}</p></div>
     <div className="people-count-grid">
       <article><small>Active guests</small><strong>{guests.length}</strong></article>
-      <article><small>Active links</small><strong>{invitations.filter(item=>item.is_active).length}</strong></article>
-      <article><small>RSVP responses</small><strong>{rsvps.length}</strong></article>
-      <article><small>Awaiting RSVP</small><strong>{Math.max(guests.length-rsvps.length,0)}</strong></article>
+      <article><small>Active invitations</small><strong>{activeInvitationCount}</strong></article>
+      <article><small>Attending seats</small><strong>{rsvpSummary.attendingSeats}</strong></article>
+      <article><small>Declined</small><strong>{rsvpSummary.declined}</strong></article>
+      <article><small>Undecided</small><strong>{rsvpSummary.undecided}</strong></article>
+      <article><small>Awaiting response</small><strong>{rsvpSummary.awaiting}</strong></article>
     </div>
 
     {tab==="guests"?<>
@@ -324,12 +389,25 @@ export function EventPeopleManager({event,guests,households,archivedGuests,archi
     </>:null}
 
     <section className="people-table-panel people-cloud-directory">
-      <div className="people-panel-heading"><div><span className="dash-eyebrow">EVENT-SCOPED RECORDS</span><h2>All guests</h2></div><span>{filtered.length} shown / {guests.length} active</span></div>
+      <div className="people-panel-heading"><div><span className="dash-eyebrow">{tab==="invitations"?"RESPONSE TRACKING":"EVENT-SCOPED RECORDS"}</span><h2>{tab==="invitations"?"RSVP register":"All guests"}</h2></div><span>{filtered.length} shown / {guests.length} active</span></div>
       <div className="people-directory-toolbar">
         <input aria-label="Search guests" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search names, email, phone, household…"/>
         <span>Private · {guests.length} active</span>
       </div>
-      {filtered.length?filtered.map(g=><GuestRow key={g.id} eventId={event.id} guest={g} households={households} invitations={invitations} rsvp={rsvps.find(item=>item.guest_id===g.id)}/>):<div className="empty-state"><h3>{guests.length?"No matching guests":"No guests have been added"}</h3><p>{guests.length?"Try another search term.":"Add your first guest or import a CSV to begin this event's private directory."}</p></div>}
+      {tab==="invitations"?<div className="people-rsvp-toolbar">
+        <div className="people-rsvp-filters" role="group" aria-label="Filter guests by RSVP response">
+          {([
+            ["all","All",guests.length],
+            ["awaiting","Awaiting",rsvpSummary.awaiting],
+            ["attending","Attending",rsvpSummary.attendingGuests],
+            ["declined","Declined",rsvpSummary.declined],
+            ["undecided","Undecided",rsvpSummary.undecided],
+          ] as const).map(([value,label,count])=><button key={value} type="button" aria-pressed={rsvpFilter===value} onClick={()=>setRsvpFilter(value)}>{label}<span>{count}</span></button>)}
+        </div>
+        <button type="button" className="people-rsvp-export" onClick={()=>downloadRsvpCsv(event,guests,invitations,rsvpByGuest)}>Export RSVP CSV</button>
+      </div>:null}
+      {tab==="invitations"?<p className="people-rsvp-export-note">The export includes guest names, RSVP choices, plus-one status, response times, and invitation status. Contact details and private notes are excluded.</p>:null}
+      {filtered.length?filtered.map(g=><GuestRow key={g.id} eventId={event.id} guest={g} households={households} invitations={invitations} rsvp={rsvpByGuest.get(g.id)}/>):<div className="empty-state"><h3>{guests.length?"No guests match this view":"No guests have been added"}</h3><p>{guests.length?"Change the search term or RSVP filter to see more guests.":"Add your first guest or import a CSV to begin this event's private directory."}</p></div>}
     </section>
 
     {tab==="guests"?<>

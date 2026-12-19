@@ -174,3 +174,13 @@
 - Guest archival and event archival automatically revoke active invitations. Restoring an archived guest or event does not reactivate the old invitation.
 - The old same-browser `/i/preview/...` sample route remains separate. The real `/i/[token]` page is backed by server-side token validation and no-referrer/noindex metadata.
 - Email sending and signup remain disabled until custom SMTP and Auth redirects are verified. No real invitation was issued during implementation.
+
+
+## 2026-12-19 — Organizer RSVP reporting
+
+- Added an organizer response summary for active guests: active invitation links, attending seats including permitted plus-ones, declined, undecided, and awaiting responses.
+- Added RSVP status filters for all, awaiting, attending, declined, and undecided guests in the invitation register.
+- Added CSV export for guest name/type, plus-one permission, RSVP response, plus-one attendance, response timestamp, and invitation status/expiry.
+- The export intentionally excludes email addresses, phone numbers, household notes, and private guest notes. CSV cells are quoted and spreadsheet-formula-leading values are neutralized.
+- Summary calculations exclude archived guests so retained historical responses do not inflate the active-event totals.
+- No database migration, SMTP configuration, or email dependency was introduced.

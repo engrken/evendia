@@ -569,3 +569,21 @@
 .people-guest-rsvp time{color:#a0a095;font-size:6px}
 .people-guest-invitation .people-action-error,.people-guest-invitation .people-action-message{margin:0;font-size:7px}
 @media(max-width:640px){.people-guest-invitation{grid-template-columns:1fr}.people-guest-rsvp{flex-direction:row;align-items:center;flex-wrap:wrap}}
+
+
+/* Organizer RSVP summary, response filters, and privacy-conscious export. */
+.people-count-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.people-rsvp-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid #efede6}
+.people-rsvp-filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.people-rsvp-filters button,.people-rsvp-export{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 10px;border:1px solid #e4e4da;background:#fffefa;color:#718071;font:inherit;font-size:7px;font-weight:700;cursor:pointer}
+.people-rsvp-filters button[aria-pressed="true"]{border-color:#b9c8b5;background:#edf2ea;color:#405b45}
+.people-rsvp-filters button span{display:inline-grid;place-items:center;min-width:16px;height:16px;padding:0 4px;border-radius:10px;background:#f1efe7;color:#8c907f;font-size:6px}
+.people-rsvp-export{border-color:#d7e0d3;background:#edf2ea;color:#536c54}
+.people-rsvp-export:hover,.people-rsvp-filters button:hover{border-color:#c8d4c3}
+.people-rsvp-export-note{margin:0;padding:8px 16px 12px;color:#92988d;font-size:7px;line-height:1.6}
+@media(max-width:760px){
+ .people-count-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .people-rsvp-toolbar{align-items:flex-start}
+ .people-rsvp-filters{width:100%}
+ .people-rsvp-export{width:100%;justify-content:center}
+}

@@ -46,6 +46,7 @@
 - [x] Event-scoped guest and household CRUD, CSV import (200 rows max), duplicate handling, soft archival, and field-only audit history.
 - [x] Opaque 256-bit invitation tokens stored only as SHA-256 hashes, with 30-day expiry, replacement/revocation, and per-guest bearer-link scope.
 - [x] Persist RSVP as one upserted response per guest, with a 10-submission / 15-minute invitation throttle and public RPCs that reveal only the invited guest and event display fields.
+- [x] Organizer RSVP reporting with response summaries, status filters, plus-one seat counts, and a privacy-conscious CSV export.
 - [ ] Verified SMTP delivery, reminders, QR invitations, and check-in.
 
 ## Milestone 6 — Production seating planner
