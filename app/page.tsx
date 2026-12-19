@@ -123,7 +123,7 @@ export default function HomePage() {
             <a href="#seating">Seating planner</a>
             <a href="#occasions">Occasions</a>
           </nav>
-          <a className="header-cta" href="#experience">Discover Evendia <ArrowIcon /></a>
+          <a className="header-cta" href="/dashboard">Organizer preview <ArrowIcon /></a>
         </div>
       </header>
 

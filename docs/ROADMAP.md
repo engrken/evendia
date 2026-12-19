@@ -4,95 +4,70 @@
 **Release strategy:** main-only, production-focused, small verified milestones.
 
 ## Milestone 0 — Repository and public foundation
-
 - [x] Create the Evendia GitHub repository.
 - [x] Establish the initial Next.js application and brand landing page.
 - [x] Connect the repository to Vercel.
 - [x] Configure production hostname.
 - [x] Confirm production build and public page availability.
-- [x] Record initial deployment details.
 
 ## Milestone 1 — Product definition and design system
-
-- [x] Initial product requirements baseline.
-- [x] Initial technical architecture baseline.
-- [x] Establish initial brand tokens, logo mark, and responsive page styles.
+- [x] Initial product requirements and technical architecture baselines.
+- [x] Establish brand tokens, logo mark, and responsive design.
 - [ ] Finalize event lifecycle, organizer roles, and guest privacy model.
 - [ ] Finalize MVP acceptance criteria and product analytics boundaries.
 
 ## Milestone 2 — Organizer experience prototype
-
-- [x] Responsive organizer workspace shell.
-- [x] Dashboard overview and local event count.
-- [x] Event creation form with validation.
-- [x] Browser-local event preview list.
-- [x] Guest-management and seating-planner roadmap screens.
-- [ ] Replace browser-local demo records with authenticated server-side persistence.
+- [x] Responsive organizer workspace shell and dashboard overview.
+- [x] Event creation form with validation and browser-local event preview list.
+- [x] Guest-management screen with fictional records, group/status filters, and RSVP summary.
+- [x] Interactive seating prototype with guest drag/drop, table shapes, capacity, add/remove, and assignment validation.
+- [ ] Replace browser-local event records with authenticated server-side persistence.
 - [ ] Add real organizer accounts, secure sessions, and account recovery.
 - [ ] Add tenant and event-scoped authorization tests.
 
 ## Milestone 3 — Data foundation and authentication
-
-- [ ] Provision a dedicated Evendia Postgres project; see [Architecture Decisions](./DECISIONS.md).
-- [ ] Implement normalized tenant, membership, event, and audit schema.
-- [ ] Implement account registration, sign-in, recovery, and session lifecycle.
+- [ ] Provision a dedicated Evendia database project; see Architecture Decisions.
+- [ ] Implement normalized tenant, membership, event, guest, seating, and audit schema.
+- [ ] Implement registration, sign-in, recovery, and session lifecycle.
 - [ ] Implement tenant-scoped authorization and automated isolation tests.
 - [ ] Define retention, export, deletion, backup, and restore procedures.
 
 ## Milestone 4 — Event website builder
-
-- [ ] Event creation and lifecycle backed by the database.
-- [ ] Public event page builder and templates.
-- [ ] Draft/publish workflow and visibility controls.
-- [ ] Public event routes and metadata.
+- [ ] Event lifecycle backed by the database.
+- [ ] Public event page builder, reusable templates, draft/publish workflow, and visibility controls.
 
 ## Milestone 5 — Guest management and invitations
-
-- [ ] Guest and household management.
+- [ ] Guest/household CRUD, categories, plus-ones, and multiple event functions.
 - [ ] CSV import/export and duplicate handling.
-- [ ] Invitation recipient and token model.
-- [ ] Guest RSVP flows and custom questions.
-- [ ] Email delivery, reminders, and event-scoped QR invitations.
-- [ ] Check-in workflow.
+- [ ] Invitation recipient and opaque token model.
+- [ ] Guest RSVP, custom questions, dietary/accessibility requirements, and deadlines.
+- [ ] Email delivery, reminders, event-scoped QR invitations, and check-in.
 
-## Milestone 6 — Interactive seating planner
-
-- [ ] Canvas viewport with pan, zoom, grid, and snap.
+## Milestone 6 — Production seating planner
+- [ ] Persisted multi-room charts and venue dimensions.
+- [ ] Canvas pan, zoom, grid, snapping, and keyboard controls.
 - [ ] Table and venue-object editor.
-- [ ] Guest pool and drag/drop table assignment.
-- [ ] Seat-level placement and capacity validation.
-- [ ] Keep-together / keep-apart rules.
-- [ ] RSVP synchronization.
-- [ ] Undo/redo, autosave, and version history.
+- [ ] Seat-level placement, capacity validation, and household constraints.
+- [ ] RSVP synchronization without overwriting planner decisions.
+- [ ] Undo/redo, autosave, named versions, compare, and restore.
 - [ ] PDF floor plan and CSV/PDF assignment reports.
 
 ## Milestone 7 — Wedding planning suite
-
 - [ ] Checklists and timelines.
-- [ ] Budget and expense tracking.
-- [ ] Vendor contacts and documents.
-- [ ] Event run-of-show.
-- [ ] Collaboration notifications.
+- [ ] Budget categories, planned/actual amounts, and payment status.
+- [ ] Vendor directory, documents, and run-of-show.
+- [ ] Collaboration and notifications.
 
 ## Milestone 8 — Monetization and growth
-
-- [ ] Free and paid entitlement model.
-- [ ] Subscription checkout and billing portal.
-- [ ] Premium templates and custom domains.
-- [ ] Planner/business workspaces.
-- [ ] Usage, cost, and abuse controls.
+- [ ] Free/paid entitlement model and subscription checkout.
+- [ ] Premium templates, custom domains, planner workspaces, and cost/abuse controls.
 
 ## Milestone 9 — Event-type expansion
-
-- [ ] Birthdays and anniversaries.
-- [ ] Graduations and reunions.
-- [ ] Corporate and community events.
-- [ ] Event-specific templates and workflows.
+- [ ] Birthdays, anniversaries, graduations, reunions, conferences, and corporate event templates.
 
 ## Release guardrails
-
-- Do not create additional environments or preview builds without a concrete test need.
+- Do not create unnecessary previews, extra database environments, or seeds.
 - Do not store real guest data before authentication, tenant isolation, and privacy controls pass.
-- Do not integrate payments before refund, fee, reconciliation, and support workflows are designed.
+- Do not integrate payments before refunds, fees, reconciliation, and support workflows are designed.
 - Do not enable invitations or notifications until consent, delivery, and rate controls are in place.
 - Each milestone must list changed paths, acceptance criteria, checks, deployment result, and remaining risks.
