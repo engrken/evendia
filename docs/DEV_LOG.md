@@ -196,3 +196,11 @@
 - The sample data route is no longer presented as a production seating planner; all visible guest choices come from the selected event's private guest directory.
 - No SMTP or email delivery dependency was introduced.
 - Vercel production build is the compile/type-check gate. A signed-in organizer browser test remains unavailable until the organizer account exists; no test users or guest rows were created.
+
+
+## 2026-12-19 — Seating database index and privilege refinement
+
+- Added covering indexes for the new seating tables' foreign-key columns to avoid introducing unindexed foreign-key warnings.
+- Explicitly revoked direct chart deletion from authenticated clients; chart deletion is intentionally not part of the first seating release.
+- Supabase security, performance, and health advisor checks completed. No security findings were returned; remaining index warnings belong to pre-existing domain tables or are informational unused-index notices while the new tables have no rows.
+- Verified the three seating tables have RLS enabled and no anonymous select/insert access. Production seating charts, tables, assignments, and Auth users remain at zero rows.
