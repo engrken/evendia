@@ -40,7 +40,7 @@ on conflict (user_id) do nothing;
 ```
 
 - To remove global access, remove the intended row from `public.platform_admins` using the trusted SQL editor. Never substitute a workspace role.
-- The current global admin page is a protected shell. Tenant directory, business-document verification, moderation, account support, and security audit tools are future work; the placeholders do not perform those operations.
+- The protected admin area includes a tenant directory, business verification queue, and review page. Reviewers can open supporting documents through five-minute signed URLs and record a verified, changes-requested, or rejected decision. Database functions check AAL2 again for tenant listing, document retrieval, and review decisions.\n- Platform support, moderation, account administration, and broader security audit tools remain future work.
 
 ## Release boundaries
 

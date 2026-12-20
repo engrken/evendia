@@ -408,3 +408,32 @@
 - Production migration `evendia_workspace_team_access` applied successfully.
 - No invitation, Auth user, workspace, or membership test records were created.
 - Authenticated browser acceptance and cross-tenant membership tests remain pending because production has no Auth users/workspaces.
+
+
+## 2026-12-20 — Tenant business verification and platform oversight
+
+**Outcome:** Added the first production tenant directory and business-document review workflow. Registration and SMTP remain disabled.
+
+### Tenant submission
+- Added an owner/admin Business verification page for legal business name, public name, entity type, DTI/SEC/CDA/BIR/LGU/other issuing authority, registration number, and registered address.
+- Added upload support for up to five PDF/JPG/PNG files, with a 10 MB per-file limit and a dedicated private Storage bucket.
+- Workspace owners/admins can save a draft, submit evidence, remove files before/after a correction request, and resubmit after the platform requests more information or declines a previous submission.
+- Submissions become read-only while pending review and after verification. Uploading documents does not itself grant a trust badge or numeric rating.
+
+### Platform administration
+- Added an MFA/AAL2-protected tenant directory with workspace name, primary contact, member/event counts, and business verification status.
+- Added a pending verification queue and a tenant review page with short-lived signed document links.
+- Platform reviewers can verify, request corrections, or decline a pending application. Non-approval decisions require a reason.
+- Business profile changes, document uploads/removals, submissions, and review decisions are recorded in a workspace-scoped audit table.
+
+### Security
+- Business profile, document metadata, and audit tables deny direct public/authenticated Data API access; application actions use narrowly scoped RPCs.
+- Storage bucket `evendia-business-verification` is private, with PDF/JPEG/PNG MIME restrictions and a 10 MB limit.
+- Storage policies limit uploads to workspace owners/admins while the profile is editable; reads require matching document metadata plus workspace manager access or a platform-admin AAL2 session.
+- Admin list, retrieval, and decision functions independently check platform-admin AAL2. Tenant actions independently check workspace owner/admin membership.
+- Supabase security, performance, and health advisor checks returned no warnings after the migration.
+
+### Verification boundary
+- Database migration `20261220040442_evendia_business_verification_and_admin_tools` applied successfully.
+- Production contains no Auth users, workspaces, verification submissions, business documents, or seeded test data. Authenticated browser acceptance and actual document-review UAT remain pending until the trusted organizer and platform-admin accounts are provisioned.
+- No public registration, email/SMTP, or GatherPlay integration was changed.

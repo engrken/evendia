@@ -153,3 +153,12 @@ The product is not ready for real customer data until:
 - SMS/WhatsApp delivery without provider selection and cost controls.
 - AI-generated guest seating without explicit constraints and human approval.
 - Mobile native apps.
+
+
+## 11. Tenant business verification and trust
+
+- Workspace owners/admins can submit registered business details and supporting evidence from a dedicated workspace verification area.
+- Accepted authorities include DTI, SEC, CDA, BIR, LGU, and other recognized issuers. Evidence is limited to PDF, JPG, and PNG files, up to five files and 10 MB each.
+- Business evidence must remain in a private storage bucket. Only the submitting workspace's owners/admins and platform administrators with an AAL2 authenticator session may access it.
+- Submission, document changes, and platform review decisions must be auditable. Review decisions include verified, changes requested, and not approved.
+- A verified status means Evendia reviewed the supplied documents; it is not a government endorsement, legal opinion, guarantee of service quality, or a numeric trust score.
