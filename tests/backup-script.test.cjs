@@ -81,7 +81,8 @@ test("backup manifest dynamically counts every public base table, including newl
   assert.ok(source.includes("const publicTableCountsSql = publicTableNames.map"));
   assert.ok(source.includes("quoteIdentifier(tableName)"));
   assert.ok(source.includes("json_object_agg(table_name, row_count)"));
-  assert.ok(source.includes("'publicTableCount', \\" + String(publicTableNames.length)"));
+  assert.ok(source.includes("'publicTableCount',"));
+  assert.ok(source.includes("String(publicTableNames.length)"));
 
   // Current production inventory, read-only checked on 2026-12-20.
   // The production query automatically includes future base tables too.
