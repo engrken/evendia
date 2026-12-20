@@ -19,6 +19,7 @@ Evendia brings event websites, guest management, private invitations, RSVP colle
 - Reversible event archival and restoration.
 - Initial Privacy Notice and Terms of Service pages with a mandatory acknowledgement on organizer, client, and platform-admin sign-in; accepted document versions are recorded by portal.
 - Owner-initiated workspace-erasure request and AAL2 platform-admin review workflow with an audit history. This is a request/review process only; no hard-delete or automatic purge action exists.
+- In-app support cases for organizers and assigned event clients, with private conversations, workspace/event scoping, internal administrator notes, AAL2 triage, priority/status changes, and audit history.
 - Event website builder with draft/publish controls, allowlisted public snapshots, private image uploads, and explicit consent before publishing a cover image.
 - Private event guest and household records, CSV import, soft archival, and field-only audit history.
 - Recipient-scoped guest invitation links using 256-bit opaque tokens, SHA-256 hashes at rest, 30-day expiry, replacement, and revocation.
@@ -35,7 +36,7 @@ Evendia brings event websites, guest management, private invitations, RSVP colle
 - The event ZIP includes the current private website cover and its separately approved public copy when configured. Unreferenced objects, Auth/workspace records, and invitation token material are excluded; full-project recovery remains separate.
 - Full-project backup and recovery procedure: see [docs/BACKUP_AND_RECOVERY.md](docs/BACKUP_AND_RECOVERY.md). Supabase Free does not provide automatic daily database backups; schedule encrypted exports and independent off-site copies.
 - GatherPlay is not connected. Cross-device multiplayer and the secure event-scoped guest handoff must be ready first.
-- Workspace collaboration, rich RSVP fields, venue objects and constraints, retention/deletion workflow, and complete backup/restore remain on the roadmap.
+- Workspace collaboration, rich RSVP fields, venue objects and constraints, final legal publication details, approved retention schedules, guest/client rights-request handling, and complete backup/restore remain on the roadmap.
 
 ## Access architecture
 See [docs/ACCESS_PORTALS.md](docs/ACCESS_PORTALS.md) for portal boundaries, client invitation lifecycle, authorization rules, and the manual initial platform-admin provisioning procedure.

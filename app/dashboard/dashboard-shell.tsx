@@ -8,6 +8,7 @@ import {switchActiveWorkspaceAction} from "./workspaces/actions";
 type WorkspaceOption={id:string;name:string;slug:string;role:string};
 const items:{label:string;href:string;icon:string;upcoming?:boolean;ownerOnly?:boolean}[]=[
  {label:"Overview",href:"/dashboard",icon:"⌂"},
+ {label:"Support",href:"/dashboard/support",icon:"?"},
  {label:"My events",href:"/dashboard/events",icon:"✳"},
  {label:"Team",href:"/dashboard/team",icon:"♧"},
  {label:"Business verification",href:"/dashboard/business",icon:"◇"},

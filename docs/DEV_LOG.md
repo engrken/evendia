@@ -573,3 +573,30 @@
 - After migration, the new acknowledgement, request, and audit tables had zero rows; RLS was enabled and direct browser-role grants were revoked.
 - Supabase security advisor returned informational RLS-enabled/no-policy notices for the restricted-RPC-only tables; no new warning-level findings were returned.
 - No Auth users, workspaces, events, guests, invitations, legal acceptance rows, or data-request test rows were created. Authenticated browser UAT remains pending until authorized real accounts exist.
+
+
+## 2026-12-20 — In-app support inbox and moderation triage
+
+**Outcome:** Added private in-app support cases for organizers and assigned event clients, with AAL2 platform-admin triage, internal notes, and audit history. SMTP and public registration remain disabled.
+
+### Database and access boundaries
+- Applied \`20261220060131_evendia_support_and_moderation_cases\` and follow-up \`20261220060443_evendia_support_priority_audit_fix\`.
+- Added support case, conversation message, and audit tables. All three have RLS enabled and direct \`anon\`/\`authenticated\` table grants revoked. The app uses narrow public RPC wrappers with \`SECURITY INVOKER\`; private implementation functions independently validate the caller.
+- Organizer cases can be associated with an actual workspace or non-archived event only when the requester is a workspace member.
+- Client cases can be associated with an event only when the requester has an active client assignment for that event. Client portal access does not grant workspace or guest-list access. Workspace names and IDs are hidden from clients unless they are independently workspace members.
+- Requesters can read only their own cases and public conversation messages. Internal administrator notes are filtered out of the requester detail response.
+- Platform-admin queue, case detail, internal notes, and status/priority changes require the existing AAL2 platform-admin check. Each case creation, reply, internal note, and moderation change is audited.
+- Abuse/safety is a report category; the queue supports human review and triage only. No automatic sanctions, account bans, or public anonymous reporting endpoint were introduced.
+
+### Application
+- Added organizer support at \`/dashboard/support\` and case conversation routes.
+- Added client support at \`/client/support\`, limited to account-level or assigned-event context.
+- Added platform support queue at \`/admin/support\` with case review, private notes, status changes, and normal/high/urgent priority.
+- Added entry points to organizer, client, and platform navigation.
+- Support is in-app only. No SMTP, email notification, new account, registration, or test data was added.
+
+### Verification boundary
+- Production migration ledger records \`20261220060131\` and \`20261220060443\`.
+- Support case, message, and audit tables were verified empty immediately after migration; RLS was enabled on all three.
+- Supabase security advisor reported only informational \`rls_enabled_no_policy\` notices for the new tables, which intentionally deny direct browser access and are accessible through guarded RPCs.
+- No Auth users, workspace, event, support case, or message was created. Authenticated browser acceptance remains pending until approved real accounts are available.

@@ -42,7 +42,7 @@
 - [x] Platform-admin route and database authorization require TOTP authenticator verification (AAL2).
 - [ ] Add organizer support for creating client accounts after verified SMTP and registration are enabled.
 - [x] Platform-admin tenant directory, business verification queue, private supporting-document review, MFA-gated decisions, and auditable business trust status.\n- [x] Trusted one-time first platform-admin provisioning runbook and guarded SQL bootstrap; AAL2-gated admin roster with grant/revoke controls, last-admin protection, and audit history.
-- [ ] Build remaining account support/moderation tools.
+- [x] Build in-app support cases for organizer and assigned-client accounts, with private replies, AAL2 administrator triage, internal notes, abuse/safety categories, and an audit trail.
 - [ ] Configure Supabase Auth Site URL and redirect allowlist.
 - [ ] Configure verified custom SMTP and test confirmation/reset emails on real mailboxes.
 - [ ] Enable public registration only after SMTP and redirects pass.
@@ -106,6 +106,15 @@
 - [ ] Complete and publish the final processor/subprocessor and cross-border transfer disclosures before general onboarding.
 - [ ] Implement guest/client rights-request intake and a documented response process across organizers and the platform operator.
 - [ ] Execute the first encrypted production backup, configure protected off-site retention, and rehearse a separate-project restoration before accepting real customer data.
+
+## Milestone 12 — In-app support and moderation
+- [x] Add an authenticated support inbox for organizers and event clients without enabling email delivery.
+- [x] Allow optional workspace/event context and verify the requester's actual membership or active client assignment in the database.
+- [x] Add private case conversations with requester-only access, administrator-only internal notes, and immutable-by-client audit history.
+- [x] Add an AAL2-protected platform support queue with status/priority triage and abuse/safety categorization.
+- [x] Add regression coverage for tenant/client boundaries, private notes, AAL2 authorization, and restricted database grants.
+- [ ] Add verified guest/public-page abuse reporting after a bot-resistant, privacy-preserving verification/rate-limit mechanism is designed.
+- [ ] Add authenticated user/account restrictions only after appeal, evidence, review, and recovery procedures are approved.
 
 ## Release guardrails
 - Do not create unnecessary previews, database environments, or seeds.
