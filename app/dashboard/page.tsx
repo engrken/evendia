@@ -31,6 +31,7 @@ function nextPlanningStep(event: EventRecord, insight: {
   guestCount: number;
   activeInvitations: number;
   seatingPlans: number;
+  scheduleItems: number;
   tasksTotal: number;
   tasksCompleted: number;
   websitePublished: boolean;
@@ -40,6 +41,7 @@ function nextPlanningStep(event: EventRecord, insight: {
   if (!insight?.guestCount) return { label: "Build the guest list", href: base + "/people?tab=guests" };
   if (insight.activeInvitations < insight.guestCount) return { label: "Issue guest invitations", href: base + "/people?tab=invitations" };
   if (!insight.seatingPlans) return { label: "Create the seating plan", href: base + "/seating" };
+  if (!insight.scheduleItems) return { label: "Build event timeline", href: base + "/timeline" };
   if (!insight.tasksTotal || insight.tasksCompleted < insight.tasksTotal) return { label: "Review the planning checklist", href: base + "/checklist" };
   if (!insight.websitePublished) return { label: "Review the event website", href: base + "/website" };
   return { label: "Review event workspace", href: base };
@@ -135,6 +137,7 @@ export default async function OrganizerOverviewPage() {
           <Link href="/dashboard/guests"><span>♡</span><div><strong>Manage guests</strong><small>Organize people and households</small></div><b>→</b></Link>
           <Link href="/dashboard/invitations"><span>✉</span><div><strong>Send invitations</strong><small>Issue secure links and review RSVPs</small></div><b>→</b></Link>
           <Link href="/dashboard/seating"><span>▦</span><div><strong>Open seating planner</strong><small>Arrange tables and assign seats</small></div><b>→</b></Link>
+          {nextEvent ? <Link href={"/dashboard/events/" + encodeURIComponent(nextEvent.id) + "/timeline"}><span>◷</span><div><strong>Run of show</strong><small>Schedule event-day activities</small></div><b>→</b></Link> : null}
           {nextEvent ? <Link href={"/dashboard/events/" + encodeURIComponent(nextEvent.id) + "/checklist"}><span>✓</span><div><strong>Event checklist</strong><small>Assign tasks and track deadlines</small></div><b>→</b></Link> : null}
         </div>
       </section>
@@ -155,6 +158,7 @@ export default async function OrganizerOverviewPage() {
             { label: "Guest list", complete: Boolean(insight?.guestCount) },
             { label: "Invitations", complete: Boolean(insight?.guestCount && insight.activeInvitations >= insight.guestCount) },
             { label: "Seating", complete: Boolean(insight?.seatingPlans) },
+            { label: "Run of show", complete: Boolean(insight?.scheduleItems) },
             { label: "Checklist", complete: Boolean(insight?.tasksTotal && insight.tasksCompleted === insight.tasksTotal) },
           ];
           return <article className="dashboard-planning-event" key={event.id}>
@@ -174,6 +178,7 @@ export default async function OrganizerOverviewPage() {
       <article><span>▦</span><div><small>Seating plans</small><strong>{totals ? totals.eventsWithSeating : "—"}</strong><em>Events with a room chart</em></div></article>
       <article><span>▧</span><div><small>Published websites</small><strong>{totals ? totals.publishedWebsites : "—"}</strong><em>Host-approved public pages</em></div></article>
       <article><span>✉</span><div><small>Active invitations</small><strong>{totals ? totals.activeInvitations.toLocaleString() : "—"}</strong><em>Valid and not revoked</em></div></article>
+      <article><span>◷</span><div><small>Scheduled moments</small><strong>{totals ? totals.scheduledMoments.toLocaleString() : "—"}</strong><em>{totals ? totals.eventsWithTimeline : "—"} events with a timeline</em></div></article>
     </div>
   </div>;
 }

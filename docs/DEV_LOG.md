@@ -92,3 +92,25 @@ undefined
 ### Verification
 - Added regression assertions for RLS policies, least-privilege grants, immutable audit logging, role-gated server actions, and the static-only public walkthrough.
 - The checklist migration is additive and must be applied before enabling this authenticated checklist workflow.
+
+
+## 2026-12-20 — Event timeline and run-of-show
+
+**Outcome:** Added a persistent, event-local timeline to coordinate event-day activities, responsible teammates, checklist dependencies, and printable schedules.
+
+### Timeline workflow
+- Added dated activities with local start/end times, category, location, notes, responsible teammate, checklist link, key-moment highlight, and planned/confirmed/completed/skipped status.
+- Timeline entries are grouped chronologically by event-local date and time. The event's configured timezone is displayed with the schedule.
+- Added status transitions, edit, soft archive/restore, search, audit history, and print-friendly run-of-show layout.
+- Linked schedule entries back to the event checklist and made scheduled moment totals visible in organizer dashboard readiness.
+- The public showcase contains a separate fictional run-of-show whose status toggles update only browser-local demo state.
+
+### Security and data handling
+- New schedule tables use workspace/event-scoped RLS and least-privilege Data API grants. Direct delete is not granted.
+- Database triggers validate editor role, same-workspace teammate assignment, same-event checklist links, immutable record identity, completion timestamps, and audit writes.
+- Removing a workspace member clears their schedule assignments. The current task-assignee RPC was also changed to a public SECURITY INVOKER wrapper delegating to an explicitly guarded private SECURITY DEFINER helper.
+- Login, registration, and email delivery remain disabled. No production user, workspace, event, task, or schedule content was created.
+
+### Verification
+- Added regression assertions for schema bounds, row policies, assignment and task-link guards, audit retention, role-gated server actions, dashboard integration, and static-only public walkthrough.
+- Migration applied before feature deployment; release remains gated on regression tests, TypeScript, and Next.js build.

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
 export type ExplorerView =
-  | "overview" | "events" | "website" | "guests" | "seating" | "checklist"
+  | "overview" | "events" | "website" | "guests" | "seating" | "checklist" | "timeline"
   | "client" | "invitation" | "admin" | "verification" | "privacy" | "support";
 
 const navigation: { label: string; items: { id: ExplorerView; title: string; icon: string }[] }[] = [
@@ -15,6 +15,7 @@ const navigation: { label: string; items: { id: ExplorerView; title: string; ico
     { id: "guests", title: "Guests, invitations & RSVP", icon: "♡" },
     { id: "seating", title: "Seating planner", icon: "▦" },
     { id: "checklist", title: "Planning checklist", icon: "✓" },
+    { id: "timeline", title: "Event timeline", icon: "◷" },
   ]},
   { label: "SHARED EVENT PORTALS", items: [
     { id: "client", title: "Client portal", icon: "◇" },
@@ -53,6 +54,7 @@ const titles: Record<ExplorerView, string> = {
   guests: "Guests, invitations & RSVPs",
   seating: "Visual seating planner",
   checklist: "Event planning checklist",
+  timeline: "Event timeline & run-of-show",
   client: "Client portal",
   invitation: "A guest's invitation",
   admin: "Platform control room",
@@ -84,6 +86,7 @@ export function PublicExplorer({ initialView }: { initialView: ExplorerView }) {
   const [selectedTable, setSelectedTable] = useState("Table 03");
   const [sampleRsvp, setSampleRsvp] = useState("Awaiting response");
   const [completedChecklist, setCompletedChecklist] = useState<string[]>(["venue","guest-list","invitations"]);
+  const [completedTimelineItems, setCompletedTimelineItems] = useState<string[]>(["setup","ceremony"]);
   const [rsvpMessage, setRsvpMessage] = useState("");
 
   const filteredGuests = useMemo(
@@ -153,6 +156,7 @@ export function PublicExplorer({ initialView }: { initialView: ExplorerView }) {
             <ModuleCard icon="♡" title="Guest directory & RSVP" description="Organize households, guest categories, invitation links, and responses." action="View sample guest list" onClick={() => open("guests")}/>
             <ModuleCard icon="▦" title="Seating planner" description="Arrange tables, assign guests, check capacity, and prepare print packs." action="Explore the floor plan" onClick={() => open("seating")}/>
             <ModuleCard icon="✓" title="Planning checklist" description="Track tasks, priorities, deadlines, and team assignments with a retained activity trail." action="Open the checklist" onClick={() => open("checklist")}/>
+            <ModuleCard icon="◷" title="Event timeline" description="Create a chronological run-of-show, assign cues, connect tasks, and print a team schedule." action="Preview the run-of-show" onClick={() => open("timeline")}/>
             <ModuleCard icon="◇" title="Client access" description="Give an assigned client a restricted, read-only event brief." action="Open client portal" onClick={() => open("client")}/>
             <ModuleCard icon="✉" title="Guest experience" description="See what a private invitation and RSVP response can look like." action="Open guest invitation" onClick={() => open("invitation")}/>
             <ModuleCard icon="✦" title="Platform operations" description="Explore trust, verification, privacy, support, and safety workflows." action="Open admin overview" onClick={() => open("admin")}/>
@@ -203,6 +207,26 @@ export function PublicExplorer({ initialView }: { initialView: ExplorerView }) {
             </article>)}
           </div>
           <p className="explore-checklist-disclaimer">All tasks and names are fictional. Checking a task changes only this browser preview; it does not create a real event record or notify a teammate.</p>
+        </> : null}
+
+        {view === "timeline" ? <>
+          <SectionTitle eyebrow="EVENT DAY · SAMPLE RUN-OF-SHOW" title={<>Every moment, <em>in order.</em></>} description="A shared run-of-show gives the team one agreed timeline for arrivals, cues, transitions, and the key moments of the event."/>
+          <div className="explore-timeline-summary"><div><strong>{completedTimelineItems.length}</strong><span>of 5 activities completed</span></div><div className="explore-timeline-progress"><i style={{width:(completedTimelineItems.length/5*100)+"%"}}/></div><Status tone="warning">FICTIONAL SAMPLE</Status></div>
+          <div className="explore-timeline-board">
+            <div className="explore-timeline-board-heading"><div><span>EMMA & LIAM · SATURDAY, JUNE 12, 2027</span><h2>Wedding day schedule</h2></div><span>LOCAL EVENT TIME · ASIA/MANILA</span></div>
+            {[
+              {id:"setup",time:"08:00 AM",title:"Venue preparation and supplier arrival",category:"Preparation",owner:"Ava Morgan",location:"Garden Pavilion",cue:"Confirm decor, sound check, and table layout."},
+              {id:"ceremony",time:"10:00 AM",title:"Guest arrival and ceremony seating",category:"Ceremony",owner:"Liam Bennett",location:"Garden Chapel",cue:"Welcome guests and guide family members to reserved rows."},
+              {id:"vows",time:"10:30 AM",title:"Ceremony and exchange of vows",category:"Key moment",owner:"Emma Bennett",location:"Garden Chapel",cue:"Coordinate music cue, officiant, and processional."},
+              {id:"meal",time:"12:00 PM",title:"Reception lunch and speeches",category:"Reception",owner:"Ava Morgan",location:"Grand Hall",cue:"Release tables, confirm dietary meals, and announce speakers."},
+              {id:"photos",time:"02:00 PM",title:"Family portraits and group photographs",category:"Photography",owner:"Liam Bennett",location:"Garden Courtyard",cue:"Call family groups in the agreed order."}
+            ].map(item=><article className={"explore-timeline-item"+(completedTimelineItems.includes(item.id)?" is-complete":"")} key={item.id}>
+              <div className="explore-timeline-time">{item.time}</div>
+              <div className="explore-timeline-content"><div><strong>{item.title}</strong><small>{item.category} · {item.location}</small></div><p>{item.cue}</p><em>Responsible: {item.owner}</em></div>
+              <button type="button" aria-pressed={completedTimelineItems.includes(item.id)} onClick={()=>setCompletedTimelineItems(current=>current.includes(item.id)?current.filter(id=>id!==item.id):[...current,item.id])}>{completedTimelineItems.includes(item.id)?"✓":"Mark done"}</button>
+            </article>)}
+          </div>
+          <p className="explore-timeline-disclaimer">All activities, times, and names are fictional. Updating a status changes only this browser preview; it does not create a production schedule or notify a teammate.</p>
         </> : null}
 
         {view === "client" ? <>

@@ -93,7 +93,8 @@
 
 ## Milestone 8 — Wedding planning suite
 - [x] Event-scoped planning checklist with priorities, due dates, assignment to active workspace members, completion states, soft archival, and audit history.
-- [ ] Shared event timelines and run-of-show, budgets, vendor records, cross-event collaboration views, and notifications.
+- [x] Event-scoped timeline and run-of-show with event-local time ranges, responsible teammates, checklist links, status tracking, soft archive, audit history, and print layout.
+- [ ] Budgets, vendor records, cross-event collaboration views, and notifications.
 
 ## Milestone 9 — Monetization and growth
 - [ ] Free/paid entitlements, checkout, premium templates, custom domains, and cost controls.

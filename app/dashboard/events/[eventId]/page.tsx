@@ -13,6 +13,7 @@ export default async function EventWorkspacePage({params}:{params:Promise<{event
  const canManageClients=membership?.role==="owner"||membership?.role==="admin";
  const peopleUrl="/dashboard/events/"+encodeURIComponent(event.id)+"/people";
  const modules=[
+  {title:"Run of show",description:"Build a chronological event-day timeline, assign responsible teammates, link checklist tasks, and print the schedule.",href:"/dashboard/events/"+encodeURIComponent(event.id)+"/timeline",icon:"◷",label:"Open event timeline"},
   {title:"Planning checklist",description:"Create tasks, set deadlines, assign workspace teammates, and retain an auditable change history.",href:"/dashboard/events/"+encodeURIComponent(event.id)+"/checklist",icon:"✓",label:"Open event checklist"},
   {title:"Guest list",description:"Manage private cloud guest records, household groups, CSV imports, and change history.",href:peopleUrl+"?tab=guests",icon:"♡",label:"Manage guests"},
   {title:"Invitations",description:"Create secure guest-specific links, track RSVP responses, and export your response register. Share links manually while email is being configured.",href:peopleUrl+"?tab=invitations",icon:"✉",label:"Manage invitations"},
