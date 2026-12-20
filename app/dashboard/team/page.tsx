@@ -16,9 +16,9 @@ export default async function WorkspaceTeamPage(){
  if(!manageable.length)notFound();
  const workspace=manageable[0];
  const details=workspace.workspaces as unknown as {id:string;name:string};
- const {data,error:accessError}=await supabase.rpc("list_workspace_access",{p_workspace_id:details.id});
+ const {data:accessData,error:accessError}=await supabase.rpc("list_workspace_access",{p_workspace_id:details.id});
  if(accessError)throw new Error("Unable to load the workspace team.");
- const access=(access??{}) as AccessData;
+ const access=(accessData??{}) as AccessData;
  return <div className="dash-page team-page">
   <div className="back-row"><Link href="/dashboard">← Back to overview</Link><span>WORKSPACE SETTINGS</span></div>
   <div className="client-access-heading"><div className="dash-eyebrow">TEAM COLLABORATION</div><h1>Your people, <em>working together.</em></h1><p>Manage who can work in {details.name}. Invitations are shared manually; invited people must sign in with the exact verified email address you specify.</p></div>
