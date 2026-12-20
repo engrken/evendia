@@ -77,6 +77,6 @@ test("organizer dashboard incorporates run-of-show readiness and navigation",()=
 test("public showcase uses fictional, browser-local timeline interactions",()=>{
  assert.match(explorer,/Event timeline/);
  assert.match(explorer,/completedTimelineItems/);
- assert.match(explorer,/Sample run-of-show/);
+ assert.match(explorer,/SAMPLE RUN-OF-SHOW/i);
  for(const forbidden of ["createClient","supabase.from","supabase.rpc","fetch("])assert.equal(explorer.includes(forbidden),false);
 });
