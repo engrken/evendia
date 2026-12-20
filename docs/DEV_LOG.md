@@ -600,3 +600,27 @@
 - Support case, message, and audit tables were verified empty immediately after migration; RLS was enabled on all three.
 - Supabase security advisor reported only informational \`rls_enabled_no_policy\` notices for the new tables, which intentionally deny direct browser access and are accessible through guarded RPCs.
 - No Auth users, workspace, event, support case, or message was created. Authenticated browser acceptance remains pending until approved real accounts are available.
+
+
+## 2026-12-20 — Invitation-verified guest safety reports
+
+**Outcome:** Added a private guest concern-reporting path that relies on the existing high-entropy invitation capability. The public event website remains read-only and does not accept unrestricted anonymous reports.
+
+### Guest reporting and abuse controls
+- Added a collapsible private-report form to a valid guest invitation. Categories cover privacy, harassment/safety, misleading event information, invitation misuse, and other concerns.
+- The submission RPC recomputes the SHA-256 hash of the 43-character invitation token and accepts only an unrevoked, unexpired invitation for a non-archived guest and event.
+- The database serializes report attempts per invitation and allows at most two reports in a rolling 24-hour window. A simple hidden honeypot supplements this limit; it is not represented as CAPTCHA or proof of humanity.
+- Report content is limited to 15–2,000 characters. No attachments, email collection, IP-address storage, or SMTP notification were added.
+- Each report stores a private invitation reference for eligibility verification and rate limiting. The platform review payload does not return the invited guest's name, email, phone, or invitation token. Event hosts cannot access the report through tenant routes.
+
+### Platform review
+- Added an AAL2-only queue and detail page at `/admin/reports`.
+- Platform administrators can set status and priority and must record an internal review note. Every review update captures old/new status and priority in an audit row.
+- The review UI explicitly does not offer automatic account suspension, event hiding, or host notification.
+
+### Verification boundary
+- Production migration `20261220062438_evendia_verified_guest_safety_reports` applied successfully.
+- Both new report tables have RLS enabled and direct `anon`/`authenticated` table access revoked. Submission is exposed only through the narrow invitation-verified RPC; queue, detail, and review RPCs independently require platform-admin AAL2.
+- Production report and audit tables remain empty. No Auth users, workspaces, events, guests, invitations, or test reports were created.
+- Static regression coverage and GitHub Actions TypeScript/test checks run on the main branch. Real guest submission and authenticated admin review remain untested until trusted production invitations and authorized accounts exist.
+- Direct public event-page reporting remains intentionally deferred until a genuine human-verification mechanism is configured.

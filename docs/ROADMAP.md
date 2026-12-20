@@ -113,7 +113,8 @@
 - [x] Add private case conversations with requester-only access, administrator-only internal notes, and immutable-by-client audit history.
 - [x] Add an AAL2-protected platform support queue with status/priority triage and abuse/safety categorization.
 - [x] Add regression coverage for tenant/client boundaries, private notes, AAL2 authorization, and restricted database grants.
-- [ ] Add verified guest/public-page abuse reporting after a bot-resistant, privacy-preserving verification/rate-limit mechanism is designed.
+- [x] Add invitation-verified guest safety reports for active private invitations, with invitation-bound rate limiting and AAL2 platform review/audit.
+- [ ] Add public-page visitor reporting only after a separate human-verification and privacy-preserving anti-abuse mechanism is configured.
 - [ ] Add authenticated user/account restrictions only after appeal, evidence, review, and recovery procedures are approved.
 
 ## Release guardrails

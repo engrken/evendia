@@ -56,3 +56,17 @@
 .rsvpSubmit:disabled{opacity:.65;cursor:wait}
 .rsvpError{margin:0;color:#a24f43;font-size:8px;line-height:1.6}
 .responseFootnote{margin:12px 0 0!important;color:#92968b!important;font-size:7px!important;line-height:1.7}
+
+.safetyReport{position:relative;z-index:1;margin-top:15px;padding:14px 16px;border:1px solid #e7e3d8;background:#fffefa;text-align:left}
+.safetyReport summary{color:#647466;font-size:8px;font-weight:700;letter-spacing:.5px;cursor:pointer}
+.safetyReport>p{margin:10px 0;color:#879084;font-size:8px;line-height:1.75}
+.safetyReportForm{display:grid;gap:11px;margin-top:12px}
+.safetyReportForm label{display:grid;gap:6px;color:#657466;font-size:8px;font-weight:700}
+.safetyReportForm select,.safetyReportForm textarea{width:100%;padding:10px;border:1px solid #e1e4da;border-radius:2px;background:#fffefa;color:#46594a;font:inherit;font-size:9px;line-height:1.6}
+.safetyReportForm textarea{resize:vertical}
+.safetyReportForm button{justify-self:start;min-height:37px;padding:0 14px;border:1px solid #405a49;border-radius:2px;background:#405a49;color:#fff;font:inherit;font-size:8px;font-weight:700;cursor:pointer}
+.safetyReportForm button:disabled{opacity:.65;cursor:wait}
+.safetyReportError,.safetyReportSuccess{margin:0!important;font-size:8px!important;line-height:1.7}
+.safetyReportError{color:#a24f43!important}
+.safetyReportSuccess{color:#4f7656!important}
+.safetyHoneypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}

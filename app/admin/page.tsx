@@ -10,7 +10,8 @@ export default function PlatformAdminHomePage(){
    <Link className="admin-module-card" href="/admin/administrators"><span>03</span><h2>Administrator access</h2><p>Review the platform administrator roster, grant access to existing confirmed accounts, and revoke old grants with an audit history.</p><small>MANAGE GLOBAL ACCESS →</small></Link>
    <Link className="admin-module-card" href="/admin/data-requests"><span>04</span><h2>Privacy and data requests</h2><p>Review workspace-erasure requests, keep an audit history, and record non-destructive decisions.</p><small>REVIEW DATA REQUESTS →</small></Link>
    <Link className="admin-module-card" href="/admin/support"><span>05</span><h2>Support and moderation</h2><p>Handle organizer/client requests, privacy questions, bugs, and abuse or safety reports.</p><small>OPEN SUPPORT QUEUE →</small></Link>
-   <article><span>06</span><h2>Platform operations</h2><p>Account support, abuse reports, and broader platform health tools.</p><small>PLANNED MILESTONE</small></article>
+   <Link className="admin-module-card" href="/admin/reports"><span>06</span><h2>Guest safety reports</h2><p>Review invitation-verified guest concerns, set priority, and preserve an audited platform decision.</p><small>OPEN GUEST REPORT QUEUE →</small></Link>
+   <article><span>07</span><h2>Platform operations</h2><p>Account support, abuse reports, and broader platform health tools.</p><small>PLANNED MILESTONE</small></article>
   </div>
   <div className="admin-security-note"><strong>Access boundary</strong><p>Global administrator access does not automatically grant workspace membership or expose guest contact records. Business-document previews use short-lived private links, and each review decision is re-authorized and audited. Administrator grants and revocations also require AAL2 and are audited separately.</p></div>
  </div>;

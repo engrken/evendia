@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { submitPublicEventRsvpAction } from "@/app/dashboard/actions";
+import {GuestSafetyReportForm} from "./guest-safety-report";
 import { formatEventDate } from "@/lib/supabase/types";
 import styles from "./invitation.module.css";
 
@@ -127,6 +128,8 @@ export function LiveInvitation({
           </form>
           <p className={styles.responseFootnote}>You can update your response using this same invitation link before it expires.</p>
         </section>
+
+        <GuestSafetyReportForm token={token}/>
 
         <div className={styles.sampleNote}>
           This link is private to the person invited. It expires on{" "}
