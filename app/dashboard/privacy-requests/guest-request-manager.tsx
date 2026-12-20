@@ -2,7 +2,7 @@
 import {useActionState,useEffect} from "react";
 import {useRouter} from "next/navigation";
 import {updateGuestDataRightsRequestAction,type GuestRequestReviewState} from "./actions";
-type Item={id:string;event_id:string;event_title:string;guest_name:string;request_type:string;details:string;organizer_status:string;organizer_note:string|null;organizer_response:string|null;created_at:string;updated_at:string};
+type Item={id:string;event_id:string;event_title:string;guest_name:string;request_type:string;details:string;organizer_status:string;organizer_note:string|null;organizer_response?:string|null;created_at:string;updated_at:string};
 const types:Record<string,string>={access:"Access / copy",rectification:"Correction",erasure:"Erasure",restriction:"Restriction",objection:"Objection",portability:"Portability",other:"Other"};
 const statuses:Record<string,string>={new:"New",acknowledged:"Acknowledged",in_progress:"In progress",needs_information:"Needs information",fulfilled:"Response provided",declined:"Declined"};
 function date(v:string){return new Intl.DateTimeFormat("en-PH",{dateStyle:"medium",timeStyle:"short"}).format(new Date(v));}
