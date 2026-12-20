@@ -828,3 +828,75 @@
 .workspace-switcher select{width:100%;height:35px;padding:0 8px;border:1px solid #e2dfd5;border-radius:3px;background:#fffefa;color:#46594b;font:inherit;font-size:8px}
 .workspace-switcher>a{color:#637665;font-size:8px;font-weight:700}
 .workspace-switcher>p{margin:0;color:#858d82;font-size:8px}
+
+
+/* Advanced organizer dashboard */
+.dashboard-v2{display:grid;gap:18px}
+.dashboard-heading-v2{margin-bottom:0}
+.dashboard-heading-actions{display:flex;align-items:center;gap:8px}
+.dashboard-heading-actions .dash-outline-button{margin:0;white-space:nowrap}
+.dashboard-next-event{position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:190px;overflow:hidden;padding:27px 30px;background:linear-gradient(115deg,#e9eee5,#e6e9dc);border:1px solid #dfe5da}
+.dashboard-next-copy{position:relative;z-index:2;min-width:0}
+.dashboard-overline{color:#988767;font-size:7px;font-weight:700;letter-spacing:1.35px}
+.dashboard-next-copy h2{margin:9px 0 6px;color:#31473a;font:500 clamp(25px,3vw,34px)/1.15 "Playfair Display",Georgia,serif}
+.dashboard-next-copy p{margin:0;color:#748276;font-size:8px}.dashboard-next-copy p span{padding:0 6px;color:#b49a6a}
+.dashboard-next-copy>a,.dashboard-next-actions{display:flex;gap:16px;flex-wrap:wrap;margin-top:15px;color:#516b58;font-size:8px;font-weight:700}
+.dashboard-next-actions a{color:#516b58}.dashboard-countdown{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:96px;height:96px;border:1px solid #cfd8ca;border-radius:50%;background:#f8f8f2b8;color:#526b56}
+.dashboard-countdown strong{font:500 28px "Playfair Display",Georgia,serif}.dashboard-countdown span{margin-top:4px;font-size:6px;font-weight:700;letter-spacing:.8px}
+.dashboard-next-decoration{position:absolute;right:18%;top:-44px;color:#b5c1aa5c;font-size:190px;line-height:1}
+.dashboard-next-empty{min-height:150px}
+.dashboard-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.dashboard-stat-grid article,.dashboard-secondary-stats article{display:flex;align-items:center;gap:12px;min-width:0;padding:15px;background:#fffefa;border:1px solid var(--line)}
+.dashboard-stat-icon{display:grid;place-items:center;width:35px;height:35px;flex:0 0 35px;border-radius:50%;background:#f1eee5;color:#a48a5a;font-size:16px}
+.dashboard-stat-grid article>div,.dashboard-secondary-stats article>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.dashboard-stat-grid small,.dashboard-secondary-stats small{color:#879087;font-size:7px}
+.dashboard-stat-grid strong,.dashboard-secondary-stats strong{color:#344e43;font:500 23px/1 "Playfair Display",Georgia,serif}
+.dashboard-stat-grid em,.dashboard-secondary-stats em{color:#a09f93;font-size:6px;font-style:normal}
+.dashboard-data-notice{padding:11px 14px;background:#f5f0e7;border-left:2px solid #b79b66;color:#7b7059;font-size:8px;line-height:1.7}
+.dashboard-insight-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:12px}
+.dashboard-panel{min-width:0;padding:19px 20px;background:#fffefa;border:1px solid var(--line)}
+.dashboard-panel-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:15px}
+.dashboard-panel-heading h2{margin:5px 0 0;color:#354a3d;font:500 20px "Playfair Display",Georgia,serif}
+.dashboard-panel-heading>a,.dashboard-panel-meta{color:#7c887e;font-size:7px;font-weight:600}
+.dashboard-rsvp-meter{display:flex;gap:2px;height:11px;overflow:hidden;border-radius:2px;background:#f1eee7}
+.dashboard-rsvp-meter span{display:block;min-width:0;height:100%}
+.meter-attending{background:#6f8c70}.meter-declined{background:#c48f7f}.meter-undecided{background:#c6ad79}.meter-pending{background:#e6e3da}
+.dashboard-rsvp-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 18px;margin-top:18px}
+.dashboard-rsvp-legend>div{display:grid;grid-template-columns:9px 1fr auto;align-items:center;gap:7px;color:#808b80;font-size:8px}
+.dashboard-rsvp-legend i{width:7px;height:7px;border-radius:50%}
+.dashboard-rsvp-legend strong{color:#465a4a;font-size:9px}
+.legend-attending{background:#6f8c70}.legend-declined{background:#c48f7f}.legend-undecided{background:#c6ad79}.legend-pending{background:#e6e3da}
+.dashboard-rsvp-foot{display:flex;justify-content:space-between;gap:12px;margin-top:18px;padding-top:12px;border-top:1px solid #eeece5;color:#93988d;font-size:7px}
+.dashboard-analytics-empty{padding:25px 10px;text-align:center;background:#f8f7f3;border:1px dashed #e0ddd4}
+.dashboard-analytics-empty strong{color:#4a5e4e;font:500 16px "Playfair Display",Georgia,serif}
+.dashboard-analytics-empty p{max-width:390px;margin:7px auto 0;color:#899187;font-size:8px;line-height:1.7}
+.dashboard-analytics-empty .dash-button{margin-top:13px}
+.dashboard-quick-links{display:grid}
+.dashboard-quick-links>a{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #efede6;color:#52675a}
+.dashboard-quick-links>a:first-child{border-top:0;padding-top:0}
+.dashboard-quick-links>a>span{display:grid;place-items:center;width:29px;height:29px;flex:0 0 29px;background:#f3f0e7;color:#a58c60;font-size:13px}
+.dashboard-quick-links>a>div{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.dashboard-quick-links strong{font-size:8px}.dashboard-quick-links small{color:#92998e;font-size:7px}
+.dashboard-quick-links b{color:#b39867;font-size:11px}
+.dashboard-planning-panel{padding-bottom:9px}
+.dashboard-planning-list{display:grid}
+.dashboard-planning-event{padding:14px 0;border-top:1px solid #efede6}
+.dashboard-planning-event:first-child{padding-top:0;border-top:0}
+.dashboard-planning-event-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.dashboard-planning-event-top>div{min-width:0}
+.dashboard-planning-event-top small{color:#9a8b6e;font-size:6px;letter-spacing:.8px}
+.dashboard-planning-event-top h3{margin:5px 0 3px;color:#405446;font:500 16px "Playfair Display",Georgia,serif}
+.dashboard-planning-event-top p{margin:0;color:#90978d;font-size:7px}
+.dashboard-planning-event-top>strong{color:#8b7958;font:500 17px "Playfair Display",Georgia,serif}
+.dashboard-progress-track{height:5px;margin:10px 0 9px;overflow:hidden;background:#efede6}
+.dashboard-progress-track span{display:block;height:100%;background:#758d73}
+.dashboard-step-list{display:flex;flex-wrap:wrap;gap:7px}
+.dashboard-step-list>span{display:inline-flex;align-items:center;gap:4px;color:#a09e92;font-size:6px}
+.dashboard-step-list>span i{font-style:normal}
+.dashboard-step-list>span.complete{color:#547354;font-weight:700}
+.dashboard-event-next{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;color:#969a90;font-size:7px}
+.dashboard-event-next a{color:#5e7561;font-weight:700}
+.dashboard-secondary-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dashboard-secondary-stats article>span{display:grid;place-items:center;width:31px;height:31px;flex:0 0 31px;background:#f1eee5;color:#a48a5a;border-radius:50%;font-size:14px}
+@media(max-width:1000px){.dashboard-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-insight-grid{grid-template-columns:1fr}}
+@media(max-width:650px){.dashboard-v2{gap:13px}.dashboard-heading-v2{align-items:flex-start;flex-direction:column}.dashboard-heading-actions{width:100%}.dashboard-next-event{align-items:flex-start;min-height:0;padding:21px 18px}.dashboard-countdown{min-width:72px;width:72px;height:72px;flex:0 0 72px}.dashboard-countdown strong{font-size:21px}.dashboard-next-decoration{right:5%;top:-20px;font-size:120px}.dashboard-stat-grid{gap:7px}.dashboard-stat-grid article{align-items:flex-start;gap:8px;padding:11px 9px}.dashboard-stat-icon{width:28px;height:28px;flex-basis:28px;font-size:13px}.dashboard-stat-grid strong{font-size:20px}.dashboard-panel{padding:15px}.dashboard-rsvp-foot{flex-direction:column;gap:5px}.dashboard-event-next{align-items:flex-start;flex-direction:column}.dashboard-secondary-stats{grid-template-columns:1fr}.dashboard-secondary-stats article{padding:12px}}

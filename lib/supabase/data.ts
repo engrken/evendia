@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "./server";
 import type { EventRecord } from "./types";
+import { loadAllRows } from "./pagination";
 import {getActiveWorkspaceId} from "./workspace-context";
 
 export async function getCurrentUserId() {
@@ -40,4 +41,162 @@ export async function getCurrentEvent(eventId: string): Promise<EventRecord | nu
     .eq("workspace_id",workspaceId).eq("id", eventId).maybeSingle();
   if (error || !data) return null;
   return data as EventRecord;
+}
+
+
+import { loadAllRows } from "./pagination";
+
+export type OrganizerEventInsight = {
+  eventId: string;
+  guestCount: number;
+  activeInvitations: number;
+  responsesReceived: number;
+  attending: number;
+  declined: number;
+  undecided: number;
+  plusOneSeats: number;
+  seatingPlans: number;
+  websitePublished: boolean;
+  readinessScore: number;
+};
+
+export type OrganizerDashboardInsights = {
+  events: OrganizerEventInsight[];
+  totals: {
+    totalGuests: number;
+    activeInvitations: number;
+    responsesReceived: number;
+    attending: number;
+    declined: number;
+    undecided: number;
+    awaitingResponse: number;
+    plusOneSeats: number;
+    confirmedSeats: number;
+    responseRate: number;
+    seatingPlans: number;
+    eventsWithSeating: number;
+    publishedWebsites: number;
+  };
+};
+
+export async function getCurrentOrganizerDashboardInsights(events: EventRecord[]): Promise<OrganizerDashboardInsights | null> {
+  if (!events.length) {
+    return {
+      events: [],
+      totals: {
+        totalGuests: 0, activeInvitations: 0, responsesReceived: 0,
+        attending: 0, declined: 0, undecided: 0, awaitingResponse: 0,
+        plusOneSeats: 0, confirmedSeats: 0, responseRate: 0,
+        seatingPlans: 0, eventsWithSeating: 0, publishedWebsites: 0,
+      },
+    };
+  }
+
+  const context = await getCurrentUserId();
+  if (!context) return null;
+  const workspaceId = events[0].workspace_id;
+  if (events.some((event) => event.workspace_id !== workspaceId)) return null;
+
+  const { data: membership, error: membershipError } = await context.supabase
+    .from("workspace_members")
+    .select("role")
+    .eq("workspace_id", workspaceId)
+    .eq("user_id", context.userId)
+    .maybeSingle();
+  if (membershipError || !membership || !["owner", "admin", "planner", "editor"].includes(membership.role)) return null;
+
+  // These projections deliberately exclude guest contact data and invitation bearer-token hashes.
+  const [guestResult, invitationResult, rsvpResult, seatingResult, websiteResult] = await Promise.all([
+    loadAllRows(async (from, to) => await context.supabase.from("event_guests")
+      .select("id,event_id").eq("workspace_id", workspaceId).is("archived_at", null)
+      .order("id").range(from, to)),
+    loadAllRows(async (from, to) => await context.supabase.from("event_invitations")
+      .select("id,event_id,expires_at,revoked_at").eq("workspace_id", workspaceId)
+      .order("id").range(from, to)),
+    loadAllRows(async (from, to) => await context.supabase.from("event_guest_rsvps")
+      .select("id,event_id,response,plus_one_attending").eq("workspace_id", workspaceId)
+      .order("id").range(from, to)),
+    loadAllRows(async (from, to) => await context.supabase.from("event_seating_charts")
+      .select("id,event_id").eq("workspace_id", workspaceId).order("id").range(from, to)),
+    loadAllRows(async (from, to) => await context.supabase.from("event_websites")
+      .select("id,event_id,status").eq("workspace_id", workspaceId).order("id").range(from, to)),
+  ]);
+
+  if ([guestResult, invitationResult, rsvpResult, seatingResult, websiteResult].some((result) => result.error)) return null;
+
+  const eventIds = new Set(events.map((event) => event.id));
+  const perEvent = new Map<string, {
+    guestCount: number; activeInvitations: number; responsesReceived: number;
+    attending: number; declined: number; undecided: number; plusOneSeats: number;
+    seatingPlans: number; websitePublished: boolean;
+  }>();
+  for (const event of events) {
+    perEvent.set(event.id, {
+      guestCount: 0, activeInvitations: 0, responsesReceived: 0,
+      attending: 0, declined: 0, undecided: 0, plusOneSeats: 0,
+      seatingPlans: 0, websitePublished: false,
+    });
+  }
+
+  for (const guest of guestResult.data ?? []) {
+    if (eventIds.has(guest.event_id)) perEvent.get(guest.event_id)!.guestCount += 1;
+  }
+  const now = Date.now();
+  for (const invitation of invitationResult.data ?? []) {
+    if (eventIds.has(invitation.event_id) && !invitation.revoked_at && new Date(invitation.expires_at).getTime() > now) {
+      perEvent.get(invitation.event_id)!.activeInvitations += 1;
+    }
+  }
+  for (const rsvp of rsvpResult.data ?? []) {
+    if (!eventIds.has(rsvp.event_id)) continue;
+    const item = perEvent.get(rsvp.event_id)!;
+    item.responsesReceived += 1;
+    if (rsvp.response === "attending") {
+      item.attending += 1;
+      if (rsvp.plus_one_attending) item.plusOneSeats += 1;
+    } else if (rsvp.response === "declined") item.declined += 1;
+    else if (rsvp.response === "undecided") item.undecided += 1;
+  }
+  for (const chart of seatingResult.data ?? []) {
+    if (eventIds.has(chart.event_id)) perEvent.get(chart.event_id)!.seatingPlans += 1;
+  }
+  for (const website of websiteResult.data ?? []) {
+    if (eventIds.has(website.event_id) && website.status === "published") perEvent.get(website.event_id)!.websitePublished = true;
+  }
+
+  const eventInsights = events.map((event) => {
+    const item = perEvent.get(event.id)!;
+    const completedSteps = [
+      Boolean(event.event_date && event.venue),
+      item.guestCount > 0,
+      item.guestCount > 0 && item.activeInvitations >= item.guestCount,
+      item.seatingPlans > 0,
+    ].filter(Boolean).length;
+    return { eventId: event.id, ...item, readinessScore: Math.round(completedSteps * 25) };
+  });
+  const sum = (key: "guestCount" | "activeInvitations" | "responsesReceived" | "attending" | "declined" | "undecided" | "plusOneSeats" | "seatingPlans") =>
+    eventInsights.reduce((total, item) => total + item[key], 0);
+  const totalGuests = sum("guestCount");
+  const responsesReceived = sum("responsesReceived");
+  const eventsWithSeating = eventInsights.filter((item) => item.seatingPlans > 0).length;
+  const publishedWebsites = eventInsights.filter((item) => item.websitePublished).length;
+
+  return {
+    events: eventInsights,
+    totals: {
+      totalGuests,
+      activeInvitations: sum("activeInvitations"),
+      responsesReceived,
+      attending: sum("attending"),
+      declined: sum("declined"),
+      undecided: sum("undecided"),
+      awaitingResponse: Math.max(0, totalGuests - responsesReceived),
+      plusOneSeats: sum("plusOneSeats"),
+      confirmedSeats: sum("attending") + sum("plusOneSeats"),
+      responseRate: totalGuests ? Math.min(100, Math.round((responsesReceived / totalGuests) * 100)) : 0,
+      seatingPlans: sum("seatingPlans"),
+      eventsWithSeating,
+      publishedWebsites,
+    },
+  };
 }

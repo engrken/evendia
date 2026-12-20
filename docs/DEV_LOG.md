@@ -50,3 +50,23 @@ undefined
 - This is an application-level login pause; it does not delete Supabase users, revoke external provider sessions, or disable Supabase Auth outside the Evendia app. Existing data remains protected by RLS and role checks.
 - No Supabase data, users, workspaces, events, guest records, or invitations were created or changed.
 - Re-enable checklist is documented in \`docs/PUBLIC_SHOWCASE_MODE.md\`; do not enable login from the Vercel flag alone.
+
+
+## 2026-12-20 — Advanced organizer dashboard
+
+**Outcome:** Replaced the basic organizer home with a workspace analytics and planning control center, and surfaced a clearly fictional snapshot of the updated dashboard in the no-login public showcase.
+
+### Organizer dashboard
+- Added workspace-scoped counts and per-event progress for active guests, valid unrevoked invitations, RSVP response categories, confirmed plus-one seats, seating charts, and published event websites.
+- The analytics query selects only identifiers and operational fields. It does not retrieve guest names, email addresses, phone numbers, raw invitation tokens, or token hashes.
+- Aggregation is restricted to the active workspace and active events returned by the existing membership-scoped event loader. The dashboard only requests guest analytics for owner, admin, planner, and editor roles; other roles receive the event view without privileged guest metrics.
+- Added event-date-aware next-event highlighting, timezone-aware countdown, readiness progress, suggested next action links, RSVP breakdown, and quick navigation.
+- No schema migration, production data mutation, registration, or email-delivery setting change was made.
+
+### Public showcase
+- Expanded the organizer overview with a static sample analytics and readiness panel.
+- All displayed public figures are marked fictional and remain local demonstration content; no production account or database data is used.
+
+### Verification
+- Added regression assertions for workspace scoping, role gating, minimal data projections, and static-only showcase metrics.
+- Full GitHub Actions and Vercel build checks are expected to validate the pushed commit. Production remains in public showcase mode with login disabled.

@@ -35,6 +35,7 @@
 - [x] Atomic owner workspace creation.
 - [x] Two-account tenant isolation test (read and update denial verified; test data rolled back).
 - [x] Separate organizer, client, guest-invitation, and platform-administrator entry points using one Auth foundation.
+- [x] Advanced organizer dashboard with live workspace-scoped event, guest, invitation, RSVP, seating, and published-website metrics; event readiness progress; and role-aware quick actions.
 - [x] Event-scoped client membership model; read-only access to explicitly assigned, active, non-archived events.
 - [x] Client access grant/revoke RPC limited to event workspace owner/admin; direct client membership writes revoked.
 - [x] Manual client invitation flow: 256-bit link token, SHA-256 hash at rest, 30-day expiry, one-time acceptance, link rotation/revocation, and event owner/admin invitation lists.

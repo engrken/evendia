@@ -117,6 +117,33 @@ export function PublicExplorer({ initialView }: { initialView: ExplorerView }) {
           <SectionTitle eyebrow="ORGANIZER EXPERIENCE · SAMPLE WORKSPACE" title={<>Good things are <em>taking shape.</em></>} description="Explore an event from first setup through guest invitations, RSVPs, seating, and event-day coordination."/>
           <div className="explore-hero-panel"><div><span>YOUR SAMPLE CELEBRATION</span><h2>Emma & Liam</h2><p>A day to remember · June 12, 2027 · The Garden Pavilion</p><button type="button" onClick={() => open("events")}>Open event workspace →</button></div><div className="explore-hero-flower">✳</div><div className="explore-hero-watermark">E + L</div></div>
           <div className="explore-metrics"><Metric icon="✳" value="1" label="Sample event" note="Fictional workspace"/><Metric icon="♡" value="128" label="Sample guests" note="Illustrative volume"/><Metric icon="✓" value="86" label="RSVPs received" note="Sample responses"/><Metric icon="▦" value="12" label="Tables planned" note="Illustrative plan"/></div>
+          <section className="explore-dashboard-panel">
+            <div className="explore-dashboard-header"><div><span>ADVANCED ORGANIZER DASHBOARD</span><h2>Planning pulse</h2></div><Status tone="warning">FICTIONAL METRICS</Status></div>
+            <div className="explore-dashboard-grid">
+              <article className="explore-dashboard-rsvp">
+                <small>RSVP RESPONSE BREAKDOWN</small>
+                <div className="explore-dashboard-meter" role="img" aria-label="Sample responses: 57 attending, 7 declined, 22 undecided, 42 awaiting">
+                  <i className="sample-attending"/><i className="sample-declined"/><i className="sample-undecided"/><i className="sample-pending"/>
+                </div>
+                <div className="explore-dashboard-legend"><span><i className="sample-attending"/>Attending <b>57</b></span><span><i className="sample-declined"/>Declined <b>7</b></span><span><i className="sample-undecided"/>Undecided <b>22</b></span><span><i className="sample-pending"/>Awaiting <b>42</b></span></div>
+                <p>86 of 128 guests have responded · 67% response coverage</p>
+              </article>
+              <article className="explore-dashboard-readiness">
+                <small>EVENT READINESS</small>
+                <div><span className="sample-done">✓</span><strong>Event details</strong><em>Complete</em></div>
+                <div><span className="sample-done">✓</span><strong>Guest directory</strong><em>128 guests</em></div>
+                <div><span className="sample-done">✓</span><strong>Invitation links</strong><em>128 active</em></div>
+                <div><span className="sample-pending-dot">○</span><strong>Seating assignments</strong><em>In progress</em></div>
+              </article>
+              <article className="explore-dashboard-actions">
+                <small>QUICK ACTIONS</small>
+                <button type="button" onClick={() => open("guests")}>Review guest responses <b>→</b></button>
+                <button type="button" onClick={() => open("seating")}>Continue seating plan <b>→</b></button>
+                <button type="button" onClick={() => open("website")}>Open website studio <b>→</b></button>
+              </article>
+            </div>
+            <p className="explore-dashboard-disclaimer">Sample dashboard only. The figures above are illustrative and do not represent a real organizer account.</p>
+          </section>
           <div className="explore-section-row"><div><span>EXPLORE THE WORKFLOW</span><h2>One event, connected tools.</h2></div><Status tone="warning">DEMO CONTENT</Status></div>
           <div className="explore-module-grid">
             <ModuleCard icon="▧" title="Event website" description="Build a polished public event page with templates and host-approved details." action="Open website studio" onClick={() => open("website")}/>
