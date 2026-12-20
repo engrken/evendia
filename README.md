@@ -39,6 +39,11 @@ Evendia brings event websites, guest management, private invitations, RSVP colle
 - GatherPlay is not connected. Cross-device multiplayer and the secure event-scoped guest handoff must be ready first.
 - Workspace collaboration, rich RSVP fields, venue objects and constraints, final legal publication details, approved retention schedules, guest/client rights-request handling, and complete backup/restore remain on the roadmap.
 
+## Operational privacy and onboarding
+- [docs/PRIVACY_OPERATIONS.md](docs/PRIVACY_OPERATIONS.md) defines privacy request intake/response, retention decision controls, incident escalation, access hygiene, and backup/deletion interaction. It remains an operator/legal approval draft.
+- [docs/ONBOARDING_READINESS.md](docs/ONBOARDING_READINESS.md) defines the closed, invitation-only organizer/client onboarding process and its hard launch gates.
+- Outbound email is separately fail-closed: password recovery will not call Supabase email delivery unless `EVENDIA_AUTH_EMAIL_DELIVERY_ENABLED=true`. Keep it unset/false while SMTP is disabled.
+
 ## Access architecture
 See [docs/ACCESS_PORTALS.md](docs/ACCESS_PORTALS.md) for portal boundaries, client invitation lifecycle, authorization rules, and the manual initial platform-admin provisioning procedure.
 
