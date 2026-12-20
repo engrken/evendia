@@ -70,26 +70,26 @@ const teamAccess=read("supabase/migrations/20261220034548_evendia_workspace_team
 const inviteValidation=read("supabase/migrations/20261220034759_evendia_fix_workspace_invite_email_validation.sql");
 
 test("workspace member invitation tables are RLS-protected and not directly accessible to browser roles",()=>{
- assert.match(teamAccess,/create table public\\.workspace_member_invites/i);
- assert.match(teamAccess,/create table public\\.workspace_member_audit/i);
- assert.match(teamAccess,/alter table public\\.workspace_member_invites enable row level security/i);
- assert.match(teamAccess,/alter table public\\.workspace_member_audit enable row level security/i);
- assert.match(teamAccess,/revoke all on public\\.workspace_member_invites from public,anon,authenticated/i);
- assert.match(teamAccess,/revoke all on public\\.workspace_member_audit from public,anon,authenticated/i);
+ assert.match(teamAccess,/create table public\.workspace_member_invites/i);
+ assert.match(teamAccess,/create table public\.workspace_member_audit/i);
+ assert.match(teamAccess,/alter table public\.workspace_member_invites enable row level security/i);
+ assert.match(teamAccess,/alter table public\.workspace_member_audit enable row level security/i);
+ assert.match(teamAccess,/revoke all on public\.workspace_member_invites from public,anon,authenticated/i);
+ assert.match(teamAccess,/revoke all on public\.workspace_member_audit from public,anon,authenticated/i);
 });
 test("workspace invitations use a 256-bit bearer token hash, expire, and require the exact confirmed email",()=>{
- assert.match(teamAccess,/gen_random_bytes\\(32\\)/i);
- assert.match(teamAccess,/extensions\\.digest\\(convert_to\\(v_token,'UTF8'\\),'sha256'\\)/i);
+ assert.match(teamAccess,/gen_random_bytes\(32\)/i);
+ assert.match(teamAccess,/extensions\.digest\(convert_to\(v_token,'UTF8'\),'sha256'\)/i);
  assert.match(teamAccess,/interval '30 days'/i);
- assert.match(teamAccess,/u\\.email_confirmed_at/i);
- assert.match(teamAccess,/v_invite\\.invited_email<>v_user_email/i);
- assert.match(teamAccess,/v_invite\\.status<>'pending'/i);
+ assert.match(teamAccess,/u\.email_confirmed_at/i);
+ assert.match(teamAccess,/v_invite\.invited_email<>v_user_email/i);
+ assert.match(teamAccess,/v_invite\.status<>'pending'/i);
  assert.match(inviteValidation,/workspace_member_invites_invited_email_check/i);
- assert.match(inviteValidation,/\\[\\.\\]/);
+ assert.match(inviteValidation,/\[\.\]/);
 });
 test("workspace member invitation roles and operations remain least-privilege",()=>{
- assert.match(teamAccess,/p_role not in \\('planner','editor','viewer'\\)/i);
- assert.match(teamAccess,/wm\\.role in \\('owner','admin'\\)/i);
+ assert.match(teamAccess,/p_role not in \('planner','editor','viewer'\)/i);
+ assert.match(teamAccess,/wm\.role in \('owner','admin'\)/i);
  assert.match(teamAccess,/owner and admin roles are protected from removal here/i);
  assert.match(teamAccess,/owner and admin roles cannot be changed through this member screen/i);
  assert.match(teamAccess,/invite_created/);
@@ -105,5 +105,5 @@ test("anonymous workspace invitation preview returns only a minimal, pending inv
  assert.match(preview,/invited_role/);
  assert.match(preview,/expires_at/);
  assert.doesNotMatch(preview,/invited_email|token_hash|created_by|user_id|workspace_id/i);
- assert.match(teamAccess,/grant execute on function private_workspace_preview_api\\.preview_workspace_member_invite\\(text\\) to anon,authenticated/i);
+ assert.match(teamAccess,/grant execute on function private_workspace_preview_api\.preview_workspace_member_invite\(text\) to anon,authenticated/i);
 });
