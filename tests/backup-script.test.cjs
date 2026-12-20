@@ -75,16 +75,16 @@ test("restore helper recreates all eight Storage policies without replaying appl
 });
 
 test("backup manifest dynamically counts every public base table, including newly added application areas", () => {
-  assert.match(source, /from information_schema\\.tables/);
-  assert.match(source, /table_schema='public' and table_type='BASE TABLE'/);
-  assert.match(source, /const publicTableNames = JSON\\.parse\\(publicTableNamesRaw\\)/);
-  assert.match(source, /const publicTableCountsSql = publicTableNames\\.map/);
-  assert.match(source, /quoteIdentifier\\(tableName\\)/);
-  assert.match(source, /json_object_agg\\(table_name, row_count\\)/);
-  assert.match(source, /'publicTableCount', \\" \\+ String\\(publicTableNames\\.length\\)/);
+  assert.ok(source.includes("from information_schema.tables"));
+  assert.ok(source.includes("table_schema='public' and table_type='BASE TABLE'"));
+  assert.ok(source.includes("const publicTableNames = JSON.parse(publicTableNamesRaw)"));
+  assert.ok(source.includes("const publicTableCountsSql = publicTableNames.map"));
+  assert.ok(source.includes("quoteIdentifier(tableName)"));
+  assert.ok(source.includes("json_object_agg(table_name, row_count)"));
+  assert.ok(source.includes("'publicTableCount', \\" + String(publicTableNames.length)"));
 
   // Current production inventory, read-only checked on 2026-12-20.
-  // The production query above automatically includes future base tables too.
+  // The production query automatically includes future base tables too.
   const currentTables = [
     "event_client_invites", "event_client_members",
     "event_data_rights_request_audit", "event_data_rights_requests",
