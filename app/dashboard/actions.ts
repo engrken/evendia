@@ -1072,3 +1072,52 @@ export async function restoreEventSeatingVersionAction(_previous:SeatingActionSt
 export async function deleteEventSeatingVersionAction(_previous:SeatingActionState,formData:FormData):Promise<SeatingActionState>{
  const eventId=String(formData.get("eventId")??""),versionId=String(formData.get("versionId")??"");const access=await getEditableEvent(eventId);if("error"in access)return{error:access.error};if(!uuidPattern.test(versionId))return{error:"Choose a valid saved version."};const{data,error}=await access.context.supabase.rpc("delete_event_seating_version",{p_event_id:eventId,p_version_id:versionId});if(error||data!==true)return{error:"We couldn't delete this saved version."};revalidateEventSeating(eventId);return{message:"Saved version deleted."};
 }
+
+
+export async function undoEventSeatingChangeAction(
+  _previous: SeatingActionState,
+  formData: FormData,
+): Promise<SeatingActionState> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const access = await getEditableEvent(eventId);
+  if ("error" in access) return { error: access.error };
+
+  const { data, error } = await access.context.supabase.rpc("undo_event_seating_change", {
+    p_event_id: eventId,
+  });
+  if (error) {
+    return {
+      error: error.code === "40001"
+        ? "The seating plan changed after this history entry. Refresh the planner before trying again."
+        : "We couldn't undo this seating change. The current plan was left unchanged.",
+    };
+  }
+  const result = (data ?? {}) as { changed?: boolean; summary?: string; change_count?: number; message?: string };
+  if (!result.changed) return { message: result.message ?? "There is no seating change to undo." };
+  revalidateEventSeating(eventId);
+  return { message: "Undid " + (result.summary ?? "the latest seating change") + "." };
+}
+
+export async function redoEventSeatingChangeAction(
+  _previous: SeatingActionState,
+  formData: FormData,
+): Promise<SeatingActionState> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const access = await getEditableEvent(eventId);
+  if ("error" in access) return { error: access.error };
+
+  const { data, error } = await access.context.supabase.rpc("redo_event_seating_change", {
+    p_event_id: eventId,
+  });
+  if (error) {
+    return {
+      error: error.code === "40001"
+        ? "The seating plan changed after this history entry. Refresh the planner before trying again."
+        : "We couldn't redo this seating change. The current plan was left unchanged.",
+    };
+  }
+  const result = (data ?? {}) as { changed?: boolean; summary?: string; change_count?: number; message?: string };
+  if (!result.changed) return { message: result.message ?? "There is no seating change to redo." };
+  revalidateEventSeating(eventId);
+  return { message: "Redid " + (result.summary ?? "the latest seating change") + "." };
+}

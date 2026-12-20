@@ -61,7 +61,8 @@
 - [x] Household group seating: assign all active, non-declined members to one table in a single capacity-checked transaction; preserve same-table assignments and reject split or partial placements.
 - [x] Named seating versions with current-plan comparison, transactional restore, automatic pre-restore safety copies, and version deletion (50-version event limit).
 - [x] Private coordinator seating print pack and caterer confirmed-cover count sheet; both support browser Print / Save as PDF and omit guest contact details.
-- [ ] Undo/redo and detailed per-object change history.
+- [x] Transaction-grouped room, table, and guest-assignment change history with per-object descriptions, latest-change undo/redo, conflict checks, and redo-branch invalidation after a new edit.
+- [ ] Authenticated organizer acceptance for seating history and report workflows.
 
 ## Milestone 7 — Event-day engagement and GatherPlay integration
 - [x] Define product boundaries and secure guest handoff architecture.

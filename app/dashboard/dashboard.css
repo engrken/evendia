@@ -800,3 +800,23 @@
 .people-rsvp-audit-panel li strong{color:#526653}
 .people-rsvp-audit-panel li small{display:block;margin-top:3px;color:#8c9688}
 @media(max-width:560px){.people-rsvp-override-form{grid-template-columns:1fr}.people-rsvp-override-form small,.people-rsvp-override-form .people-action-error,.people-rsvp-override-form .people-action-message{grid-column:auto}}
+
+
+.seating-history-panel{margin:14px 0;padding:14px;border:1px solid #e1e5dc;background:#fafbf7}
+.seating-history-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:9px 0 12px}
+.seating-history-toolbar form{margin:0}
+.seating-history-toolbar button{min-height:32px;padding:0 12px;border:1px solid #d5dfd1;background:#edf2e9;color:#587057;font:inherit;font-size:8px;font-weight:700;cursor:pointer}
+.seating-history-toolbar form+form button{border-color:#e0e5dc;background:#fffefa;color:#718071}
+.seating-history-toolbar button:disabled{opacity:.45;cursor:not-allowed}
+.seating-history-toolbar>span{margin-left:auto;color:#929a8d;font-size:7px;line-height:1.5}
+.seating-history-list{display:flex;flex-direction:column;gap:0;margin:0;padding:0;list-style:none}
+.seating-history-list>li{padding:11px 0;border-top:1px solid #e7eae2}
+.seating-history-row-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.seating-history-row-head>strong{color:#526653;font-size:9px}
+.seating-history-status{flex:0 0 auto;color:#68836a;font-size:7px;font-weight:700}
+.seating-history-status.is-undone{color:#9a805c}
+.seating-history-status.is-discarded{color:#a08c83}
+.seating-history-list>li>small{display:block;margin-top:4px;color:#929a8d;font-size:7px}
+.seating-history-list ul{display:grid;gap:4px;margin:8px 0 0;padding-left:16px;color:#7d897b;font-size:8px;line-height:1.5}
+.seating-history-empty{margin:8px 0;color:#929a8d;font-size:8px;line-height:1.6}
+@media(max-width:560px){.seating-history-toolbar{align-items:stretch}.seating-history-toolbar form{flex:1}.seating-history-toolbar button{width:100%}.seating-history-toolbar>span{flex-basis:100%;margin-left:0}.seating-history-row-head{align-items:flex-start;flex-direction:column}}

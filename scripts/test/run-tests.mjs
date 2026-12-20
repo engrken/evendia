@@ -12,12 +12,14 @@ const outDir = path.join(root, ".test-dist");
 const sourceFiles = [
   path.join(root, "lib/supabase/pagination.ts"),
   path.join(root, "lib/backup/zip-stream.ts"),
+  path.join(root, "lib/seating/history.ts"),
   path.join(root, "lib/seating/reports.ts"),
 ];
 const testFiles = [
   "tests/pagination.test.cjs",
   "tests/zip-stream.test.cjs",
   "tests/backup-script.test.cjs",
+  "tests/seating-history.test.cjs",
   "tests/seating-reports.test.cjs",
 ];
 

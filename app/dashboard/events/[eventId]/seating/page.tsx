@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getCurrentEvent, getCurrentUserId } from "@/lib/supabase/data";
 import { EventSeatingPlanner } from "./seating-planner";
+import { buildSeatingHistoryEntries, type SeatingHistoryBatchRecord, type SeatingHistoryChangeRecord } from "@/lib/seating/history";
 import { loadAllRows } from "@/lib/supabase/pagination";
 
 const editableRoles=["owner","admin","planner","editor"];
@@ -24,7 +25,23 @@ export default async function EventSeatingPage({params}:{params:Promise<{eventId
     loadAllRows(async(from,to)=>await context.supabase.from("event_guest_rsvps").select("guest_id,response,plus_one_attending").eq("event_id",eventId).order("guest_id").range(from,to)),
     loadAllRows(async(from,to)=>await context.supabase.from("event_seating_assignments").select("id,guest_id,table_id,seat_number").eq("event_id",eventId).order("created_at").order("id").range(from,to)),
     loadAllRows(async(from,to)=>await context.supabase.from("event_seating_versions").select("id,name,created_at,chart_count,table_count,assignment_count,snapshot").eq("event_id",eventId).order("created_at",{ascending:false}).order("id").range(from,to)),
+    context.supabase.from("event_seating_change_batches").select("id,summary,change_count,created_at,applied_at,undone_at,discarded_at").eq("event_id",eventId).order("applied_at",{ascending:false}).order("id",{ascending:false}).limit(30),
   ]);
+  const historyBatches=(historyBatchesResult.data??[]) as SeatingHistoryBatchRecord[];
+  const historyBatchIds=historyBatches.map(batch=>batch.id);
+  const historyChangesResult=historyBatchIds.length
+    ? await loadAllRows(async(from,to)=>await context.supabase.from("event_seating_change_log")
+        .select("id,batch_id,table_name,operation,old_data,new_data")
+        .eq("event_id",eventId).in("batch_id",historyBatchIds).order("id").range(from,to))
+    : {data:[],error:null};
+  const historyLoadError=Boolean(historyBatchesResult.error||historyChangesResult.error);
+  const historyEntries=buildSeatingHistoryEntries(
+    historyBatches,
+    (historyChangesResult.data??[]) as SeatingHistoryChangeRecord[],
+    (guestsResult.data??[]) as {id:string;first_name:string;last_name:string}[],
+    (chartsResult.data??[]) as {id:string;name:string}[],
+    (tablesResult.data??[]) as {id:string;chart_id:string;name:string}[],
+  );
   const loadError=Boolean(chartsResult.error||tablesResult.error||guestsResult.error||householdsResult.error||rsvpsResult.error||assignmentsResult.error||versionsResult.error);
   return <>
     <div style={{maxWidth:"1240px",margin:"0 auto 14px",padding:"0 24px"}}>
@@ -48,6 +65,8 @@ export default async function EventSeatingPage({params}:{params:Promise<{eventId
       rsvps={(rsvpsResult.data??[]) as {guest_id:string;response:"attending"|"declined"|"undecided";plus_one_attending:boolean}[]}
       assignments={(assignmentsResult.data??[]) as {id:string;guest_id:string;table_id:string;seat_number:number|null}[]}
       versions={(versionsResult.data??[]) as import("@/app/dashboard/actions").SeatingVersionRecord[]}
+      historyEntries={historyEntries}
+      historyLoadError={historyLoadError}
       loadError={loadError}
     />
   </>;

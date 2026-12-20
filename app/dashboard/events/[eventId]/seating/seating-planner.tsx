@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useActionState } from "react";
+import type { SeatingHistoryEntry } from "@/lib/seating/history";
 import {
   assignEventGuestToTableAction,
   assignEventHouseholdToTableAction,
@@ -18,6 +19,8 @@ import {
   removeEventGuestSeatingAction,
   updateEventSeatingTableAction,
   updateEventSeatingTablePositionAction,
+  undoEventSeatingChangeAction,
+  redoEventSeatingChangeAction,
   type SeatingActionState,
 } from "@/app/dashboard/actions";
 
@@ -75,6 +78,32 @@ function exportSeatingCsv(event:EventRecord,charts:ChartRecord[],tables:TableRec
   anchor.click();
   anchor.remove();
   window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function SeatingHistoryPanel({eventId,entries,loadError}:{eventId:string;entries:SeatingHistoryEntry[];loadError:boolean}) {
+  const router=useRouter();
+  const [undoState,undoAction,undoPending]=useActionState(undoEventSeatingChangeAction,{});
+  const [redoState,redoAction,redoPending]=useActionState(redoEventSeatingChangeAction,{});
+  useEffect(()=>{if(undoState.message||redoState.message)router.refresh();},[undoState,redoState,router]);
+  const canUndo=!loadError&&entries.some(entry=>entry.status==="applied");
+  const canRedo=!loadError&&entries.some(entry=>entry.status==="undone");
+  return <section className="seating-history-panel">
+    <div className="seating-section-heading"><div><span className="dash-eyebrow">CHANGE HISTORY</span><h2>What changed</h2><p>Room, table, and guest placement edits are grouped by committed database action.</p></div><span>{entries.length} recent changes</span></div>
+    <div className="seating-history-toolbar">
+      <form action={undoAction}><input type="hidden" name="eventId" value={eventId}/><button type="submit" disabled={!canUndo||undoPending}>{undoPending?"Undoing…":"↶ Undo"}</button></form>
+      <form action={redoAction}><input type="hidden" name="eventId" value={eventId}/><button type="submit" disabled={!canRedo||redoPending}>{redoPending?"Redoing…":"↷ Redo"}</button></form>
+      <span>Undo applies to the latest organizer change. A new edit after undo clears the redo option.</span>
+    </div>
+    <ActionFeedback state={undoState}/>
+    <ActionFeedback state={redoState}/>
+    {loadError?<p className="seating-history-empty" role="status">Change history could not be loaded. Existing seating data is unaffected.</p>
+      :entries.length?<ol className="seating-history-list">{entries.map(entry=><li key={entry.id}>
+        <div className="seating-history-row-head"><strong>{entry.summary}</strong><span className={"seating-history-status is-"+entry.status}>{entry.status==="applied"?"Applied":entry.status==="undone"?"Undone · redo available":"Redo cleared"}</span></div>
+        <small>{new Date(entry.createdAt).toLocaleString()} · {entry.changeCount} object change{entry.changeCount===1?"":"s"}</small>
+        {entry.details.length?<ul>{entry.details.map((detail,index)=><li key={index}>{detail}</li>)}</ul>:<p>Detailed records are unavailable for this change.</p>}
+      </li>)}</ol>
+      :<p className="seating-history-empty">No seating edits have been recorded yet. Your next room, table, or assignment change will appear here.</p>}
+  </section>;
 }
 
 function ActionFeedback({state}:{state:SeatingActionState}) {
@@ -218,7 +247,7 @@ function SeatingVersionActions({eventId,version}:{eventId:string;version:Seating
  return <div className="seating-version-actions"><form action={ra} onSubmit={e=>{if(!window.confirm("Restore this seating plan? The current plan will first be saved as a safety version."))e.preventDefault();}}><input type="hidden" name="eventId" value={eventId}/><input type="hidden" name="versionId" value={version.id}/><button type="submit" disabled={rp}>{rp?"Restoring…":"Restore"}</button><ActionFeedback state={rs}/></form><form action={da} onSubmit={e=>{if(!window.confirm("Delete this saved version? This cannot be undone."))e.preventDefault();}}><input type="hidden" name="eventId" value={eventId}/><input type="hidden" name="versionId" value={version.id}/><button type="submit" disabled={dp}>{dp?"Deleting…":"Delete"}</button><ActionFeedback state={ds}/></form></div>;
 }
 
-export function EventSeatingPlanner({event,charts,tables,guests,households,rsvps,assignments,versions,loadError}:{event:EventRecord;charts:ChartRecord[];tables:TableRecord[];guests:GuestRecord[];households:HouseholdRecord[];rsvps:RsvpRecord[];assignments:AssignmentRecord[];versions:SeatingVersionRecord[];loadError?:boolean}) {
+export function EventSeatingPlanner({event,charts,tables,guests,households,rsvps,assignments,versions,historyEntries,historyLoadError,loadError}:{event:EventRecord;charts:ChartRecord[];tables:TableRecord[];guests:GuestRecord[];households:HouseholdRecord[];rsvps:RsvpRecord[];assignments:AssignmentRecord[];versions:SeatingVersionRecord[];historyEntries:SeatingHistoryEntry[];historyLoadError:boolean;loadError?:boolean}) {
   const router=useRouter();
   const [selectedChartId,setSelectedChartId]=useState(charts[0]?.id??"");
   const [search,setSearch]=useState("");
@@ -369,6 +398,7 @@ export function EventSeatingPlanner({event,charts,tables,guests,households,rsvps
       </div>:<p className="seating-version-empty">No saved versions yet. Save a named version before major layout changes.</p>}
       {versions.map(version=><article className="seating-version-row" key={version.id}><div><strong>{version.name}</strong><small>{new Date(version.created_at).toLocaleString()} · {version.chart_count} rooms · {version.table_count} tables · {version.assignment_count} guests seated</small></div><SeatingVersionActions eventId={event.id} version={version}/></article>)}
     </section>
+    <SeatingHistoryPanel eventId={event.id} entries={historyEntries} loadError={historyLoadError}/>
     <div className="guest-preview-note seating-live-note"><span>⌑</span><p><strong>Private event planner.</strong> Room positions and numbered seat assignments are saved to this event. Capacity checks include attending plus-ones. RSVP changes stay in sync: declined guests are unseated, and a plus-one that cannot fit releases the conflicting assignment for the organizer to place again.</p></div>
     {loadError?<div className="empty-state"><h3>Seating data could not be loaded.</h3><p>Refresh the page. Existing event guest records have not been changed.</p><button className="dash-outline-button" type="button" onClick={()=>router.refresh()}>Refresh planner</button></div>:<>
       <div className="seating-stats seating-live-stats">

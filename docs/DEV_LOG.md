@@ -358,3 +358,28 @@
 - No database migration, new storage bucket, dependency, Auth user, production seed, SMTP setting, or GatherPlay integration was added.
 - Reports are HTML print layouts. Organizers use the browser's Print dialog and choose Save as PDF; no server-side PDF binary is generated.
 - Organizer-authenticated browser acceptance remains pending because production has no organizer account or event data.
+
+
+## 2026-12-20 — Seating change history and transactional undo/redo
+
+**Outcome:** Added database-level history capture and organizer undo/redo for seating room, table, and guest-assignment changes.
+
+### Database
+- Added `event_seating_change_batches` and `event_seating_change_log` with workspace/event scope, actor ID, transaction grouping, old/new seating-row snapshots, timestamps, and redo-branch state.
+- Enabled RLS on both history tables. Authenticated event editors can read their event history; direct client writes are revoked.
+- Added history triggers to the three seating tables. Only authenticated organizer changes are recorded; anonymous guest RSVP submissions do not create organizer-history records.
+- Added authenticated-only undo/redo RPCs. Replay runs transactionally, suppresses recursive history capture, checks that the target row still matches the expected state, and aborts rather than overwriting a later edit or violating seating capacity/RSVP guards.
+- New edits after an undo mark previous redo entries as unavailable. The event retains its latest 500 history batches.
+- Migrations applied: `20261220020859_evendia_seating_change_history_undo_redo` and `20261220020910_evendia_seating_history_branch_state`.
+
+### Application
+- Added a private change-history panel showing room creation/removal/updates, table creation/removal/moves/capacity changes, and guest seating/assignment updates.
+- Added Undo and Redo controls with server-side workspace-role verification and stale-state error feedback.
+- Detailed history displays names and labels only; guest IDs and row snapshots remain server-side and are not passed to the client.
+- No guest contact information, emails, phones, private notes, or invitation material is stored in seating history.
+
+### Verification boundary
+- Supabase project remained ACTIVE_HEALTHY. RLS, trigger count, function grants, and zero history rows were verified directly after migration. Anonymous execution of undo/redo is not granted.
+- Production still has zero Auth users and zero seating records, so a real signed-in organizer cannot exercise browser undo/redo yet. This is not marked as completed end-to-end acceptance.
+- Regression tests cover history formatting, table movement/capacity changes, deleted-object labels, state transitions, and migration security contracts.
+- No new Supabase project/branch, production test account, seed data, Storage bucket, SMTP setting, or GatherPlay integration was added.
