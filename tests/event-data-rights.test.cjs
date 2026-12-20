@@ -72,3 +72,19 @@ test("the new workflow never executes data disclosure, deletion, or retention pu
  assert.match(guestForm,/does not automatically reveal or delete records/);
  assert.match(clientActions,/does not automatically disclose or delete information/);
 });
+
+test("organizer and platform review calls match the deployed requester-response RPC signatures",()=>{
+ const organizerUi=read("app/dashboard/privacy-requests/guest-request-manager.tsx");
+ const platformUi=read("app/admin/privacy-requests/platform-request-controls.tsx");
+ const guestPage=read("app/i/[token]/page.tsx");
+ const guestUi=read("app/i/[token]/guest-data-rights-request.tsx");
+ const clientUi=read("app/client/privacy/client-data-rights-manager.tsx");
+ assert.match(organizerActions,/p_response:response/);
+ assert.match(adminActions,/p_response:response/);
+ assert.match(organizerUi,/name="response"/);
+ assert.match(platformUi,/name="response"/);
+ assert.match(guestPage,/get_guest_data_rights_requests/);
+ assert.match(guestUi,/organizer_response/);
+ assert.match(guestUi,/platform_response/);
+ assert.match(clientUi,/platform_response/);
+});
