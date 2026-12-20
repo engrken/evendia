@@ -41,8 +41,12 @@ test("client invite acceptance requires the invited verified email and a live pe
 });
 
 test("client invitation preview reveals only event brief fields, not the invited email",()=>{
- assert.match(migration,/private\.preview_event_client_invite[\s\S]*?event_title[\s\S]*?event_kind[\s\S]*?venue/i);
- assert.doesNotMatch(migration,/jsonb_build_object\([^;]*invited_email/i);
+ const previewFunction=migration.split("create or replace function private.preview_event_client_invite")[1]?.split("$$;")[0]??"";
+ assert.ok(previewFunction.length>0,"Expected the private preview function definition");
+ assert.match(previewFunction,/event_title/);
+ assert.match(previewFunction,/event_kind/);
+ assert.match(previewFunction,/venue/);
+ assert.doesNotMatch(previewFunction,/invited_email/i);
  assert.match(migration,/grant execute on function public\.preview_event_client_invite\(text\) to anon,authenticated/i);
  assert.match(invitePage,/rpc\("preview_event_client_invite"/i);
 });
