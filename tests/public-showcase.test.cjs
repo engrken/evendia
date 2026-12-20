@@ -41,9 +41,9 @@ test("auth callback cannot exchange a code into a browser session while login is
 
 test("organizer, client and administrator layouts redirect before reading private data", () => {
   const routes = [
-    ["app/dashboard/layout.tsx", "from(\\"workspace_members\\")", "/explore?view=organizer"],
-    ["app/client/layout.tsx", "from(\\"event_client_members\\")", "/explore?view=client"],
-    ["app/admin/layout.tsx", "rpc(\\"has_platform_admin_grant\\")", "/explore?view=admin"],
+    ["app/dashboard/layout.tsx", 'from("workspace_members")', "/explore?view=organizer"],
+    ["app/client/layout.tsx", 'from("event_client_members")', "/explore?view=client"],
+    ["app/admin/layout.tsx", 'rpc("has_platform_admin_grant")', "/explore?view=admin"],
   ];
   for (const [file, privateRead, view] of routes) {
     const source = read(file);
