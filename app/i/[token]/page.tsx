@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { LiveInvitation, type PublicInvitationPayload } from "./live-invitation";
+import { LiveInvitation, type GuestRightsRequestItem, type PublicInvitationPayload } from "./live-invitation";
 
 type InvitationPageProps = {
   params: Promise<{ token: string }>;
@@ -28,5 +28,10 @@ export default async function GuestInvitationPage({ params }: InvitationPageProp
   });
   if (error || !data || typeof data !== "object") notFound();
 
-  return <LiveInvitation token={token} invitation={data as PublicInvitationPayload} />;
+  // A second narrowly scoped RPC returns only request status and requester-facing
+  // responses for this same active invitation. Failure must not hide the invitation.
+  const {data:rightsData,error:rightsError}=await supabase.rpc("get_guest_data_rights_requests",{p_token:token});
+  const rightsRequests=rightsError?[]:((rightsData as {requests?:GuestRightsRequestItem[]}|null)?.requests??[]);
+
+  return <LiveInvitation token={token} invitation={data as PublicInvitationPayload} dataRightsRequests={rightsRequests} />;
 }
