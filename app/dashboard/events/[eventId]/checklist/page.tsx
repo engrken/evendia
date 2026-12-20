@@ -14,7 +14,7 @@ export default async function EventChecklistPage({params,searchParams}:{params:P
   .eq("workspace_id",event.workspace_id).eq("user_id",context.userId).maybeSingle();
  if(membershipError||!membership)notFound();
  const canManage=editableRoles.includes(membership.role);
- const [activeResult,archivedResult,assigneesResult]=await Promise.all([
+ const [activeResult,archivedResult]=await Promise.all([
   loadAllRows(async(from,to)=>await context.supabase.from("event_planning_tasks")
    .select("id,workspace_id,event_id,title,description,category,priority,status,due_date,assigned_to,sort_order,completed_at,created_at,updated_at,archived_at")
    .eq("workspace_id",event.workspace_id).eq("event_id",event.id).is("archived_at",null)
@@ -23,8 +23,10 @@ export default async function EventChecklistPage({params,searchParams}:{params:P
    .select("id,workspace_id,event_id,title,description,category,priority,status,due_date,assigned_to,sort_order,completed_at,created_at,updated_at,archived_at")
    .eq("workspace_id",event.workspace_id).eq("event_id",event.id).not("archived_at","is",null)
    .order("archived_at",{ascending:false}).range(from,to)),
-  context.supabase.rpc("list_event_planning_assignees",{p_event_id:event.id}),
  ]);
+ const assigneesResult=canManage
+  ? await context.supabase.rpc("list_event_planning_assignees",{p_event_id:event.id})
+  : {data:[],error:null};
  const auditResult=canManage?await context.supabase.from("event_planning_task_audit")
   .select("id,task_id,actor_id,action,changed_fields,created_at")
   .eq("workspace_id",event.workspace_id).eq("event_id",event.id).order("created_at",{ascending:false}).limit(30)
