@@ -59,7 +59,7 @@
 - [x] Live organizer preview for template and page content edits.
 - [x] Explicit host-consent public cover publishing through a separate public bucket, with unpublish and archive cleanup.
 - [x] Connect token-verified private guest invitations to their matching published public event website; keep RSVP submission on the private invitation route and never pass its bearer token to the public page.
-- [ ] Custom domains and advanced public-page SEO settings.
+- [x] Generate per-event Open Graph and Twitter share previews from the published public snapshot and host-approved public cover; keep search indexing disabled by default for guest privacy.\n- [ ] Custom domains and advanced public-page SEO settings.
 
 ## Milestone 5 — Guest management and invitations
 - [x] Guest and invitation preview UI with fictional data and a public-facing sample guest view.

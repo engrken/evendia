@@ -49,3 +49,15 @@ test("public event website continues to resolve by public slug and never request
   assert.match(publicWebsiteRoute, /get_public_event_website/);
   assert.doesNotMatch(publicWebsiteRoute, /get_public_event_invitation|p_token|searchParams/);
 });
+
+test("published event websites provide privacy-preserving social share metadata", () => {
+  assert.match(publicWebsiteRoute, /generateMetadata/);
+  assert.match(publicWebsiteRoute, /get_public_event_website/);
+  assert.match(publicWebsiteRoute, /alternates:\s*\{\s*canonical:\s*pagePath\s*\}/);
+  assert.match(publicWebsiteRoute, /openGraph:\s*\{/);
+  assert.match(publicWebsiteRoute, /twitter:\s*\{/);
+  assert.match(publicWebsiteRoute, /robots:\s*\{\s*index:\s*false,\s*follow:\s*false\s*\}/);
+  assert.match(publicWebsiteRoute, /isValidPublicMediaPath\(content\.coverImagePath\)/);
+  assert.match(publicWebsiteRoute, /evendia-public-event-media/);
+  assert.match(publicWebsiteRoute, /summary_large_image/);
+});

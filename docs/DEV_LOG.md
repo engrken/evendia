@@ -654,3 +654,20 @@
 - Both report tables have RLS enabled and direct browser-role grants revoked. SQL verification confirmed `service_role` can use the private schema and write RPC, while `anon` and `authenticated` cannot execute the public report write RPC. Report, audit, and throttle tables remain empty.
 - GitHub regression tests and TypeScript checks cover the Turnstile, service-role-only database boundary, throttles, privacy exclusions, and administrator authorization contracts. A successful live challenge cannot be tested until real Cloudflare keys are configured.
 - No Auth users, workspaces, events, guests, invitations, or test reports were created. SMTP and public registration were not changed.
+
+
+## 2026-12-20 — Privacy-preserving event website share previews
+
+**Outcome:** Published event websites now produce per-event Open Graph and Twitter card metadata for link previews. Search indexing remains disabled by default.
+
+### Implementation
+- Added a canonical public page URL and event-specific title/description derived only from the published public website snapshot.
+- Added Open Graph and Twitter metadata, with a large social preview image only when the published snapshot contains a valid host-approved public cover path.
+- Reused the same strict public-media path validation for the rendered cover and social metadata. The metadata never points at the private event-media bucket.
+- Kept `robots.index=false` and `robots.follow=false`. Public sharing previews do not imply permission for search-engine indexing; that remains a separate privacy decision.
+- Invalid slugs, unpublished pages, and lookup failures receive a non-indexable unavailable title.
+
+### Verification
+- Added regression assertions for published-slug lookup, canonical URL, social metadata, approved public-cover bucket selection, and the default noindex policy.
+- No database migration, Auth user, guest/event record, new service, or test data was added.
+- This change is grouped into one main-branch commit. CI and the production deployment must pass before the feature is considered released.
