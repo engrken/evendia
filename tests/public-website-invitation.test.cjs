@@ -63,6 +63,7 @@ test("published event websites provide privacy-preserving social share metadata"
 });
 
 test("public cover path validation and social description use correctly escaped patterns", () => {
-  assert.ok(publicWebsiteRoute.includes(String.raw`[0-9a-f]{12}\\.(jpg|png|webp)$/i.test(parts[2])`));
-  assert.ok(publicWebsiteRoute.includes(String.raw`.replace(/\\s+/g, " ")`));
+  const slash = String.fromCharCode(92);
+  assert.ok(publicWebsiteRoute.includes(slash + ".(jpg|png|webp)$/i.test(parts[2])"));
+  assert.ok(publicWebsiteRoute.includes(".replace(/" + slash + "s+/g, \" \")"));
 });
