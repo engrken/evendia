@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 import {acceptWorkspaceOwnershipTransferAction,declineWorkspaceOwnershipTransferAction} from "./actions";
 import "./ownership.css";
@@ -6,6 +7,8 @@ type OwnershipOffer={id:string;workspace_id:string;workspace_name:string;from_ow
 const date=(value:string)=>new Intl.DateTimeFormat("en",{dateStyle:"medium",timeStyle:"short"}).format(new Date(value));
 export default async function OwnershipOffersPage({searchParams}:{searchParams:Promise<{status?:string}>}){
  const [{status},supabase]=await Promise.all([searchParams,createClient()]);
+ const {data:claims,error:claimsError}=await supabase.auth.getClaims();
+ if(claimsError||!claims?.claims?.sub)redirect("/auth/sign-in");
  const {data,error}=await supabase.rpc("list_my_workspace_ownership_transfers");
  if(error)throw new Error("Unable to load ownership offers.");
  const offers=((data as {transfers?:OwnershipOffer[]}|null)?.transfers??[]);

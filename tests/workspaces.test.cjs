@@ -15,6 +15,7 @@ const eventActions=read("app/dashboard/actions.ts");
 const teamPage=read("app/dashboard/team/page.tsx");
 const teamActions=read("app/dashboard/team/actions.ts");
 const businessPage=read("app/dashboard/business/page.tsx");
+const ownershipPage=read("app/dashboard/ownership/page.tsx");
 
 test("one active owner is enforced per workspace",()=>{
  assert.match(migration,/create unique index if not exists workspace_members_one_owner_per_workspace_uq[\s\S]*?where role='owner'/i);
@@ -54,6 +55,10 @@ test("team and business verification screens use the selected workspace",()=>{
  assert.match(teamPage,/memberships\.find/);
  assert.match(businessPage,/resolveActiveWorkspaceId/);
  assert.match(businessPage,/memberships\.find/);
+});
+test("ownership offers verify the signed-in user before calling protected transfer RPCs",()=>{
+ assert.match(ownershipPage,/auth\.getClaims\(\)/);
+ assert.match(ownershipPage,/redirect\("\/auth\/sign-in"\)/);
 });
 test("ownership transfer controls are offered only to the current owner",()=>{
  assert.match(teamPage,/workspace\.role==="owner"/);
