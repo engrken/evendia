@@ -3,6 +3,8 @@
 **Release strategy:** main-only, production-focused, small verified milestones.
 
 ## Milestone 0 — Repository and public foundation
+- [x] Public interactive system showcase with organizer, client, guest, platform administration, privacy, verification, and support walkthroughs using fictional sample data.
+- [x] Disable application login and protect organizer/client/platform workspace routes while the public showcase mode is active.
 - [x] Create the Evendia repository and Next.js application.
 - [x] Establish the brand landing page, Vercel project, and production hostname.
 - [x] Verify production build and public page availability.

@@ -10,6 +10,7 @@ function readEmail(formData:FormData){return String(formData.get("email")??"").t
 function safeClientInvitePath(value:string){return /^\/client-invites\/[A-Za-z0-9_-]{43}$/.test(value);}
 function safeOrganizerNextPath(value:string){return /^\/workspace-invites\/[A-Za-z0-9_-]{43}$/.test(value);}
 export async function signInAction(_previous:AuthActionState,formData:FormData):Promise<AuthActionState>{
+ if(process.env.EVENDIA_AUTH_LOGIN_ENABLED!=="true")return {error:"Sign-in is temporarily disabled while the public Evendia system preview is open."};
  const email=readEmail(formData),password=String(formData.get("password")??""),portalValue=String(formData.get("portal")??"organizer");
  if(String(formData.get("legalAccepted")??"")!=="yes")return {error:"Review the Privacy Notice and accept the Terms of Service before signing in."};
  if(!email||!email.includes("@")||!password)return {error:"Enter a valid email address and password."};
@@ -59,6 +60,7 @@ export async function signUpAction(_previous:AuthActionState,formData:FormData):
  return {message:"Your account request was received. Check your inbox for the verification email before signing in."};
 }
 export async function requestPasswordResetAction(_previous:AuthActionState,formData:FormData):Promise<AuthActionState>{
+ if(process.env.EVENDIA_AUTH_LOGIN_ENABLED!=="true")return {message:"Account recovery is unavailable while the public Evendia system preview is open."};
  if(process.env.EVENDIA_AUTH_EMAIL_DELIVERY_ENABLED!=="true")return {message:"Email-based account recovery is temporarily unavailable. Contact the platform operator through the published support channel once onboarding is open."};
  const email=readEmail(formData);if(!email||!email.includes("@"))return {error:"Enter a valid email address."};
  const supabase=await createClient(),callback=new URL("/auth/callback",SITE_URL);callback.searchParams.set("next","/auth/update-password");
@@ -67,6 +69,7 @@ export async function requestPasswordResetAction(_previous:AuthActionState,formD
  return {message:"If an account matches that address, a password reset email will be sent."};
 }
 export async function updatePasswordAction(_previous:AuthActionState,formData:FormData):Promise<AuthActionState>{
+ if(process.env.EVENDIA_AUTH_LOGIN_ENABLED!=="true")return {error:"Password updates are unavailable while the public Evendia system preview is open."};
  const password=String(formData.get("password")??""),confirmPassword=String(formData.get("confirmPassword")??"");
  if(password.length<10)return {error:"Use a password with at least 10 characters."};
  if(password!==confirmPassword)return {error:"The passwords do not match."};
@@ -76,6 +79,6 @@ export async function updatePasswordAction(_previous:AuthActionState,formData:Fo
  if(error)return {error:"We couldn't update your password. Request a new reset link and try again."};
  redirect("/dashboard");
 }
-export async function signOutAction(){const supabase=await createClient();await supabase.auth.signOut();redirect("/auth/sign-in");}
-export async function signOutClientAction(){const supabase=await createClient();await supabase.auth.signOut();redirect("/client/sign-in");}
-export async function signOutAdminAction(){const supabase=await createClient();await supabase.auth.signOut();redirect("/admin/sign-in");}
+export async function signOutAction(){const supabase=await createClient();await supabase.auth.signOut();redirect("/explore");}
+export async function signOutClientAction(){const supabase=await createClient();await supabase.auth.signOut();redirect("/explore?view=client");}
+export async function signOutAdminAction(){const supabase=await createClient();await supabase.auth.signOut();redirect("/explore?view=admin");}

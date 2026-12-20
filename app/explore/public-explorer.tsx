@@ -1,0 +1,207 @@
+"use client";
+
+import { useMemo, useState } from "react";
+
+export type ExplorerView =
+  | "overview" | "events" | "website" | "guests" | "seating"
+  | "client" | "invitation" | "admin" | "verification" | "privacy" | "support";
+
+const navigation: { label: string; items: { id: ExplorerView; title: string; icon: string }[] }[] = [
+  { label: "ORGANIZER WORKSPACE", items: [
+    { id: "overview", title: "Overview", icon: "⌂" },
+    { id: "events", title: "My events", icon: "✳" },
+    { id: "website", title: "Event website studio", icon: "▧" },
+    { id: "guests", title: "Guests, invitations & RSVP", icon: "♡" },
+    { id: "seating", title: "Seating planner", icon: "▦" },
+  ]},
+  { label: "SHARED EVENT PORTALS", items: [
+    { id: "client", title: "Client portal", icon: "◇" },
+    { id: "invitation", title: "Guest invitation", icon: "✉" },
+  ]},
+  { label: "PLATFORM OPERATIONS", items: [
+    { id: "admin", title: "Admin overview", icon: "✦" },
+    { id: "verification", title: "Business verification", icon: "✓" },
+    { id: "privacy", title: "Privacy & data rights", icon: "⌕" },
+    { id: "support", title: "Support & safety", icon: "?" },
+  ]},
+];
+
+const sampleGuests = [
+  { name: "Emma Bennett", group: "Bennett family", rsvp: "Attending", seat: "Table 01" },
+  { name: "Liam Bennett", group: "Bennett family", rsvp: "Attending", seat: "Table 01" },
+  { name: "Ava Morgan", group: "Wedding party", rsvp: "Attending", seat: "Table 02" },
+  { name: "Ethan Brooks", group: "College friends", rsvp: "Awaiting", seat: "Unassigned" },
+  { name: "Sofia Reyes", group: "Reyes family", rsvp: "Awaiting", seat: "Table 04" },
+  { name: "Noah Carter", group: "College friends", rsvp: "Declined", seat: "—" },
+  { name: "Olivia Parker", group: "Friends", rsvp: "Attending", seat: "Table 03" },
+];
+
+const tables = [
+  { name: "Table 01", seats: 8, assigned: 7 },
+  { name: "Table 02", seats: 8, assigned: 8 },
+  { name: "Table 03", seats: 8, assigned: 6 },
+  { name: "Table 04", seats: 8, assigned: 5 },
+  { name: "Table 05", seats: 8, assigned: 4 },
+];
+
+const titles: Record<ExplorerView, string> = {
+  overview: "Your event workspace",
+  events: "Events, all in one place",
+  website: "Event website studio",
+  guests: "Guests, invitations & RSVPs",
+  seating: "Visual seating planner",
+  client: "Client portal",
+  invitation: "A guest's invitation",
+  admin: "Platform control room",
+  verification: "Business verification",
+  privacy: "Privacy & data rights",
+  support: "Support & safety",
+};
+
+function SectionTitle({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {
+  return <div className="explore-heading"><div className="explore-eyebrow">{eyebrow}</div><h1>{title}</h1><p>{description}</p></div>;
+}
+
+function Metric({ icon, value, label, note }: { icon: string; value: string; label: string; note?: string }) {
+  return <article className="explore-metric"><span>{icon}</span><div><strong>{value}</strong><small>{label}</small>{note ? <em>{note}</em> : null}</div></article>;
+}
+
+function Status({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "neutral" | "success" | "warning" }) {
+  return <span className={"explore-status status-" + tone}><i />{children}</span>;
+}
+
+function ModuleCard({ icon, title, description, action, onClick }: { icon: string; title: string; description: string; action: string; onClick: () => void }) {
+  return <button type="button" className="explore-module-card" onClick={onClick}><span className="explore-module-icon">{icon}</span><span className="explore-module-copy"><strong>{title}</strong><small>{description}</small><em>{action} →</em></span></button>;
+}
+
+export function PublicExplorer({ initialView }: { initialView: ExplorerView }) {
+  const [view, setView] = useState<ExplorerView>(initialView);
+  const [guestFilter, setGuestFilter] = useState("");
+  const [guestTab, setGuestTab] = useState<"guests" | "invitations">("guests");
+  const [selectedTable, setSelectedTable] = useState("Table 03");
+  const [sampleRsvp, setSampleRsvp] = useState("Awaiting response");
+  const [rsvpMessage, setRsvpMessage] = useState("");
+
+  const filteredGuests = useMemo(
+    () => sampleGuests.filter((guest) => (guest.name + " " + guest.group).toLowerCase().includes(guestFilter.toLowerCase())),
+    [guestFilter],
+  );
+
+  const open = (next: ExplorerView) => {
+    setView(next);
+    setRsvpMessage("");
+  };
+
+  return <main className="explore-app">
+    <aside className="explore-sidebar">
+      <a className="explore-brand" href="/"><span>✳</span> evendia</a>
+      <div className="explore-sidebar-label">PUBLIC SYSTEM WALKTHROUGH</div>
+      <div className="explore-sidebar-badge"><i /> NO ACCOUNT NEEDED</div>
+      {navigation.map((group) => <section className="explore-nav-group" key={group.label}>
+        <div className="explore-nav-label">{group.label}</div>
+        <nav aria-label={group.label}>{group.items.map((item) => <button type="button" key={item.id} className={"explore-nav-item" + (view === item.id ? " active" : "")} onClick={() => open(item.id)}><span>{item.icon}</span>{item.title}</button>)}</nav>
+      </section>)}
+      <div className="explore-sidebar-bottom"><span>✦</span><strong>Made for meaningful moments.</strong><small>Plan. Celebrate. Remember.</small><a href="/privacy">Privacy Notice</a></div>
+    </aside>
+
+    <section className="explore-main">
+      <header className="explore-topbar">
+        <div className="explore-breadcrumb"><span>Evendia</span><i>/</i><strong>{titles[view]}</strong></div>
+        <div className="explore-topbar-right"><Status tone="success">PUBLIC DEMO</Status><a href="/">Visit landing page ↗</a></div>
+      </header>
+      <div className="explore-preview-banner"><span>ⓘ</span><p><strong>Interactive showcase using fictional sample data.</strong> Nothing here connects to a customer account, saves to the production database, sends invitations, or changes platform settings.</p></div>
+
+      <div className="explore-content">
+        {view === "overview" ? <>
+          <SectionTitle eyebrow="ORGANIZER EXPERIENCE · SAMPLE WORKSPACE" title={<>Good things are <em>taking shape.</em></>} description="Explore an event from first setup through guest invitations, RSVPs, seating, and event-day coordination."/>
+          <div className="explore-hero-panel"><div><span>YOUR SAMPLE CELEBRATION</span><h2>Emma & Liam</h2><p>A day to remember · June 12, 2027 · The Garden Pavilion</p><button type="button" onClick={() => open("events")}>Open event workspace →</button></div><div className="explore-hero-flower">✳</div><div className="explore-hero-watermark">E + L</div></div>
+          <div className="explore-metrics"><Metric icon="✳" value="1" label="Sample event" note="Fictional workspace"/><Metric icon="♡" value="128" label="Sample guests" note="Illustrative volume"/><Metric icon="✓" value="86" label="RSVPs received" note="Sample responses"/><Metric icon="▦" value="12" label="Tables planned" note="Illustrative plan"/></div>
+          <div className="explore-section-row"><div><span>EXPLORE THE WORKFLOW</span><h2>One event, connected tools.</h2></div><Status tone="warning">DEMO CONTENT</Status></div>
+          <div className="explore-module-grid">
+            <ModuleCard icon="▧" title="Event website" description="Build a polished public event page with templates and host-approved details." action="Open website studio" onClick={() => open("website")}/>
+            <ModuleCard icon="♡" title="Guest directory & RSVP" description="Organize households, guest categories, invitation links, and responses." action="View sample guest list" onClick={() => open("guests")}/>
+            <ModuleCard icon="▦" title="Seating planner" description="Arrange tables, assign guests, check capacity, and prepare print packs." action="Explore the floor plan" onClick={() => open("seating")}/>
+            <ModuleCard icon="◇" title="Client access" description="Give an assigned client a restricted, read-only event brief." action="Open client portal" onClick={() => open("client")}/>
+            <ModuleCard icon="✉" title="Guest experience" description="See what a private invitation and RSVP response can look like." action="Open guest invitation" onClick={() => open("invitation")}/>
+            <ModuleCard icon="✦" title="Platform operations" description="Explore trust, verification, privacy, support, and safety workflows." action="Open admin overview" onClick={() => open("admin")}/>
+          </div>
+        </> : null}
+
+        {view === "events" ? <>
+          <SectionTitle eyebrow="ORGANIZER WORKSPACE" title={<>Your celebrations, <em>organized.</em></>} description="The organizer workspace brings event details and planning tools together under a private workspace and role-based team."/>
+          <div className="explore-event-card"><div className="explore-event-art"><span>♡</span><small>WEDDING · SAMPLE</small></div><div className="explore-event-details"><Status tone="success">ACTIVE · SAMPLE</Status><h2>Emma & Liam</h2><p>June 12, 2027 · The Garden Pavilion</p><p className="explore-muted">A fictional wedding workspace used to demonstrate Evendia's planning modules.</p><div className="explore-event-actions"><button type="button" onClick={() => open("website")}>Website studio</button><button type="button" onClick={() => open("guests")}>Guest management</button><button type="button" onClick={() => open("seating")}>Seating planner</button></div></div></div>
+          <div className="explore-note"><strong>Workspace structure</strong><p>Owners and administrators manage workspace settings and invitations. Planner, editor, and viewer roles can be scoped to permitted tools. Membership and event access are checked server-side in the live application.</p></div>
+        </> : null}
+
+        {view === "website" ? <>
+          <SectionTitle eyebrow="EVENT WEBSITE STUDIO" title={<>A welcome that feels <em>like you.</em></>} description="Explore the visual structure of a host-approved event website. The live builder supports draft, preview, publish, and unpublish controls."/>
+          <div className="explore-browser"><div className="explore-browser-bar"><i/><i/><i/><span>evendia.app / sample-celebration</span><Status>PREVIEW</Status></div><div className="explore-site-preview"><div className="explore-site-ornament">✳</div><span>YOU ARE INVITED</span><h2>Emma <em>&</em> Liam</h2><div className="explore-site-rule"/><p className="explore-site-date">SATURDAY · JUNE 12, 2027</p><p className="explore-site-venue">THE GARDEN PAVILION</p><p>We would be delighted to have you join us as we celebrate a new chapter together.</p><small>MADE WITH EVENDIA</small></div></div>
+          <div className="explore-feature-strip"><div><strong>Template choices</strong><small>Editorial, garden, and classic layouts</small></div><div><strong>Host-controlled publishing</strong><small>Private drafts and explicit cover-image consent</small></div><div><strong>Share-ready pages</strong><small>Social preview metadata and privacy-conscious indexing defaults</small></div></div>
+        </> : null}
+
+        {view === "guests" ? <>
+          <SectionTitle eyebrow="GUEST MANAGEMENT" title={<>Every guest, thoughtfully <em>considered.</em></>} description="See the sample guest directory, invitation statuses, response summaries, and the event-specific RSVP workflow."/>
+          <div className="explore-metrics compact"><Metric icon="♡" value="128" label="Guest records"/><Metric icon="✓" value="86" label="Attending"/><Metric icon="◷" value="28" label="Awaiting"/><Metric icon="—" value="14" label="Declined"/></div>
+          <div className="explore-panel"><div className="explore-panel-header"><div><span>EMMA & LIAM · SAMPLE EVENT</span><h2>Guest records</h2></div><Status tone="warning">FICTIONAL DATA</Status></div><div className="explore-tabs"><button type="button" className={guestTab==="guests"?"active":""} onClick={() => setGuestTab("guests")}>Guest list</button><button type="button" className={guestTab==="invitations"?"active":""} onClick={() => setGuestTab("invitations")}>Invitations & RSVP</button></div>
+            <div className="explore-table-toolbar"><input value={guestFilter} onChange={(event) => setGuestFilter(event.target.value)} placeholder="Filter sample guests…" aria-label="Filter sample guests"/><span>{filteredGuests.length} example rows</span></div>
+            <div className="explore-table-wrap"><table><thead><tr><th>GUEST</th><th>HOUSEHOLD / GROUP</th><th>{guestTab==="guests"?"ASSIGNMENT":"RESPONSE"}</th><th>STATUS</th></tr></thead><tbody>{filteredGuests.map((guest) => <tr key={guest.name}><td><strong>{guest.name}</strong></td><td>{guest.group}</td><td>{guestTab==="guests"?guest.seat:(guest.rsvp==="Awaiting"?"Invitation pending":"Invitation opened")}</td><td><Status tone={guest.rsvp==="Attending"?"success":guest.rsvp==="Awaiting"?"warning":"neutral"}>{guest.rsvp}</Status></td></tr>)}</tbody></table></div>
+            <p className="explore-panel-footnote">The live system supports household grouping, CSV import, secure per-guest links, response history, plus-one handling, and privacy-conscious exports. These controls are not connected in this public demo.</p>
+          </div>
+        </> : null}
+
+        {view === "seating" ? <>
+          <SectionTitle eyebrow="VISUAL SEATING PLANNER" title={<>Make room for <em>everyone.</em></>} description="Explore the sample floor plan, table capacity, guest assignment overview, and print-ready coordination concepts."/>
+          <div className="explore-seating-layout"><div className="explore-floorplan"><div className="explore-floor-title"><span>RECEPTION FLOOR PLAN</span><small>ILLUSTRATIVE · NOT SAVED</small></div><div className="explore-stage">HEAD TABLE · EMMA & LIAM</div><div className="explore-table-grid">{tables.map((table) => <button key={table.name} type="button" className={"explore-round-table" + (selectedTable===table.name?" selected":"")} onClick={() => setSelectedTable(table.name)}><strong>{table.name.replace("Table ","")}</strong><small>{table.assigned}/{table.seats} seats</small></button>)}</div><div className="explore-dance-floor">✧<small>DANCE FLOOR</small></div><div className="explore-bar">BAR</div></div><div className="explore-side-panel"><span>SELECTED TABLE</span><h2>{selectedTable}</h2><p>Capacity and seating summary for the selected sample table.</p>{tables.filter((table)=>table.name===selectedTable).map((table)=><div className="explore-capacity" key={table.name}><strong>{table.assigned} / {table.seats}</strong><span>seats assigned</span><div><i style={{width:(table.assigned/table.seats*100)+"%"}}/></div><small>{table.seats-table.assigned} seats remaining</small></div>)}<div className="explore-side-note">Live planner tools include drag-and-drop table placement, capacity guards, household grouping, assignment history, version restore, and print packs.</div></div></div>
+        </> : null}
+
+        {view === "client" ? <>
+          <SectionTitle eyebrow="EVENT CLIENT PORTAL" title={<>Your event, <em>all in one place.</em></>} description="The client experience is a separate, event-scoped portal. It is intentionally read-only and does not expose the organizer's guest management or internal workspace."/>
+          <div className="explore-client-card"><div className="explore-client-top"><span>EVENDIA · CLIENT SPACE</span><Status tone="success">READ-ONLY CONCEPT</Status></div><h2>Emma & Liam's wedding</h2><p>Saturday, June 12, 2027</p><p>The Garden Pavilion</p><div className="explore-client-columns"><article><span>EVENT BRIEF</span><strong>Celebration details</strong><small>Schedule, venue information, host notes, and approved event details.</small></article><article><span>PLANNING STATUS</span><strong>Looking lovely</strong><small>A high-level view of shared planning information, without private guest records.</small></article></div><div className="explore-client-boundary"><strong>Access boundary</strong><p>In the live application, the organizer explicitly assigns a client account to an active event. Revoked assignments no longer grant access.</p></div></div>
+        </> : null}
+
+        {view === "invitation" ? <>
+          <SectionTitle eyebrow="GUEST-FACING EXPERIENCE" title={<>A personal invitation to <em>remember.</em></>} description="Guests use their private invitation link. No account is required for guest RSVP, and each link is limited to the invited guest."/>
+          <div className="explore-invitation-card"><div className="explore-invite-flower">✳</div><span>YOU ARE INVITED</span><h2>Emma & Liam</h2><div className="explore-site-rule"/><p className="explore-salutation">Dear Sofia,</p><p>We would be delighted to have you join us for this special gathering.</p><div className="explore-invite-details"><div><small>DATE</small><strong>June 12, 2027</strong></div><div><small>LOCATION</small><strong>The Garden Pavilion</strong></div></div><div className="explore-rsvp-box"><span>YOUR SAMPLE RSVP</span><strong>{sampleRsvp}</strong><div><button type="button" onClick={() => {setSampleRsvp("Joyfully accepting");setRsvpMessage("Your sample RSVP changed in this demo only. No response was sent or stored.");}}>Joyfully accept</button><button type="button" onClick={() => {setSampleRsvp("Unable to attend");setRsvpMessage("Your sample RSVP changed in this demo only. No response was sent or stored.");}}>Decline</button></div>{rsvpMessage?<small role="status">{rsvpMessage}</small>:null}</div><p className="explore-panel-footnote">This is a public illustration, not a real invitation. The buttons above only change the local preview state.</p></div>
+        </> : null}
+
+        {view === "admin" ? <>
+          <SectionTitle eyebrow="PLATFORM CONTROL ROOM" title={<>Steward the platform <em>with care.</em></>} description="The platform-admin portal has its own global authorization boundary and is separate from workspace owners and event clients."/>
+          <div className="explore-admin-note"><strong>Illustrative administrator view</strong><p>There are no public admin controls in this showcase. The real platform queues remain restricted to explicitly granted administrators with authenticator (AAL2) verification.</p></div>
+          <div className="explore-admin-grid">{[
+            ["01","Tenant directory","Workspace discovery, membership summaries, and tenant status."],
+            ["02","Business verification","Private supporting-document review and auditable decisions."],
+            ["03","Administrator access","Explicit grant/revoke controls and privileged-access audit history."],
+            ["04","Privacy & data rights","Workspace, guest, and client request handling."],
+            ["05","Support and moderation","Private case management, internal notes, and escalation."],
+            ["06","Guest safety reports","Invitation-bound and public visitor safety report review."],
+          ].map((item)=><article key={item[0]}><span>{item[0]}</span><h3>{item[1]}</h3><p>{item[2]}</p></article>)}</div>
+        </> : null}
+
+        {view === "verification" ? <>
+          <SectionTitle eyebrow="TENANT TRUST & VERIFICATION" title={<>Trust is built with <em>care.</em></>} description="Explore how an organizer can submit business identity details and supporting documents for platform review."/>
+          <div className="explore-workflow"><div><span>01</span><strong>Tenant submission</strong><p>Workspace owners or administrators submit business details and permitted supporting evidence.</p></div><div><span>02</span><strong>Private review</strong><p>Authorized platform administrators inspect documents through restricted, short-lived access.</p></div><div><span>03</span><strong>Audited decision</strong><p>Approval, rejection, or requests for clarification are recorded with a reason and review history.</p></div></div>
+          <div className="explore-note"><strong>Privacy by design</strong><p>Verification documents are stored in a private bucket. Public visitors and ordinary workspace members cannot browse these files.</p></div>
+        </> : null}
+
+        {view === "privacy" ? <>
+          <SectionTitle eyebrow="PRIVACY & DATA RIGHTS" title={<>Respecting the people behind <em>every event.</em></>} description="Explore the request lifecycle for guests, clients, workspace owners, and platform operators."/>
+          <div className="explore-privacy-grid">{[
+            ["Access","A person may request information about personal data held in the relevant event or workspace context."],
+            ["Correction","Requests to correct inaccurate or incomplete records are routed to the responsible organizer or operator."],
+            ["Erasure / restriction","Requests are reviewed with identity, authority, retention, and legal-hold checks before any approved action."],
+            ["Portability","Approved exports are scoped and delivered securely; the request status is auditable."],
+          ].map((item)=><article key={item[0]}><span>DATA RIGHTS</span><h3>{item[0]}</h3><p>{item[1]}</p></article>)}</div>
+          <div className="explore-note"><strong>Important</strong><p>Submitting or reviewing a request is not itself a deletion, export, or correction. The live workflow records decisions and requires authorized execution and verification.</p></div>
+        </> : null}
+
+        {view === "support" ? <>
+          <SectionTitle eyebrow="IN-APP SUPPORT & SAFETY" title={<>Help when it <em>matters.</em></>} description="Evendia includes private support conversations and safety-report review paths without relying on outbound email delivery."/>
+          <div className="explore-support-grid"><article><span>01</span><h3>Organizer & client support</h3><p>Private support cases with workspace or assigned-event context, requester-only access, and case history.</p></article><article><span>02</span><h3>Guest safety reporting</h3><p>Invitation-verified reporting is tied to an active invitation and protected with rate limits.</p></article><article><span>03</span><h3>Public visitor reporting</h3><p>Public reports require a verified anti-bot challenge and do not request personal contact details.</p></article><article><span>04</span><h3>Platform review</h3><p>Privileged review, internal notes, priority changes, and audit history are kept behind AAL2.</p></article></div>
+          <div className="explore-note"><strong>Current demo limitation</strong><p>No messages, safety reports, or support cases can be submitted from this showcase. Live public visitor reporting remains fail-closed until its production Turnstile secret is configured and tested.</p></div>
+        </> : null}
+      </div>
+
+      <footer className="explore-footer"><span>EVENDIA · PUBLIC SYSTEM PREVIEW</span><span>All names, counts, and event details shown here are fictional.</span><a href="/terms">Terms of Service</a></footer>
+    </section>
+  </main>;
+}

@@ -27,3 +27,26 @@ undefined
 - Supabase Auth provider-level `Allow new users to sign up` remains unverified in the Dashboard.
 - Legal/operator identity, approved retention, processor/cross-border disclosures, first administrator bootstrap, and real organizer/client browser UAT remain open.
 - No users, workspaces, events, guests, requests, or Storage objects were created. No database migration or data mutation was applied.
+
+
+## 2026-12-20 — Public showcase mode and application login pause
+
+**Outcome:** Switched Evendia into a public, sample-only system showcase. Visitors can explore the product without an account; live account sign-in and protected workspace routes are paused.
+
+### Public walkthrough
+- Added \`/explore\`, with guided sections for organizer overview, event workspace, website studio, guests/invitations/RSVP, seating, client portal, guest invitation, platform administration, business verification, privacy/data rights, and support/safety.
+- The explorer uses fictional sample content and component-local state only. It does not call Supabase, fetch production records, or perform real account/event/guest mutations.
+- Updated landing page calls to action to lead into the public walkthrough rather than the protected organizer dashboard.
+
+### Login and private portal gate
+- Added production flag \`EVENDIA_AUTH_LOGIN_ENABLED=false\`.
+- Organizer/client/admin sign-in routes, MFA route, account recovery routes, callback exchange, and private portal layouts are redirected to the public explorer.
+- Server-side sign-in, recovery, and password-update actions fail closed while the flag is off.
+- Client and workspace member invitation acceptance is paused because acceptance requires a signed-in account.
+- Guest RSVP links at \`/i/[token]\` remain invitation-token scoped by design; published public event pages at \`/e/[slug]\` remain limited to host-approved published snapshots.
+- Public registration remains separately disabled and SMTP/email remains unconfigured.
+
+### Security and verification boundary
+- This is an application-level login pause; it does not delete Supabase users, revoke external provider sessions, or disable Supabase Auth outside the Evendia app. Existing data remains protected by RLS and role checks.
+- No Supabase data, users, workspaces, events, guest records, or invitations were created or changed.
+- Re-enable checklist is documented in \`docs/PUBLIC_SHOWCASE_MODE.md\`; do not enable login from the Vercel flag alone.

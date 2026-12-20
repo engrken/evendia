@@ -123,7 +123,7 @@ export default function HomePage() {
             <a href="#seating">Seating planner</a>
             <a href="#occasions">Occasions</a>
           </nav>
-          <a className="header-cta" href="/dashboard">Organizer preview <ArrowIcon /></a>
+          <a className="header-cta" href="/explore">Explore the system <ArrowIcon /></a>
         </div>
       </header>
 
@@ -135,7 +135,7 @@ export default function HomePage() {
             From the first invitation to the last dance, bring your event website, guests, RSVPs, and seating plan into one thoughtful space.
           </p>
           <div className="hero-actions">
-            <a className="button button-primary" href="#experience">Explore the experience <ArrowIcon /></a>
+            <a className="button button-primary" href="/explore">Open the interactive demo <ArrowIcon /></a>
             <a className="text-link" href="#seating">Discover the seating planner <span>↗</span></a>
           </div>
           <div className="hero-note"><span className="note-stars">✳</span> Made for meaningful gatherings, big and small.</div>
@@ -233,7 +233,7 @@ export default function HomePage() {
         <div className="footer-inner section-shell">
           <a className="brand footer-brand" href="#top"><BrandMark /><span>evendia</span></a>
           <span className="footer-tagline">A thoughtful home for every celebration.</span>
-          <nav className="footer-legal" aria-label="Legal documents"><a href="/privacy">Privacy Notice</a><a href="/terms">Terms of Service</a><a href="/access">Account access</a></nav>
+          <nav className="footer-legal" aria-label="Legal documents"><a href="/privacy">Privacy Notice</a><a href="/terms">Terms of Service</a><a href="/explore">System preview</a></nav>
           <span className="footer-copy">© {new Date().getFullYear()} Evendia. Made for moments that matter.</span>
         </div>
       </footer>

@@ -8,6 +8,9 @@ function safeNextPath(value: string | null) {
 }
 
 export async function GET(request: NextRequest) {
+  if (process.env.EVENDIA_AUTH_LOGIN_ENABLED !== "true") {
+    return NextResponse.redirect(new URL("/explore", request.url));
+  }
   const code = request.nextUrl.searchParams.get("code");
   const next = safeNextPath(request.nextUrl.searchParams.get("next"));
   if (code) {
