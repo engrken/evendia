@@ -61,3 +61,8 @@ test("published event websites provide privacy-preserving social share metadata"
   assert.match(publicWebsiteRoute, /evendia-public-event-media/);
   assert.match(publicWebsiteRoute, /summary_large_image/);
 });
+
+test("public cover path validation and social description use correctly escaped patterns", () => {
+  assert.ok(publicWebsiteRoute.includes(String.raw`[0-9a-f]{12}\\.(jpg|png|webp)$/i.test(parts[2])`));
+  assert.ok(publicWebsiteRoute.includes(String.raw`.replace(/\\s+/g, " ")`));
+});

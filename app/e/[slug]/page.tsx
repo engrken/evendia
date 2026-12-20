@@ -23,7 +23,7 @@ function isValidPublicMediaPath(path: string | undefined): path is string {
   return parts.length === 3
     && /^[0-9a-f-]{36}$/i.test(parts[0])
     && /^[0-9a-f-]{36}$/i.test(parts[1])
-    && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.(jpg|png|webp)$/i.test(parts[2]);
+    && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(jpg|png|webp)$/i.test(parts[2]);
 }
 
 function unavailableMetadata(): Metadata {
@@ -50,7 +50,7 @@ export async function generateMetadata({
   if (!content) return unavailableMetadata();
 
   const title = content.siteTitle.trim() || "Event website";
-  const description = content.welcomeMessage.trim().replace(/\\s+/g, " ").slice(0, 155)
+  const description = content.welcomeMessage.trim().replace(/\s+/g, " ").slice(0, 155)
     || "Event details shared by the hosts through Evendia.";
   const pagePath = `/e/${slug}`;
   const coverImageUrl = isValidPublicMediaPath(content.coverImagePath)

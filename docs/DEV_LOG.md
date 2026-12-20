@@ -668,6 +668,6 @@
 - Invalid slugs, unpublished pages, and lookup failures receive a non-indexable unavailable title.
 
 ### Verification
-- Added regression assertions for published-slug lookup, canonical URL, social metadata, approved public-cover bucket selection, and the default noindex policy.
+- Added regression assertions for published-slug lookup, canonical URL, social metadata, approved public-cover bucket selection, the default noindex policy, and exact escaped media/whitespace patterns.
 - No database migration, Auth user, guest/event record, new service, or test data was added.
 - This change is grouped into one main-branch commit. CI and the production deployment must pass before the feature is considered released.
