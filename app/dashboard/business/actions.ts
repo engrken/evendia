@@ -1,6 +1,7 @@
 "use server";
 import {revalidatePath} from "next/cache";
 import {createClient} from "@/lib/supabase/server";
+import {getActiveWorkspaceId} from "@/lib/supabase/workspace-context";
 export type BusinessActionState={error?:string;message?:string};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 async function workspaceManager(workspaceId:string){
@@ -8,6 +9,8 @@ async function workspaceManager(workspaceId:string){
  const supabase=await createClient();
  const {data:claims,error}=await supabase.auth.getClaims(),userId=claims?.claims?.sub;
  if(error||!userId)return null;
+ const activeWorkspaceId=await getActiveWorkspaceId(supabase,userId);
+ if(activeWorkspaceId!==workspaceId)return null;
  const {data:member,error:memberError}=await supabase.from("workspace_members").select("role").eq("workspace_id",workspaceId).eq("user_id",userId).maybeSingle();
  if(memberError||!member||!["owner","admin"].includes(member.role))return null;
  return supabase;

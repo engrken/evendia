@@ -41,7 +41,8 @@
 - [x] Separate platform-admin grants; no self-assignment or workspace-role inheritance.
 - [x] Platform-admin route and database authorization require TOTP authenticator verification (AAL2).
 - [ ] Add organizer support for creating client accounts after verified SMTP and registration are enabled.
-- [x] Platform-admin tenant directory, business verification queue, private supporting-document review, MFA-gated decisions, and auditable business trust status.\n- [ ] Build trusted first platform-admin provisioning and remaining account support/moderation tools.
+- [x] Platform-admin tenant directory, business verification queue, private supporting-document review, MFA-gated decisions, and auditable business trust status.\n- [x] Trusted one-time first platform-admin provisioning runbook and guarded SQL bootstrap; AAL2-gated admin roster with grant/revoke controls, last-admin protection, and audit history.
+- [ ] Build remaining account support/moderation tools.
 - [ ] Configure Supabase Auth Site URL and redirect allowlist.
 - [ ] Configure verified custom SMTP and test confirmation/reset emails on real mailboxes.
 - [ ] Enable public registration only after SMTP and redirects pass.

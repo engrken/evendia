@@ -464,3 +464,32 @@
 - Transfer creation and acceptance lock transfer records before workspace records to avoid reverse-order concurrent locking.
 - No workspaces, memberships, Auth users, or transfer requests were created for testing. Authenticated browser acceptance remains pending until real accounts exist.
 - Public registration, SMTP, and GatherPlay remain unchanged.
+
+## 2026-12-20 — Tenant-boundary hardening and platform-admin onboarding
+
+**Outcome:** Completed the remaining server-action workspace-context audit, reduced anonymous database grants, and added an audited platform-administrator provisioning and roster workflow.
+
+### Tenant boundary audit
+- Reviewed event workspace routes and their underlying guest, household, invitation, RSVP, seating, website, client-access, archive, and restore actions.
+- Event mutations now validate that the target event belongs to the selected workspace before performing updates. The shared event-editability helper applies the same rule to guest, household, invitation, RSVP override, and seating mutations.
+- Team, business-verification, client-access revoke, and workspace ownership actions validate IDs against the active workspace or the active event before mutating records.
+- Database RLS and authorization RPCs remain the independent security boundary; the active-workspace cookie is a validated navigation context, not an authorization claim.
+
+### Anonymous API hardening
+- Revoked anonymous table and sequence privileges across the public schema.
+- Changed PostgreSQL default privileges for the app migration role so new public-schema tables, sequences, and functions no longer inherit anonymous privileges.
+- Preserved exactly five deliberate anonymous RPC entry points: guest invitation retrieval, client-invite preview, workspace-invite preview, public RSVP submission, and published event website retrieval.
+- Kept private event and business-verification Storage buckets private. Public event media remains a dedicated bucket populated only through host-consented publishing flows.
+
+### Platform administrator onboarding
+- Added an audited administrator roster module with exact-email grants to existing confirmed Auth accounts, and reason-required revocation.
+- Each management RPC rechecks the current platform-admin grant and AAL2. The database prevents self-revocation and prevents removing the final administrator.
+- Added a one-time trusted SQL bootstrap that checks the postgres execution role, exact Auth UUID/email correspondence, confirmed email, an empty admin table, and no previous bootstrap audit.
+- Fixed and verified the PostgreSQL email validation regex using valid and invalid address examples.
+- The bootstrap has not been executed: production currently has zero Auth users and no trusted administrator account identity supplied.
+- Public registration, SMTP, email sends, and GatherPlay remain unchanged.
+
+### Verification boundary
+- RLS, anonymous grants, default privileges, and function execution grants were inspected against the production catalog.
+- No users, workspace records, tenant events, business documents, or administrator grants were created for testing.
+- Authenticated organizer/admin E2E and first-admin login/MFA remain pending until real verified accounts exist.

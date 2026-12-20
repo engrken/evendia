@@ -29,19 +29,12 @@ Evendia uses one Supabase Auth identity system with separate entry points and st
 ## Platform administrator
 
 - Entry: `/admin/sign-in`.
-- Global privilege is an explicit row in `public.platform_admins`; it is independent of workspace roles. Authenticated and anonymous browser roles have no table privileges and receive an explicit deny RLS policy.
-- Password sign-in is followed by TOTP authenticator verification. `private.is_platform_admin()` requires both the explicit platform-admin grant and JWT assurance level `aal2`. The protected `/admin` layout checks that authorization again.
-- Initial platform-admin provisioning is deliberately a privileged manual operation until a trusted platform-owner account and audited provisioning workflow are ready. After the intended Auth user has been created through a trusted process, run this in the Supabase SQL editor as a trusted database administrator:
-
-```sql
-insert into public.platform_admins (user_id)
-values ('REPLACE_WITH_THE_AUTH_USER_UUID')
-on conflict (user_id) do nothing;
-```
-
-- To remove global access, remove the intended row from `public.platform_admins` using the trusted SQL editor. Never substitute a workspace role.
-- The protected admin area includes a tenant directory, business verification queue, and review page. Reviewers can open supporting documents through five-minute signed URLs and record a verified, changes-requested, or rejected decision. Database functions check AAL2 again for tenant listing, document retrieval, and review decisions.\n- Platform support, moderation, account administration, and broader security audit tools remain future work.
-
+- Global privilege is an explicit row in `public.platform_admins`; it is independent of workspace roles. The table and administrator audit log have no direct browser Data API grants.
+- Password sign-in is followed by TOTP authenticator verification. `private.is_platform_admin()` requires both the explicit platform-admin grant and JWT assurance level `aal2`. The protected `/admin` layout and each database management function check that authorization again.
+- The initial administrator is provisioned only through the trusted manual bootstrap in [First platform administrator](FIRST_PLATFORM_ADMIN.md) and `supabase/operations/provision-first-platform-admin.sql`. The SQL requires a specifically identified Auth user with a confirmed email, and refuses to run once an administrator or prior bootstrap record exists. It does not create an account or grant based on a name/email guess.
+- After the first account completes TOTP verification, the **Administrators** module can grant access to another existing, confirmed Auth account by exact email, or revoke a grant with a mandatory reason. It never sends invitations or creates Auth accounts. Every grant/revoke is recorded in `platform_admin_audit`.
+- The console prevents self-revocation and prevents removal of the last administrator. Another AAL2-verified administrator must remove an account's access.
+- The protected admin area includes a tenant directory, business verification queue, private supporting-document review, and administrator roster. Reviewers use short-lived document URLs; database functions check AAL2 again for tenant listing, document retrieval, verification decisions, and administrator changes.
 ## Release boundaries
 
 - Public registration remains disabled until Auth redirect allowlists and verified SMTP delivery are configured. This milestone does not change SMTP, callback settings, or signup flags.

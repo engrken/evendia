@@ -64,9 +64,11 @@ export async function updateEventAction(_previous: EventActionState, formData: F
   if (!allowedKinds.includes(kind)) return { error: "Choose a valid event type." };
   if (eventDate && !/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) return { error: "Choose a valid event date." };
   if (venue.length > 120) return { error: "Venue must be 120 characters or fewer." };
+  const activeWorkspaceId=await getActiveWorkspaceId(context.supabase,context.userId);
+  if(!activeWorkspaceId)return {error:"Select a workspace before editing an event."};
   const { data, error } = await context.supabase.from("events")
     .update({ title, kind, event_date: eventDate || null, venue: venue || null })
-    .eq("id", eventId).select("id").maybeSingle();
+    .eq("workspace_id",activeWorkspaceId).eq("id", eventId).select("id").maybeSingle();
   if (error || !data) return { error: "We couldn't update this event. Check your access and try again." };
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/events");
@@ -82,8 +84,11 @@ async function setEventArchivedState(eventId: string, archived: boolean): Promis
   if (!context) return { error: "Your session has expired. Sign in again to continue." };
   if (!uuidPattern.test(eventId)) return { error: "This event could not be found." };
 
+  const activeWorkspaceId=await getActiveWorkspaceId(context.supabase,context.userId);
+  if(!activeWorkspaceId)return {error:"Select a workspace before changing an event."};
   const { data: event, error: eventError } = await context.supabase
-    .from("events").select("workspace_id,archived_at").eq("id", eventId).maybeSingle();
+    .from("events").select("workspace_id,archived_at")
+    .eq("workspace_id",activeWorkspaceId).eq("id", eventId).maybeSingle();
   if (eventError || !event) return { error: "This event could not be found in your workspace." };
 
   const { data: membership, error: membershipError } = await context.supabase
@@ -187,9 +192,11 @@ async function saveWebsite(formData: FormData, publish: boolean): Promise<Websit
   if (headline.length < 2 || headline.length > 160) return { error: "Headline must be 2–160 characters." };
   if (hostNames.length > 140 || welcomeMessage.length > 1800) return { error: "Please shorten the host names or welcome message." };
 
+  const activeWorkspaceId=await getActiveWorkspaceId(context.supabase,context.userId);
+  if(!activeWorkspaceId)return {error:"Select a workspace before editing an event website."};
   const { data: event, error: eventError } = await context.supabase.from("events")
     .select("id,workspace_id,title,kind,event_date,venue,timezone,archived_at")
-    .eq("id", eventId).maybeSingle();
+    .eq("workspace_id",activeWorkspaceId).eq("id", eventId).maybeSingle();
   if (eventError || !event || event.archived_at) return { error: "This event is unavailable or archived." };
   const { data: membership } = await context.supabase.from("workspace_members")
     .select("role").eq("workspace_id", event.workspace_id).eq("user_id", context.userId).maybeSingle();
@@ -296,8 +303,11 @@ export async function unpublishEventWebsiteAction(_previous: WebsiteActionState,
   if (!context) return { error: "Your session has expired. Sign in again." };
   const eventId = String(formData.get("eventId") ?? "");
   if (!uuidPattern.test(eventId)) return { error: "This event could not be found." };
-  const { data: event } = await context.supabase.from("events").select("workspace_id").eq("id", eventId).maybeSingle();
-  if (!event) return { error: "This event could not be found." };
+  const activeWorkspaceId=await getActiveWorkspaceId(context.supabase,context.userId);
+  if(!activeWorkspaceId)return {error:"Select a workspace before changing an event website."};
+  const { data: event } = await context.supabase.from("events")
+    .select("workspace_id").eq("workspace_id",activeWorkspaceId).eq("id", eventId).maybeSingle();
+  if (!event) return { error: "This event could not be found in the active workspace." };
   const { data: membership } = await context.supabase.from("workspace_members").select("role")
     .eq("workspace_id", event.workspace_id).eq("user_id", context.userId).maybeSingle();
   if (!membership || !["owner", "admin", "planner", "editor"].includes(membership.role)) return { error: "You don't have permission to unpublish this website." };
@@ -341,8 +351,11 @@ export async function setEventWebsiteCoverImageAction(
   const path = String(formData.get("path") ?? "");
   if (!uuidPattern.test(eventId)) return { error: "This event could not be found." };
 
+  const activeWorkspaceId=await getActiveWorkspaceId(context.supabase,context.userId);
+  if(!activeWorkspaceId)return {error:"Select a workspace before changing an event cover image."};
   const { data: event, error: eventError } = await context.supabase.from("events")
-    .select("id,workspace_id,title,archived_at").eq("id", eventId).maybeSingle();
+    .select("id,workspace_id,title,archived_at")
+    .eq("workspace_id",activeWorkspaceId).eq("id", eventId).maybeSingle();
   if (eventError || !event || event.archived_at) return { error: "This event is unavailable or archived." };
 
   const { data: membership } = await context.supabase.from("workspace_members")
@@ -398,8 +411,11 @@ export async function removeEventWebsiteCoverImageAction(
   if (!context) return { error: "Your session has expired. Sign in again." };
   const eventId = String(formData.get("eventId") ?? "");
   if (!uuidPattern.test(eventId)) return { error: "This event could not be found." };
+  const activeWorkspaceId=await getActiveWorkspaceId(context.supabase,context.userId);
+  if(!activeWorkspaceId)return {error:"Select a workspace before changing an event cover image."};
   const { data: event } = await context.supabase.from("events")
-    .select("workspace_id,archived_at").eq("id", eventId).maybeSingle();
+    .select("workspace_id,archived_at")
+    .eq("workspace_id",activeWorkspaceId).eq("id", eventId).maybeSingle();
   if (!event || event.archived_at) return { error: "This event is unavailable or archived." };
   const { data: membership } = await context.supabase.from("workspace_members")
     .select("role").eq("workspace_id", event.workspace_id).eq("user_id", context.userId).maybeSingle();
@@ -426,8 +442,11 @@ async function getEditableEvent(eventId: string) {
   const context = await getCurrentUserId();
   if (!context) return { error: "Your session has expired. Sign in again." as const };
   if (!uuidPattern.test(eventId)) return { error: "This event could not be found." as const };
+  const activeWorkspaceId=await getActiveWorkspaceId(context.supabase,context.userId);
+  if(!activeWorkspaceId)return {error:"Select a workspace before managing event records." as const};
   const { data: event, error: eventError } = await context.supabase.from("events")
-    .select("id,workspace_id,archived_at").eq("id", eventId).maybeSingle();
+    .select("id,workspace_id,archived_at")
+    .eq("workspace_id",activeWorkspaceId).eq("id", eventId).maybeSingle();
   if (eventError || !event || event.archived_at) return { error: "This event is unavailable or archived." as const };
   const { data: membership, error: membershipError } = await context.supabase.from("workspace_members")
     .select("role").eq("workspace_id", event.workspace_id).eq("user_id", context.userId).maybeSingle();

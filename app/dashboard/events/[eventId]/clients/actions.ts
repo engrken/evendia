@@ -23,16 +23,26 @@ export async function createClientInviteAction(eventId:string,_previous:ClientIn
 }
 
 export async function revokeClientInviteAction(eventId:string,inviteId:string){
+ const event=await getCurrentEvent(eventId);
+ if(!event||event.archived_at)throw new Error("This event is not part of the active workspace.");
  const context=await getCurrentUserId();
  if(!context)throw new Error("Authentication required");
+ const {data:access,error:accessError}=await context.supabase.rpc("list_event_client_access",{p_event_id:eventId});
+ const invites=(access as {invites?:{id:string}[]}|null)?.invites??[];
+ if(accessError||!invites.some(invite=>invite.id===inviteId))throw new Error("This invitation is not part of the active event.");
  const {error}=await context.supabase.rpc("revoke_event_client_invite",{p_invite_id:inviteId});
  if(error)throw new Error("Unable to revoke this client invitation.");
  revalidatePath("/dashboard/events/"+eventId+"/clients");
 }
 
 export async function revokeClientAccessAction(eventId:string,clientUserId:string){
+ const event=await getCurrentEvent(eventId);
+ if(!event||event.archived_at)throw new Error("This event is not part of the active workspace.");
  const context=await getCurrentUserId();
  if(!context)throw new Error("Authentication required");
+ const {data:access,error:accessError}=await context.supabase.rpc("list_event_client_access",{p_event_id:eventId});
+ const members=(access as {members?:{user_id:string}[]}|null)?.members??[];
+ if(accessError||!members.some(member=>member.user_id===clientUserId))throw new Error("This client is not assigned to the active event.");
  const {error}=await context.supabase.rpc("set_event_client_access",{p_event_id:eventId,p_client_user_id:clientUserId,p_active:false});
  if(error)throw new Error("Unable to revoke this client's event access.");
  revalidatePath("/dashboard/events/"+eventId+"/clients");

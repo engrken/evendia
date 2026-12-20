@@ -1,0 +1,25 @@
+.platform-admin-page{max-width:1040px}
+.platform-admin-manager{display:grid;gap:16px;margin-top:27px}
+.platform-admin-manager .admin-table-card{margin:0}
+.platform-admin-manager h2{margin:5px 0;color:#344e43;font:500 22px "Playfair Display",Georgia,serif}
+.admin-manager-note{margin:8px 0 15px;color:#7d887e;font-size:9px;line-height:1.8;max-width:780px}
+.platform-admin-roster{display:grid}
+.platform-admin-roster>article{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.8fr);gap:18px;padding:15px 0;border-top:1px solid #eeece5}
+.platform-admin-identity{display:grid;align-content:start;gap:5px;min-width:0}
+.platform-admin-identity strong{color:#425747;font-size:10px;overflow-wrap:anywhere}
+.platform-admin-identity small{color:#92978d;font-size:8px}
+.admin-grant-form,.admin-revoke-form{display:grid;gap:9px}
+.admin-grant-form label,.admin-revoke-form label{display:grid;gap:6px;color:#718071;font-size:8px;font-weight:700}
+.admin-grant-form input,.admin-grant-form textarea,.admin-revoke-form input{width:100%;padding:10px;border:1px solid #e4e2d9;border-radius:3px;background:#fffefa;color:#344e43;font:inherit;font-size:9px}
+.admin-grant-form button,.admin-revoke-form button{justify-self:start;margin:0}
+.admin-danger-button{min-height:34px;padding:0 13px;border:1px solid #e3d2ca;background:#faf1ed;color:#956c5e;font:inherit;font-size:8px;font-weight:700;cursor:pointer}
+.admin-danger-button:disabled,.admin-grant-form button:disabled{opacity:.55;cursor:wait}
+.admin-action-error,.admin-action-message{margin:0;color:#a45545;font-size:8px;line-height:1.5}
+.admin-action-message{color:#5c7a60}
+.admin-self-access-note{color:#8d856d;font-size:8px;line-height:1.6}
+.admin-audit-list article{padding:12px 0;border-top:1px solid #eeece5}
+.admin-audit-row-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.admin-audit-row-heading strong{color:#526653;font-size:9px;text-transform:capitalize}
+.admin-audit-row-heading small,.admin-audit-list article>small{color:#92978d;font-size:8px}
+.admin-audit-list article p{margin:5px 0;color:#788578;font-size:8px}
+@media(max-width:760px){.platform-admin-roster>article{grid-template-columns:1fr}.admin-audit-row-heading{align-items:flex-start;flex-direction:column}}
