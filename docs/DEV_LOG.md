@@ -698,3 +698,35 @@
 - No email delivery, public registration, generated identities, test events, guest records, or client accounts were introduced.
 - Response deadlines, identity-verification playbooks, evidence retention, escalation, and final rights-request operating procedures still require legal/operator approval.
 - Authenticated guest/client and organizer/platform browser acceptance remains pending until real approved accounts and invitations exist.
+
+
+
+## 2026-12-20 — Operational privacy procedures and controlled onboarding preparation
+
+**Outcome:** Added operator-facing privacy and controlled onboarding runbooks while preserving the closed-account model. Public registration and SMTP remain disabled.
+
+### Operational privacy
+- Added `docs/PRIVACY_OPERATIONS.md` with data-category inventory, privacy-request intake/routing, proportionate identity/authority checks, action approval, secure response, proposed retention decision register, incident/breach escalation, access hygiene, backup reconciliation, and periodic governance review.
+- Internal request targets are explicitly labelled operational targets, not statutory deadlines. Philippine privacy counsel must approve the applicable rights-request timing and legal obligations.
+- Documented the NPC breach-reporting escalation references and the need for timely controller/operator coordination.
+
+### Controlled onboarding
+- Added `docs/ONBOARDING_READINESS.md` with manual account provisioning, portal separation, invitation-only client acceptance, pilot UAT evidence, stop conditions, and explicit production activation gates.
+- Confirmed the first-admin and first-organizer procedures remain manual. No Auth users, workspaces, events, guests, client invitations, or test data were created.
+- Legal Notice and Terms remain initial drafts pending operator identity, service address, privacy/DPO contact, retention schedule, processor/cross-border disclosures, and Philippine legal review.
+
+### Email fail-closed hardening
+- Added a separate `EVENDIA_AUTH_EMAIL_DELIVERY_ENABLED` gate before the password-reset action calls Supabase email delivery.
+- Updated the forgot-password page to explain that recovery email is unavailable while outbound delivery is disabled.
+- Public sign-up continues to require `EVENDIA_AUTH_SIGNUP_ENABLED=true`; the production setting remains false.
+- Added regression assertions for the independent email-delivery gate. SMTP was not configured and no email was sent.
+
+### Production verification and known drift
+- Supabase production is `ACTIVE_HEALTHY`; Auth users, workspaces, workspace memberships, platform admins, legal acknowledgements, support cases, and privacy request/audit records are all zero.
+- Supabase migration history includes `20261220102131_evendia_privacy_request_responses`, but the corresponding SQL file is absent from the current GitHub main tree. Do not fabricate or replay a replacement migration. Reconcile the exact applied migration source into the repository before the next database migration.
+- Production database tables and privacy functions were inspected read-only. Privacy request tables have RLS enabled and direct browser grants revoked; platform review functions independently require AAL2.
+- A full production backup, off-site copy, separate-project restore, first platform-admin bootstrap, and authenticated organizer/client UAT remain incomplete.
+
+### Release boundary
+- No database migration, Auth setting, SMTP setting, public-registration setting, Turnstile key, or Vercel production environment value was changed by this milestone.
+- This milestone prepares operational procedures; it does not declare Evendia ready for broad onboarding.
