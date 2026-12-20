@@ -44,8 +44,6 @@ export async function getCurrentEvent(eventId: string): Promise<EventRecord | nu
 }
 
 
-import { loadAllRows } from "./pagination";
-
 export type OrganizerEventInsight = {
   eventId: string;
   guestCount: number;
