@@ -22,5 +22,5 @@ export default async function DashboardLayout({children}:Readonly<{children:Reac
  });
  const activeWorkspaceId=await resolveActiveWorkspaceId(workspaces.map(w=>w.id));
  const activeWorkspace=workspaces.find(w=>w.id===activeWorkspaceId)??null;
- return <DashboardShell accountLabel={accountLabel} workspaces={workspaces} activeWorkspaceId={activeWorkspaceId} activeWorkspaceName={activeWorkspace?.name??null}>{children}</DashboardShell>;
+ return <DashboardShell accountLabel={accountLabel} workspaces={workspaces} activeWorkspaceId={activeWorkspaceId} activeWorkspaceName={activeWorkspace?.name??null} activeWorkspaceRole={activeWorkspace?.role??null}>{children}</DashboardShell>;
 }

@@ -17,6 +17,8 @@ Evendia brings event websites, guest management, private invitations, RSVP colle
 - Client accounts receive read-only access only to active events explicitly assigned to that user; the client view does not expose guest contacts or organizer controls.
 - Platform administrator grants are separate from workspace roles and require TOTP authenticator verification (AAL2).
 - Reversible event archival and restoration.
+- Initial Privacy Notice and Terms of Service pages with a mandatory acknowledgement on organizer, client, and platform-admin sign-in; accepted document versions are recorded by portal.
+- Owner-initiated workspace-erasure request and AAL2 platform-admin review workflow with an audit history. This is a request/review process only; no hard-delete or automatic purge action exists.
 - Event website builder with draft/publish controls, allowlisted public snapshots, private image uploads, and explicit consent before publishing a cover image.
 - Private event guest and household records, CSV import, soft archival, and field-only audit history.
 - Recipient-scoped guest invitation links using 256-bit opaque tokens, SHA-256 hashes at rest, 30-day expiry, replacement, and revocation.

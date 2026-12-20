@@ -4,16 +4,26 @@ import {createClient} from "@/lib/supabase/server";
 export type AuthActionState={error?:string;message?:string};
 type Portal="organizer"|"client"|"admin";
 const SITE_URL=process.env.NEXT_PUBLIC_SITE_URL??"https://evendia.vercel.app";
+const TERMS_VERSION="2026-12-20-v1";
+const PRIVACY_VERSION="2026-12-20-v1";
 function readEmail(formData:FormData){return String(formData.get("email")??"").trim().toLowerCase();}
 function safeClientInvitePath(value:string){return /^\/client-invites\/[A-Za-z0-9_-]{43}$/.test(value);}
 function safeOrganizerNextPath(value:string){return /^\/workspace-invites\/[A-Za-z0-9_-]{43}$/.test(value);}
 export async function signInAction(_previous:AuthActionState,formData:FormData):Promise<AuthActionState>{
  const email=readEmail(formData),password=String(formData.get("password")??""),portalValue=String(formData.get("portal")??"organizer");
+ if(String(formData.get("legalAccepted")??"")!=="yes")return {error:"Review the Privacy Notice and accept the Terms of Service before signing in."};
  if(!email||!email.includes("@")||!password)return {error:"Enter a valid email address and password."};
  if(!["organizer","client","admin"].includes(portalValue))return {error:"Choose a valid Evendia portal."};
  const portal=portalValue as Portal,supabase=await createClient();
  const {data,error}=await supabase.auth.signInWithPassword({email,password});
  if(error||!data.user?.id)return {error:"We couldn't sign you in with those details. Check your email and password, then try again."};
+ const {error:acceptanceError}=await supabase.rpc("record_user_legal_acceptance",{
+  p_terms_version:TERMS_VERSION,p_privacy_version:PRIVACY_VERSION,p_portal:portal
+ });
+ if(acceptanceError){
+  await supabase.auth.signOut();
+  return {error:"We couldn't record your acknowledgement. Please try again; your account has not been kept signed in."};
+ }
  if(portal==="organizer"){
   const nextPath=String(formData.get("nextPath")??"");
   if(safeOrganizerNextPath(nextPath))redirect(nextPath);

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import "./auth/legal.css";
 
 const siteUrl = "https://evendia.vercel.app";
 

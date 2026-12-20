@@ -233,6 +233,7 @@ export default function HomePage() {
         <div className="footer-inner section-shell">
           <a className="brand footer-brand" href="#top"><BrandMark /><span>evendia</span></a>
           <span className="footer-tagline">A thoughtful home for every celebration.</span>
+          <nav className="footer-legal" aria-label="Legal documents"><a href="/privacy">Privacy Notice</a><a href="/terms">Terms of Service</a><a href="/access">Account access</a></nav>
           <span className="footer-copy">© {new Date().getFullYear()} Evendia. Made for moments that matter.</span>
         </div>
       </footer>

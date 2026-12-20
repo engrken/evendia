@@ -6,19 +6,20 @@ import {useState} from "react";
 import {signOutAction} from "@/app/auth/actions";
 import {switchActiveWorkspaceAction} from "./workspaces/actions";
 type WorkspaceOption={id:string;name:string;slug:string;role:string};
-const items=[
+const items:{label:string;href:string;icon:string;upcoming?:boolean;ownerOnly?:boolean}[]=[
  {label:"Overview",href:"/dashboard",icon:"⌂"},
  {label:"My events",href:"/dashboard/events",icon:"✳"},
  {label:"Team",href:"/dashboard/team",icon:"♧"},
  {label:"Business verification",href:"/dashboard/business",icon:"◇"},
  {label:"Ownership offers",href:"/dashboard/ownership",icon:"⇄"},
+ {label:"Data & privacy requests",href:"/dashboard/data-requests",icon:"◇",ownerOnly:true},
  {label:"Invitations",href:"/dashboard/invitations",icon:"✉"},
  {label:"Guest list",href:"/dashboard/guests",icon:"♡"},
  {label:"Seating planner",href:"/dashboard/seating",icon:"▦"},
  {label:"Games & activities",href:"/dashboard/games",icon:"✦",upcoming:true},
 ];
 function BrandMark(){return <span className="dash-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 3.8 23.7 15l11.2 5-11.2 3.7L20 35l-3.7-11.3L5 20l11.3-5L20 3.8Z" fill="currentColor"/><circle cx="30.5" cy="9.5" r="3" fill="#C8A96B"/></svg></span>;}
-export function DashboardShell({children,accountLabel,workspaces,activeWorkspaceId,activeWorkspaceName}:{children:ReactNode;accountLabel:string;workspaces:WorkspaceOption[];activeWorkspaceId:string|null;activeWorkspaceName:string|null}){
+export function DashboardShell({children,accountLabel,workspaces,activeWorkspaceId,activeWorkspaceName,activeWorkspaceRole}:{children:ReactNode;accountLabel:string;workspaces:WorkspaceOption[];activeWorkspaceId:string|null;activeWorkspaceName:string|null;activeWorkspaceRole:string|null}){
  const pathname=usePathname();
  const [open,setOpen]=useState(false);
  return <div className="organizer-app">
@@ -31,7 +32,7 @@ export function DashboardShell({children,accountLabel,workspaces,activeWorkspace
    </div>
    <div className="sidebar-kicker">WORKSPACE TOOLS</div>
    <nav className="sidebar-nav" aria-label="Organizer navigation">
-    {items.map(item=>{
+    {items.filter(item=>!item.ownerOnly||activeWorkspaceRole==="owner").map(item=>{
      const active=item.href==="/dashboard"?pathname===item.href:item.href==="/dashboard/events"?pathname.startsWith("/dashboard/events")&&!pathname.includes("/seating"):item.href==="/dashboard/seating"?pathname.startsWith(item.href)||pathname.includes("/seating"):pathname.startsWith(item.href);
      return <Link key={item.href} href={item.href} onClick={()=>setOpen(false)} className={"sidebar-link"+(active?" active":"")}>
       <span className="sidebar-link-icon">{item.icon}</span><span>{item.label}</span>{item.upcoming?<small>PREVIEW</small>:null}

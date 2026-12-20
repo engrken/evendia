@@ -243,3 +243,6 @@ h1 em, h2 em { font-weight: 500; color: #8c7751; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+.footer-legal{display:flex;align-items:center;gap:15px}.footer-legal a{color:#738074;font-size:8px;text-decoration:underline;text-underline-offset:3px}.footer-legal a:hover{color:var(--green-deep)}
+@media(max-width:760px){.footer-legal{order:3;justify-content:center;width:100%;flex-wrap:wrap}.footer-copy{width:100%}}

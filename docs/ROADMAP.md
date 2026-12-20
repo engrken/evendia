@@ -95,6 +95,18 @@
 ## Milestone 10 — Event-type expansion
 - [ ] Birthdays, anniversaries, graduations, reunions, conferences, and corporate templates.
 
+## Milestone 11 — Privacy, terms, and data governance
+- [x] Publish an initial Privacy Notice and Terms of Service draft at \`/privacy\` and \`/terms\`.
+- [x] Prompt all three authenticated sign-in portals to review the documents and acknowledge the current versions before sign-in.
+- [x] Record acknowledgement versions and portal in a restricted, server-written database ledger.
+- [x] Add an owner-only workspace-erasure request flow and AAL2 platform-admin review queue with audit history, withdrawal, hold, decline, and case closure.
+- [x] Keep erasure non-destructive: request submission, review, withdrawal, decline, and closure do not delete records.
+- [ ] Complete the operator's legal identity, service address, support/privacy contact, and designated privacy contact details.
+- [ ] Approve data-category and backup retention periods; define legal holds, portability/export and erasure verification; obtain Philippine privacy-law review.
+- [ ] Complete and publish the final processor/subprocessor and cross-border transfer disclosures before general onboarding.
+- [ ] Implement guest/client rights-request intake and a documented response process across organizers and the platform operator.
+- [ ] Execute the first encrypted production backup, configure protected off-site retention, and rehearse a separate-project restoration before accepting real customer data.
+
 ## Release guardrails
 - Do not create unnecessary previews, database environments, or seeds.
 - Do not store real guest data before tenant isolation, invitation lifecycle, rate limits, audit, and data-governance controls pass.

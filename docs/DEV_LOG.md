@@ -541,3 +541,35 @@
 - Applied the additive function replacement to production and verified the deployed function definition, fixed search path, Security Definer setting, and existing anonymous/public RPC execution path.
 - Production has no guest invitations or event websites, so this change was not tested against real invitation data. No Auth users, workspaces, events, guests, invitations, RSVP records, or Storage objects were created.
 - Added regression coverage for the published-only join, the invitation token hash guard, safe slug rendering, and separation from the public website route.
+
+
+## 2026-12-20 — Initial legal documents and non-destructive data governance
+
+**Outcome:** Added the first Evendia Privacy Notice and Terms of Service drafts, a mandatory legal acknowledgement on every authenticated sign-in portal, and an owner-initiated workspace-erasure request/review workflow. This does not enable public registration, SMTP, hard deletion, or automated retention purges.
+
+### Legal documents and sign-in
+- Added public pages at \`/privacy\` and \`/terms\`, version \`2026-12-20-v1\`, with explicit draft banners.
+- The drafts explain current account, workspace, business verification, event website, guest, invitation, RSVP, seating, security, and support information; host/operator responsibilities; current hosting/service providers; user rights; and product limitations.
+- Organizer, event-client, and platform-administrator sign-in screens share the same blocking acknowledgement. The user must open/review the documents and check the acknowledgement before the password form is shown.
+- The server action independently requires the acknowledgement marker, authenticates the account, and records Terms/Privacy version plus portal through a restricted RPC before completing portal routing. If the record cannot be written, the server signs out and refuses to keep the session active.
+- The privacy notice is acknowledged as a notice; the checkbox is not treated as blanket consent to every processing purpose.
+
+### Database and request workflow
+- Applied migration \`20261220054744_evendia_legal_and_data_governance\`.
+- Added the restricted legal acknowledgement ledger and authenticated-only recorder RPC.
+- Added an owner-only workspace-erasure request, owner request history and withdrawal, and an AAL2 platform-admin queue/review function.
+- All requests and review decisions have immutable-by-client audit entries. The admin review supports under-review, on-hold, declined, and closed states. Closing a request closes its review case only.
+- No hard-delete function, cascade purge, background retention job, or automatic data-erasure path was added. Existing event archive/restore stays reversible.
+
+### Remaining legal and production gates
+- These are initial drafts, not final legal advice or a completed compliance assessment.
+- Operator legal identity, registered/service address, privacy/DPO contact, full processor details, cross-border transfer safeguards, and a defensible retention schedule still need to be supplied and reviewed.
+- Guest/client data-rights request routing still needs a complete documented process.
+- Before real customer data is accepted, run and protect the first full encrypted production backup and complete a separate-project restore rehearsal.
+- Registration remains disabled and SMTP configuration untouched.
+
+### Verification boundary
+- Production migration ledger records version \`20261220054744\`.
+- After migration, the new acknowledgement, request, and audit tables had zero rows; RLS was enabled and direct browser-role grants were revoked.
+- Supabase security advisor returned informational RLS-enabled/no-policy notices for the restricted-RPC-only tables; no new warning-level findings were returned.
+- No Auth users, workspaces, events, guests, invitations, legal acceptance rows, or data-request test rows were created. Authenticated browser UAT remains pending until authorized real accounts exist.
