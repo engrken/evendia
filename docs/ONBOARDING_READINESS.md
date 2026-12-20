@@ -16,6 +16,7 @@
 - [ ] Privacy Notice and Terms are reviewed and approved by Philippine privacy counsel; draft banners are removed only after the underlying details and versioned acknowledgement are ready.
 - [ ] Privacy request handling, identity verification, escalation, statutory deadlines and retention schedule are approved.
 - [ ] Processor/subprocessor list and cross-border transfer safeguards are reviewed and disclosed.
+- [ ] In Supabase Dashboard, explicitly verify Auth > Settings > Allow new users to sign up is OFF. The Evendia server-action flag does not disable the direct Supabase Auth sign-up endpoint.
 - [ ] Full encrypted production backup is completed, independently stored off-site, checksum-verified and restored to a separate approved project.
 - [ ] Backup generations and retention/expiry are documented; restore reconciliation for later erasure/holds is tested.
 - [ ] First platform administrator is manually provisioned using FIRST_PLATFORM_ADMIN.md, then TOTP/AAL2 and the administrator roster are verified.
@@ -77,7 +78,7 @@ The following must remain false/off until separately approved and tested:
 - EVENDIA_AUTH_SIGNUP_ENABLED=false
 - EVENDIA_AUTH_EMAIL_DELIVERY_ENABLED=false
 - SMTP provider configuration: absent/disabled
-- Supabase Auth email provider SMTP: not configured for production delivery
+- Supabase Auth email provider SMTP: must be confirmed disabled in the Supabase Dashboard before pilot onboarding
 - Public registration: disabled
 
 Do not set any of these values to true as part of this onboarding-preparation milestone. Enabling email delivery or public registration requires a separate explicit owner decision, verified SMTP credentials, Auth Site URL/redirect allowlist checks, real mailbox tests, rate limits, abuse monitoring, and a rollback plan.
