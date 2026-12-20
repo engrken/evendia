@@ -671,3 +671,30 @@
 - Added regression assertions for published-slug lookup, canonical URL, social metadata, approved public-cover bucket selection, the default noindex policy, and exact escaped media/whitespace patterns.
 - No database migration, Auth user, guest/event record, new service, or test data was added.
 - This change is grouped into one main-branch commit. CI and the production deployment must pass before the feature is considered released.
+
+
+## 2026-12-20 — Guest and client privacy rights request workflow
+
+**Outcome:** Added separate request paths for invitation-verified guests and authenticated event clients, plus workspace-organizer handling and an AAL2 platform oversight queue. This is an intake and review workflow only; it does not automatically export, disclose, modify, or delete data.
+
+### Database and authorization
+- Applied migration `20261220100707_evendia_guest_client_data_rights_requests`.
+- Guest submissions require a current, unrevoked, unexpired private invitation for a non-archived guest and event. The raw invitation token is SHA-256 hashed for eligibility lookup and is not stored in the request or audit record.
+- A private per-invitation counter limits guest request submissions to two per rolling 24-hour window. A duplicate open guest request for the same invitation is rejected.
+- Client submissions require an authenticated user with an active client assignment. An optional event must be active and explicitly assigned to that account. One open request per client account is allowed; clients can withdraw open requests.
+- Guest request review is limited to owner/admin members of the request's actual workspace. Client requests are visible to the requester and AAL2 platform administrators, not to event hosts.
+- Request and audit tables have RLS enabled and direct `anon`/`authenticated` grants revoked. Narrow RPC functions enforce request ownership, workspace scope, current membership, or platform-admin AAL2 as appropriate.
+- Audit rows record requester type, actor, action, status transitions, note, and timestamp.
+
+### Application
+- Added a privacy request form to the private guest invitation.
+- Added an authenticated client privacy page for account-level/event-level requests, request history, and withdrawal.
+- Added a workspace owner/admin queue for guest requests and audited response status updates.
+- Added an AAL2 platform queue covering both guest and client requests.
+- Added navigation links and regression coverage for the privacy request boundaries.
+
+### Boundaries and remaining work
+- A status such as fulfilled or completed is an organizer/operator declaration only; it does not execute a data export, correction, or deletion.
+- No email delivery, public registration, generated identities, test events, guest records, or client accounts were introduced.
+- Response deadlines, identity-verification playbooks, evidence retention, escalation, and final rights-request operating procedures still require legal/operator approval.
+- Authenticated guest/client and organizer/platform browser acceptance remains pending until real approved accounts and invitations exist.

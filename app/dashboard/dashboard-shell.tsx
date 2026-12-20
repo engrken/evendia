@@ -14,6 +14,7 @@ const items:{label:string;href:string;icon:string;upcoming?:boolean;ownerOnly?:b
  {label:"Business verification",href:"/dashboard/business",icon:"◇"},
  {label:"Ownership offers",href:"/dashboard/ownership",icon:"⇄"},
  {label:"Data & privacy requests",href:"/dashboard/data-requests",icon:"◇",ownerOnly:true},
+ {label:"Guest privacy requests",href:"/dashboard/privacy-requests",icon:"⌕",adminOnly:true},
  {label:"Invitations",href:"/dashboard/invitations",icon:"✉"},
  {label:"Guest list",href:"/dashboard/guests",icon:"♡"},
  {label:"Seating planner",href:"/dashboard/seating",icon:"▦"},
@@ -33,7 +34,7 @@ export function DashboardShell({children,accountLabel,workspaces,activeWorkspace
    </div>
    <div className="sidebar-kicker">WORKSPACE TOOLS</div>
    <nav className="sidebar-nav" aria-label="Organizer navigation">
-    {items.filter(item=>!item.ownerOnly||activeWorkspaceRole==="owner").map(item=>{
+    {items.filter(item=>(!item.ownerOnly||activeWorkspaceRole==="owner")&&(!item.adminOnly||activeWorkspaceRole==="owner"||activeWorkspaceRole==="admin")).map(item=>{
      const active=item.href==="/dashboard"?pathname===item.href:item.href==="/dashboard/events"?pathname.startsWith("/dashboard/events")&&!pathname.includes("/seating"):item.href==="/dashboard/seating"?pathname.startsWith(item.href)||pathname.includes("/seating"):pathname.startsWith(item.href);
      return <Link key={item.href} href={item.href} onClick={()=>setOpen(false)} className={"sidebar-link"+(active?" active":"")}>
       <span className="sidebar-link-icon">{item.icon}</span><span>{item.label}</span>{item.upcoming?<small>PREVIEW</small>:null}

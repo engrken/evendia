@@ -104,7 +104,8 @@
 - [ ] Complete the operator's legal identity, service address, support/privacy contact, and designated privacy contact details.
 - [ ] Approve data-category and backup retention periods; define legal holds, portability/export and erasure verification; obtain Philippine privacy-law review.
 - [ ] Complete and publish the final processor/subprocessor and cross-border transfer disclosures before general onboarding.
-- [ ] Implement guest/client rights-request intake and a documented response process across organizers and the platform operator.
+- [x] Implement invitation-verified guest and authenticated event-client data-rights request intake, workspace-scoped organizer handling, AAL2 platform oversight, withdrawal, rate limits, and immutable-by-client audit history.
+- [ ] Complete the operator's documented response timelines, identity-verification playbook, and legal review for guest/client rights requests.
 - [ ] Execute the first encrypted production backup, configure protected off-site retention, and rehearse a separate-project restoration before accepting real customer data.
 
 ## Milestone 12 — In-app support and moderation

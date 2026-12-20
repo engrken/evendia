@@ -162,3 +162,13 @@ The product is not ready for real customer data until:
 - Business evidence must remain in a private storage bucket. Only the submitting workspace's owners/admins and platform administrators with an AAL2 authenticator session may access it.
 - Submission, document changes, and platform review decisions must be auditable. Review decisions include verified, changes requested, and not approved.
 - A verified status means Evendia reviewed the supplied documents; it is not a government endorsement, legal opinion, guarantee of service quality, or a numeric trust score.
+
+
+## 12. Individual guest and client data-rights requests
+
+- A guest with a current private invitation can submit an event-scoped request for access, rectification, erasure, restriction, objection, portability, or other privacy support. The invitation token is validated server-side and hashed for lookup; it is never stored with the request. Submissions are invitation-rate-limited.
+- A signed-in client with active event-client access can submit an account-level request or scope it to an event currently assigned to that account. Clients can review and withdraw an open request.
+- Guest requests are visible to the relevant workspace owner/admin and the AAL2 platform privacy queue. Client requests are visible to the requester and the AAL2 platform privacy queue; they are not exposed to event hosts.
+- Request details are bounded and should contain only information needed to identify the request scope. Direct browser table access is revoked; access is through narrowly scoped authorization functions.
+- Review status is not proof of identity or authority and is not execution of access disclosure, correction, restriction, portability, or erasure. Substantive actions require separate identity/scope checks, applicable retention/legal-hold review, and a documented operator procedure.
+- No request triggers automatic data export, disclosure, account deletion, guest deletion, event deletion, or retention purge.

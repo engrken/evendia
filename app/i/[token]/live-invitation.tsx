@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { submitPublicEventRsvpAction } from "@/app/dashboard/actions";
 import {GuestSafetyReportForm} from "./guest-safety-report";
+import {GuestDataRightsRequestForm} from "./guest-data-rights-request";
 import { formatEventDate } from "@/lib/supabase/types";
 import styles from "./invitation.module.css";
 
@@ -130,6 +131,7 @@ export function LiveInvitation({
         </section>
 
         <GuestSafetyReportForm token={token}/>
+        <GuestDataRightsRequestForm token={token}/>
 
         <div className={styles.sampleNote}>
           This link is private to the person invited. It expires on{" "}
