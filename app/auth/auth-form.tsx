@@ -8,7 +8,7 @@ const actions:Record<Mode,(state:AuthActionState,formData:FormData)=>Promise<Aut
 export function AuthForm({mode,portal="organizer",nextPath=""}:{mode:Mode;portal?:Portal;nextPath?:string}){
  const [state,formAction,pending]=useActionState(actions[mode],{}),isSignUp=mode==="sign-up",isSignIn=mode==="sign-in",isForgot=mode==="forgot";
  return <form className="auth-form" action={formAction}>
-  {isSignIn?<><input type="hidden" name="portal" value={portal}/>{portal==="client"&&nextPath?<input type="hidden" name="nextPath" value={nextPath}/>:null}</>:null}
+  {isSignIn?<><input type="hidden" name="portal" value={portal}/>{nextPath?<input type="hidden" name="nextPath" value={nextPath}/>:null}</>:null}
   {isSignUp?<><label htmlFor="displayName">Your name</label><input id="displayName" name="displayName" autoComplete="name" minLength={2} maxLength={80} required/></>:null}
   {!isForgot&&mode!=="update-password"?<><label htmlFor="email">Email address</label><input id="email" name="email" type="email" autoComplete="email" maxLength={254} required/></>:null}
   {isSignIn||isSignUp||mode==="update-password"?<><label htmlFor="password">{mode==="update-password"?"New password":"Password"}</label><input id="password" name="password" type="password" autoComplete={isSignIn?"current-password":"new-password"} minLength={mode==="sign-in"?1:10} required/></>:null}

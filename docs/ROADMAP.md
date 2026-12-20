@@ -20,7 +20,8 @@
 - [x] Connect event-specific guest/invitation previews to cloud event workspaces while retaining fictional browser-local records.
 - [x] Reversible event archive/restore with role-checked server actions and a separate archived-events view.
 - [x] Event owner/admin client access manager with invitation creation, link rotation, pending-list/revocation, and active-client access revocation.
-- [ ] Workspace collaboration and membership management.
+- [x] Workspace team roster for owners/admins, manual verified-email invitation links, role assignment (planner/editor/viewer), invitation revocation, member removal, and audited membership changes.
+- [ ] Multi-workspace switching and explicit owner/admin transfer workflow.
 
 ## Milestone 3 — Data foundation and authentication
 - [x] Provision isolated Supabase project in Singapore.

@@ -6,6 +6,7 @@ type Portal="organizer"|"client"|"admin";
 const SITE_URL=process.env.NEXT_PUBLIC_SITE_URL??"https://evendia.vercel.app";
 function readEmail(formData:FormData){return String(formData.get("email")??"").trim().toLowerCase();}
 function safeClientInvitePath(value:string){return /^\/client-invites\/[A-Za-z0-9_-]{43}$/.test(value);}
+function safeOrganizerNextPath(value:string){return /^\/workspace-invites\/[A-Za-z0-9_-]{43}$/.test(value);}
 export async function signInAction(_previous:AuthActionState,formData:FormData):Promise<AuthActionState>{
  const email=readEmail(formData),password=String(formData.get("password")??""),portalValue=String(formData.get("portal")??"organizer");
  if(!email||!email.includes("@")||!password)return {error:"Enter a valid email address and password."};
@@ -13,6 +14,10 @@ export async function signInAction(_previous:AuthActionState,formData:FormData):
  const portal=portalValue as Portal,supabase=await createClient();
  const {data,error}=await supabase.auth.signInWithPassword({email,password});
  if(error||!data.user?.id)return {error:"We couldn't sign you in with those details. Check your email and password, then try again."};
+ if(portal==="organizer"){
+  const nextPath=String(formData.get("nextPath")??"");
+  if(safeOrganizerNextPath(nextPath))redirect(nextPath);
+ }
  if(portal==="client"){
   const nextPath=String(formData.get("nextPath")??"");
   if(safeClientInvitePath(nextPath))redirect(nextPath);

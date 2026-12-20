@@ -385,3 +385,26 @@
 - Production still has zero Auth users and zero seating records, so a real signed-in organizer cannot exercise browser undo/redo yet. This is not marked as completed end-to-end acceptance.
 - Regression tests cover history formatting, table movement/capacity changes, deleted-object labels, state transitions, and migration security contracts.
 - No new Supabase project/branch, production test account, seed data, Storage bucket, SMTP setting, or GatherPlay integration was added.
+
+
+## 2026-12-20 — Workspace team access and manual member invitations
+
+**Outcome:** Added the first workspace collaboration layer without enabling public registration or email delivery.
+
+### Database and authorization
+- Added workspace invitation records with 256-bit random tokens, SHA-256 hashes at rest, 30-day expiry, one pending invitation per workspace/email, replacement, revocation, and one-time acceptance.
+- Acceptance requires an authenticated account, confirmed email matching the invited address, a live token, and an active workspace owner/admin. Membership is inserted atomically with invitation acceptance.
+- Invitations can assign only planner, editor, or viewer. Owners/admins cannot be granted through this invitation flow.
+- Added manager-only workspace roster, role update, and member removal RPCs. Owner/admin memberships are protected from role changes and removal in this screen.
+- Added a workspace member audit trail for invite creation/revocation/acceptance, role changes, and member removal. Direct Data API access to invitation/audit tables is revoked.
+- Kept anonymous invitation preview in a separate, narrowly granted schema. Preview exposes workspace name, invited role, and expiry only.
+
+### Application
+- Added an owner/admin team page, manual link creation/copy, pending invitation list/revocation, member role updates, and removal.
+- Added a private workspace invitation landing page and organizer sign-in continuation.
+- Added Team navigation to the organizer shell. No SMTP, email delivery, account creation, public registration, admin portal, or GatherPlay behavior was changed.
+
+### Verification boundary
+- Production migration `evendia_workspace_team_access` applied successfully.
+- No invitation, Auth user, workspace, or membership test records were created.
+- Authenticated browser acceptance and cross-tenant membership tests remain pending because production has no Auth users/workspaces.
