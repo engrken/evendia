@@ -107,5 +107,5 @@ test("anonymous workspace invitation preview returns only a minimal, pending inv
  const exposed=preview.match(/jsonb_build_object\(([\s\S]*?)\)\s*into v_preview/i)?.[1]??"";
  assert.ok(exposed.length>0,"Expected a minimal JSON preview payload");
  assert.doesNotMatch(exposed,/invited_email|token_hash|created_by|user_id|workspace_id/i);
- assert.match(teamAccess,/grant execute on function private_workspace_preview_api\.preview_workspace_member_invite\(text\) to anon,authenticated/i);
+ assert.match(teamAccess,/grant execute on function private_workspace_preview_api\.preview_workspace_member_invite\(text\)\s+to anon,authenticated/i);
 });
