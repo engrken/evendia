@@ -12,7 +12,7 @@ const sourceFiles=[
  path.join(root,"lib/seating/history.ts"),
  path.join(root,"lib/seating/reports.ts"),
 ];
-const testFiles=["tests/pagination.test.cjs","tests/zip-stream.test.cjs","tests/backup-script.test.cjs","tests/seating-history.test.cjs","tests/seating-reports.test.cjs","tests/portals.test.cjs","tests/client-invites.test.cjs","tests/business-verification.test.cjs"];
+const testFiles=["tests/pagination.test.cjs","tests/zip-stream.test.cjs","tests/backup-script.test.cjs","tests/seating-history.test.cjs","tests/seating-reports.test.cjs","tests/portals.test.cjs","tests/client-invites.test.cjs","tests/business-verification.test.cjs","tests/workspaces.test.cjs"];
 async function main(){
  await rm(outDir,{recursive:true,force:true});
  try{

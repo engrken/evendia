@@ -1,1 +1,13 @@
 .team-page{max-width:1000px}.team-manager{display:grid;gap:17px}.team-manager .client-access-form select,.team-member-actions select{min-height:40px;padding:0 10px;border:1px solid #e4e2d9;border-radius:3px;background:#fffefa;color:#465a4b;font:inherit;font-size:10px}.team-manager .client-access-form label:not(:first-child){margin-top:7px}.team-member-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.team-member-actions form{display:flex;gap:6px;align-items:center}.team-member-actions .dash-outline-button{margin:0;padding:8px 10px}.team-role,.team-protected-role{display:inline-block;margin-top:5px;color:#9a8257;font-size:8px;text-transform:capitalize}.team-protected-role{color:#8b9088}.team-note{margin:14px 0 0;color:#899187;font-size:8px;line-height:1.7}.team-manager .client-access-list article>div:first-child{max-width:52%;display:grid;gap:4px}.team-manager .client-access-list article{align-items:center}.team-manager .client-invite-share .dash-outline-button{margin-top:4px}@media(max-width:640px){.team-manager .client-access-list article{align-items:flex-start}.team-manager .client-access-list article>div:first-child{max-width:100%}.team-member-actions{width:100%}}
+
+.workspace-transfer-card{border:1px solid #e7e3d8;background:#fffefa;padding:19px 21px}
+.workspace-transfer-card h2{margin:7px 0;color:#344e43;font:500 21px "Playfair Display",Georgia,serif}
+.workspace-transfer-card>p{color:#7d887e;font-size:9px;line-height:1.7}
+.workspace-transfer-form{display:grid;gap:8px;max-width:560px}
+.workspace-transfer-form label{color:#66756a;font-size:8px;font-weight:700}
+.workspace-transfer-form select{height:39px;padding:0 9px;border:1px solid #e4e2d9;background:#fffefa;color:#465a4b;font:inherit;font-size:9px}
+.workspace-transfer-pending{display:grid;gap:8px;padding:13px;background:#f6f4ed;border:1px solid #ece8de}
+.workspace-transfer-pending strong{color:#506353;font-size:10px}
+.workspace-transfer-pending small{color:#92978d;font-size:8px}
+.workspace-transfer-pending form{margin:0}
+.workspace-transfer-pending button{margin:0}

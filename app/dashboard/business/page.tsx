@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
+import {resolveActiveWorkspaceId} from "@/lib/supabase/workspace-context";
 import {BusinessVerificationForm,type BusinessProfile,type BusinessDocument,type BusinessAudit} from "./verification-form";
 import "./business.css";
 
@@ -11,11 +12,11 @@ export default async function BusinessVerificationPage(){
  const userId=claims?.claims?.sub;
  if(claimsError||!userId)notFound();
  const {data:memberships,error}=await supabase.from("workspace_members")
-  .select("workspace_id,role,workspaces(id,name,slug,created_at)").eq("user_id",userId);
+  .select("workspace_id,role,created_at,workspaces(id,name,slug,created_at)").eq("user_id",userId).order("created_at",{ascending:true});
  if(error||!memberships?.length)notFound();
- const manageable=memberships.filter(m=>["owner","admin"].includes(m.role));
- if(!manageable.length)notFound();
- const workspace=manageable[0];
+ const activeWorkspaceId=await resolveActiveWorkspaceId(memberships.map(m=>m.workspace_id));
+ const workspace=memberships.find(m=>m.workspace_id===activeWorkspaceId);
+ if(!workspace||!["owner","admin"].includes(workspace.role))notFound();
  const details=workspace.workspaces as unknown as {id:string;name:string;slug:string;created_at:string};
  const {data:verification,error:verificationError}=await supabase.rpc("get_workspace_business_verification",{p_workspace_id:details.id});
  if(verificationError)throw new Error("Unable to load business verification.");

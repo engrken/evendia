@@ -437,3 +437,30 @@
 - Database migration `20261220040442_evendia_business_verification_and_admin_tools` applied successfully.
 - Production contains no Auth users, workspaces, verification submissions, business documents, or seeded test data. Authenticated browser acceptance and actual document-review UAT remain pending until the trusted organizer and platform-admin accounts are provisioned.
 - No public registration, email/SMTP, or GatherPlay integration was changed.
+
+
+## 2026-12-20 — Multi-workspace switching and controlled ownership transfer
+
+**Outcome:** Added explicit workspace selection and a two-party ownership handover flow without public registration or email.
+
+### Multi-workspace experience
+- Added a workspace selector to the organizer sidebar and a dedicated **Create workspace** route.
+- The selected workspace is persisted in a server-set, HttpOnly, SameSite=Lax cookie. Server actions validate the selected workspace against the signed-in user's actual membership before changing it.
+- Organizer event lists and central event lookups use only the active workspace instead of combining events from all memberships.
+- New event creation, team administration, and business verification use the selected workspace rather than silently choosing the first membership.
+- Creating a workspace immediately selects it for the current session. Existing workspace invitations remain unchanged.
+
+### Ownership administration
+- Enforced at most one current owner membership for each workspace.
+- The current owner may propose a transfer only to an existing non-owner workspace member.
+- The offer expires after seven days and is accepted or declined by the nominated member while signed in to their own account.
+- Acceptance is atomic: the nominated member becomes owner and the previous owner becomes admin. The immutable workspace creator field is retained as provenance.
+- The current owner can cancel a pending offer. Transfer request status and actor/target references are retained in a private database record.
+- The nominated user receives a dedicated **Ownership offers** page. No email or new Auth account is involved.
+
+### Security and verification boundary
+- Workspace selection is navigation context, never an authorization claim. Membership checks and database RLS remain authoritative.
+- The ownership-transfer table denies direct Data API access. Public RPC wrappers are authenticated-only and their private security-definer functions independently validate the actor and target.
+- Transfer creation and acceptance lock transfer records before workspace records to avoid reverse-order concurrent locking.
+- No workspaces, memberships, Auth users, or transfer requests were created for testing. Authenticated browser acceptance remains pending until real accounts exist.
+- Public registration, SMTP, and GatherPlay remain unchanged.

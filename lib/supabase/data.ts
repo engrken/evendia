@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "./server";
 import type { EventRecord } from "./types";
+import {getActiveWorkspaceId} from "./workspace-context";
 
 export async function getCurrentUserId() {
   const supabase = await createClient();
@@ -16,10 +17,11 @@ export async function listCurrentEvents(includeArchived = false): Promise<EventR
   const { data: memberships, error: membershipError } = await supabase
     .from("workspace_members").select("workspace_id").eq("user_id", userId);
   if (membershipError || !memberships?.length) return [];
-  const workspaceIds = [...new Set(memberships.map((item) => item.workspace_id))];
+  const workspaceId=await getActiveWorkspaceId(supabase,userId,memberships.map(item=>item.workspace_id));
+  if(!workspaceId)return [];
   let query = supabase.from("events")
     .select("id,workspace_id,title,kind,event_date,venue,timezone,status,description,created_at,archived_at,archived_by")
-    .in("workspace_id", workspaceIds).order("created_at", { ascending: false });
+    .eq("workspace_id",workspaceId).order("created_at", { ascending: false });
   query = includeArchived ? query.not("archived_at", "is", null) : query.is("archived_at", null);
   const { data, error } = await query;
   if (error || !data) return [];
@@ -31,9 +33,11 @@ export async function getCurrentEvent(eventId: string): Promise<EventRecord | nu
   if (!uuidPattern.test(eventId)) return null;
   const context = await getCurrentUserId();
   if (!context) return null;
+  const workspaceId=await getActiveWorkspaceId(context.supabase,context.userId);
+  if(!workspaceId)return null;
   const { data, error } = await context.supabase.from("events")
     .select("id,workspace_id,title,kind,event_date,venue,timezone,status,description,created_at,archived_at,archived_by")
-    .eq("id", eventId).maybeSingle();
+    .eq("workspace_id",workspaceId).eq("id", eventId).maybeSingle();
   if (error || !data) return null;
   return data as EventRecord;
 }

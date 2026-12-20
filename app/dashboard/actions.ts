@@ -5,23 +5,22 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUserId } from "@/lib/supabase/data";
 import { createClient } from "@/lib/supabase/server";
 import type { EventKind } from "@/lib/supabase/types";
+import {getActiveWorkspaceId,setActiveWorkspaceCookie} from "@/lib/supabase/workspace-context";
 
 export type EventActionState = { error?: string; message?: string; eventId?: string };
 const allowedKinds: EventKind[] = ["wedding", "birthday", "corporate", "social", "conference", "other"];
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 async function getOrCreateWorkspaceId(supabase: NonNullable<Awaited<ReturnType<typeof getCurrentUserId>>>["supabase"], userId: string) {
-  const { data: membership, error: membershipError } = await supabase
-    .from("workspace_members").select("workspace_id").eq("user_id", userId).limit(1).maybeSingle();
-  if (membershipError) throw new Error("We couldn't load your workspace. Please refresh and try again.");
-  if (membership?.workspace_id) return membership.workspace_id as string;
-
-  const slug = "evendia-" + randomUUID().slice(0, 8);
-  const { data: workspaceId, error } = await supabase.rpc("create_workspace", {
-    p_name: "My Evendia Workspace", p_slug: slug,
+  const activeWorkspaceId=await getActiveWorkspaceId(supabase,userId);
+  if(activeWorkspaceId)return activeWorkspaceId;
+  const slug="evendia-"+randomUUID().slice(0,8);
+  const {data:workspaceId,error}=await supabase.rpc("create_workspace",{
+    p_name:"My Evendia Workspace",p_slug:slug,
   });
-  if (error || !workspaceId) throw new Error("We couldn't prepare your workspace. Please try again.");
-  return workspaceId as string;
+  if(error||typeof workspaceId!=="string")throw new Error("We couldn't prepare your workspace. Please try again.");
+  await setActiveWorkspaceCookie(workspaceId);
+  return workspaceId;
 }
 
 export async function createEventAction(_previous: EventActionState, formData: FormData): Promise<EventActionState> {
