@@ -19,6 +19,7 @@
 - [x] Cloud-backed event create/list/read/update, scoped to workspace membership.
 - [x] Connect event-specific guest/invitation previews to cloud event workspaces while retaining fictional browser-local records.
 - [x] Reversible event archive/restore with role-checked server actions and a separate archived-events view.
+- [x] Event owner/admin client access manager with invitation creation, link rotation, pending-list/revocation, and active-client access revocation.
 - [ ] Workspace collaboration and membership management.
 
 ## Milestone 3 — Data foundation and authentication
@@ -32,10 +33,12 @@
 - [x] Separate organizer, client, guest-invitation, and platform-administrator entry points using one Auth foundation.
 - [x] Event-scoped client membership model; read-only access to explicitly assigned, active, non-archived events.
 - [x] Client access grant/revoke RPC limited to event workspace owner/admin; direct client membership writes revoked.
+- [x] Manual client invitation flow: 256-bit link token, SHA-256 hash at rest, 30-day expiry, one-time acceptance, link rotation/revocation, and event owner/admin invitation lists.
+- [x] Client acceptance requires an existing Auth account, a confirmed email matching the invitation, a live pending token, and an active event.
+- [x] Client invitation preview reveals event brief fields only; raw invitation email and guest records are not exposed.
 - [x] Separate platform-admin grants; no self-assignment or workspace-role inheritance.
 - [x] Platform-admin route and database authorization require TOTP authenticator verification (AAL2).
-- [ ] Build organizer UI for assigning existing client accounts and revoking client access.
-- [ ] Build client account invitation/onboarding flow after verified email delivery is available.
+- [ ] Add organizer support for creating client accounts after verified SMTP and registration are enabled.
 - [ ] Build trusted platform-admin provisioning and the global tenant/business verification/support dashboard.
 - [ ] Configure Supabase Auth Site URL and redirect allowlist.
 - [ ] Configure verified custom SMTP and test confirmation/reset emails on real mailboxes.
@@ -43,8 +46,8 @@
 - [x] Authorized event-data JSON export plus streamed event-level ZIP backup for event details, active/archived people records, invitation metadata, RSVPs and audit history, website settings, seating records, and currently referenced private/public website cover files. Invitation token hashes, raw invitation links, Auth/workspace records, and unreferenced Storage objects are excluded.
 - [x] Add a local encrypted full-project backup utility and database + private/public Storage recovery runbook, including object counts and checksums.
 - [ ] Execute the first production backup, configure private off-site storage and a recurring schedule/retention policy, and complete a separate-project restore rehearsal before customer onboarding.
-- [x] Add baseline regression tests for pagination, ZIP archive integrity/path safety, backup-script safety, seating history, and access-portal authorization contracts; run tests and TypeScript checks in GitHub Actions for main pushes and pull requests.
-- [ ] Expand to authenticated tenant-isolation, invitation/RSVP, seating sync, and real Storage end-to-end tests; configure a required CI status check before changing the merge/release policy.
+- [x] Add baseline regression tests for pagination, ZIP archive integrity/path safety, backup-script safety, seating history, access-portal authorization, and manual client invitation contracts; run tests and TypeScript checks in GitHub Actions for main pushes and pull requests.
+- [ ] Expand to authenticated tenant-isolation, invitation/RSVP, seating sync, client invitation, and real Storage end-to-end tests; configure a required CI status check before changing the merge/release policy.
 
 ## Milestone 4 — Event website builder
 - [x] Event website builder foundation: three templates, editable public content, draft/publish/unpublish controls, and an allowlisted public snapshot route.
@@ -56,7 +59,7 @@
 ## Milestone 5 — Guest management and invitations
 - [x] Guest and invitation preview UI with fictional data and a public-facing sample guest view.
 - [x] Event-scoped guest and household CRUD, CSV import (200 rows max), duplicate handling, soft archival, and field-only audit history.
-- [x] Opaque 256-bit invitation tokens stored only as SHA-256 hashes, with 30-day expiry, replacement/revocation, and per-guest bearer-link scope.
+- [x] Opaque 256-bit guest invitation tokens stored only as SHA-256 hashes, with 30-day expiry, replacement/revocation, and per-guest bearer-link scope.
 - [x] Persist RSVP as one upserted response per guest, with a 10-submission / 15-minute invitation throttle and public RPCs that reveal only the invited guest and event display fields.
 - [x] Organizer RSVP reporting with response summaries, status filters, plus-one seat counts, and a privacy-conscious CSV export.
 - [x] RSVP change history for guest submissions, organizer reason-coded corrections, plus-one changes, and invitation references.

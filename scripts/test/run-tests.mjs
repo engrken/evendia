@@ -1,8 +1,8 @@
-import { spawnSync } from "node:child_process";
-import { rm } from "node:fs/promises";
+import {spawnSync} from "node:child_process";
+import {rm} from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { createRequire } from "node:module";
+import {fileURLToPath} from "node:url";
+import {createRequire} from "node:module";
 const require=createRequire(import.meta.url),ts=require("typescript");
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"../..");
 const outDir=path.join(root,".test-dist");
@@ -12,15 +12,19 @@ const sourceFiles=[
  path.join(root,"lib/seating/history.ts"),
  path.join(root,"lib/seating/reports.ts"),
 ];
-const testFiles=["tests/pagination.test.cjs","tests/zip-stream.test.cjs","tests/backup-script.test.cjs","tests/seating-history.test.cjs","tests/seating-reports.test.cjs","tests/portals.test.cjs"];
+const testFiles=["tests/pagination.test.cjs","tests/zip-stream.test.cjs","tests/backup-script.test.cjs","tests/seating-history.test.cjs","tests/seating-reports.test.cjs","tests/portals.test.cjs","tests/client-invites.test.cjs"];
 async function main(){
  await rm(outDir,{recursive:true,force:true});
  try{
   const program=ts.createProgram(sourceFiles,{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,moduleResolution:ts.ModuleResolutionKind.Node10,rootDir:root,outDir,strict:true,skipLibCheck:true,noEmitOnError:true,types:[]});
   const diagnostics=ts.getPreEmitDiagnostics(program),emit=diagnostics.length===0?program.emit():{diagnostics:[]},allDiagnostics=[...diagnostics,...emit.diagnostics];
-  if(allDiagnostics.length>0){process.stderr.write(ts.formatDiagnosticsWithColorAndContext(allDiagnostics,{getCurrentDirectory:()=>root,getCanonicalFileName:fileName=>fileName,getNewLine:()=> "\n"}));process.exitCode=1;return;}
+  if(allDiagnostics.length>0){
+   process.stderr.write(ts.formatDiagnosticsWithColorAndContext(allDiagnostics,{getCurrentDirectory:()=>root,getCanonicalFileName:fileName=>fileName,getNewLine:()=> "\n"}));
+   process.exitCode=1;return;
+  }
   const result=spawnSync(process.execPath,["--test",...testFiles],{cwd:root,stdio:"inherit",windowsHide:true});
-  if(result.error)throw result.error;process.exitCode=result.status??1;
+  if(result.error)throw result.error;
+  process.exitCode=result.status??1;
  }finally{await rm(outDir,{recursive:true,force:true});}
 }
 main().catch(error=>{console.error("Regression test runner failed:",error);process.exitCode=1;});

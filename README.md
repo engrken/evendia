@@ -12,21 +12,23 @@ Evendia brings event websites, guest management, private invitations, RSVP colle
 ## Current implementation
 - Organizer password sign-in and protected, workspace-scoped event workspaces.
 - Separate organizer, event-client, guest-invitation, and platform-administration entry points on one Supabase Auth foundation.
+- Event owners/admins can create, rotate, list, and revoke client invitations from each event's Client access module.
+- Client links are 256-bit random, SHA-256 hashed in storage, single-use for acceptance, and expire after 30 days. Acceptance requires sign-in with the exact verified email address invited by the organizer.
 - Client accounts receive read-only access only to active events explicitly assigned to that user; the client view does not expose guest contacts or organizer controls.
 - Platform administrator grants are separate from workspace roles and require TOTP authenticator verification (AAL2).
 - Reversible event archival and restoration.
 - Event website builder with draft/publish controls, allowlisted public snapshots, private image uploads, and explicit consent before publishing a cover image.
 - Private event guest and household records, CSV import, soft archival, and field-only audit history.
-- Recipient-scoped invitation links using 256-bit opaque tokens, SHA-256 hashes at rest, 30-day expiry, replacement, and revocation.
+- Recipient-scoped guest invitation links using 256-bit opaque tokens, SHA-256 hashes at rest, 30-day expiry, replacement, and revocation.
 - Public RSVP collection with validation, rate limiting, seating synchronization, and an organizer RSVP change history with reason-coded overrides.
 - Event-scoped room/table seating, numbered seats, plus-one capacity validation, household group seating, named plan versions, comparison, transactional restore, and undo/redo.
 - Authenticated event backup ZIP with private event data, RSVP history, seating versions, and the current website cover images referenced by the event. The ZIP is streamed and private/no-store; a JSON-only export remains available. It is event-level portability, not a full database or Storage backup.
 - Local full-project backup utility and recovery runbook for PostgreSQL dumps plus every Supabase Storage bucket, with object checksums and GPG encryption. It has not yet been run against production; off-site storage and a restore rehearsal remain operational requirements.
 
 ## Product boundaries and release gates
-- Invitation links are currently copied and shared manually. Automatic email, reminders, signup confirmation, and password reset delivery require separately configured SMTP and are intentionally not part of this release.
-- Public registration remains disabled until verified email delivery and Supabase Auth redirect settings are completed.
-- Client account onboarding and the organizer's client-assignment UI remain pending. The database authorization function is ready for assigning an existing Auth user.
+- Evendia does not send client invitation emails. Organizers copy and share the generated client link through their preferred private channel.
+- Client registration and account creation remain disabled until verified SMTP delivery and Supabase Auth redirect settings are completed. Invitees need an existing Auth account with a confirmed email matching the invite.
+- Guest invitation links and client account links are separate workflows and do not grant each other's permissions.
 - Initial platform administrator provisioning is a privileged database operation; the admin portal does not provide self-assignment or public registration. Admin access requires an explicit platform grant and TOTP AAL2.
 - The event ZIP includes the current private website cover and its separately approved public copy when configured. Unreferenced objects, Auth/workspace records, and invitation token material are excluded; full-project recovery remains separate.
 - Full-project backup and recovery procedure: see [docs/BACKUP_AND_RECOVERY.md](docs/BACKUP_AND_RECOVERY.md). Supabase Free does not provide automatic daily database backups; schedule encrypted exports and independent off-site copies.
@@ -34,7 +36,7 @@ Evendia brings event websites, guest management, private invitations, RSVP colle
 - Workspace collaboration, rich RSVP fields, venue objects and constraints, retention/deletion workflow, and complete backup/restore remain on the roadmap.
 
 ## Access architecture
-See [docs/ACCESS_PORTALS.md](docs/ACCESS_PORTALS.md) for portal boundaries, authorization rules, and the manual initial platform-admin provisioning procedure.
+See [docs/ACCESS_PORTALS.md](docs/ACCESS_PORTALS.md) for portal boundaries, client invitation lifecycle, authorization rules, and the manual initial platform-admin provisioning procedure.
 
 ## Technology
 - Next.js App Router 16.5.3 / React 19.3.1 / TypeScript

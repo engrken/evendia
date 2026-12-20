@@ -10,17 +10,20 @@ Evendia uses one Supabase Auth identity system with separate entry points and st
 
 ## Event client
 
-- Entry: `/client/sign-in`.
-- Access: an active row in `public.event_client_members` for the signed-in user and an explicitly assigned event.
-- The client portal is read-only and currently exposes an event brief (event name, type, date, venue, planning status, and public-facing event description). It does not expose the organizer workspace, guest contact records, invitations, internal notes, or seating controls.
-- Only an event's workspace `owner` or `admin` can grant or revoke access through `public.set_event_client_access(event_id, client_user_id, active)`. The function confirms that the target already exists in Supabase Auth. It does not create an account or send email.
-- RLS blocks event access when the membership is revoked or the event is archived.
+- Entry: `/client/sign-in`; invitation acceptance: `/client-invites/[token]`.
+- An event's workspace owner/admin enters a client email in the event's **Client access** module and creates a private link. A newly created link replaces any prior pending link for that event/email.
+- Links are 256-bit random tokens. The database stores only a SHA-256 digest. Links expire after 30 days, are single-use for acceptance, and can be revoked before use. The raw token is shown to the organizer once for manual sharing.
+- Evendia does not send email and does not create an Auth account. The host must share the link through a private channel. Public registration remains disabled; the recipient must already have a Supabase Auth account with that exact email address confirmed.
+- A recipient signs in with the invited email, then explicitly accepts. The database verifies the authenticated user, confirmed email, token hash, pending status, expiry, and non-archived event before granting access.
+- The client portal is read-only and currently exposes the event brief (event name, type, date, venue, planning status, and public-facing event description). It does not expose the organizer workspace, guest contact records, invitations, internal notes, or seating controls.
+- Owners/admins can list active clients and pending invitations and revoke either membership or a pending link. Revoked or accepted links cannot be reused.
+- Direct writes to the client membership and invitation tables are blocked; access changes occur only through role-checked database functions.
 
 ## Guest
 
 - Guests continue to use the recipient-specific `/i/[token]` invitation link.
 - Guests do not need a password or account. The invitation token is a high-entropy bearer credential; only its SHA-256 hash is stored. Organizers can revoke or replace the link.
-- The generic access chooser explains the invitation-link flow; there is no generic guest login route.
+- Guest RSVP invitation links remain separate from client account invitations.
 
 ## Platform administrator
 
@@ -41,6 +44,6 @@ on conflict (user_id) do nothing;
 ## Release boundaries
 
 - Public registration remains disabled until Auth redirect allowlists and verified SMTP delivery are configured. This milestone does not change SMTP, callback settings, or signup flags.
-- The client assignment UI and client account invitation/onboarding flow are not implemented. At this stage, assignment is a server-authorized database function for an existing Auth user.
-- No Auth users, client memberships, workspaces, events, guests, or test records were created for this milestone.
-- Real authenticated organizer/client/admin browser acceptance remains pending until actual accounts are provisioned.
+- No email is sent for client account links. The organizer must share the generated invitation link manually.
+- No Auth users, client memberships, client invitations, workspaces, events, guests, or test records were created for this milestone.
+- Real authenticated organizer/client browser acceptance remains pending until actual accounts and event records are provisioned.
