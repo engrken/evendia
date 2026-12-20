@@ -55,3 +55,11 @@ test("database migration keeps history private and exposes authenticated undo/re
   assert.match(sql, /current_setting\('evendia\.seating_history_suspended'/);
   assert.match(sql, /is distinct from/);
 });
+test("public undo/redo wrappers use invoker mode and private helpers enforce organizer access", () => {
+  const sql = readFileSync(path.join(process.cwd(), "supabase/migrations/20261220021616_evendia_seating_history_security_and_indexes.sql"), "utf8");
+  assert.match(sql, /create or replace function public\.undo_event_seating_change[\s\S]*?security invoker/i);
+  assert.match(sql, /create or replace function public\.redo_event_seating_change[\s\S]*?security invoker/i);
+  assert.match(sql, /wm\.role in \('owner','admin','planner','editor'\)/);
+  assert.match(sql, /grant execute on function private\.undo_event_seating_change_internal\(uuid\) to authenticated/);
+  assert.match(sql, /event_seating_change_log_batch_fk_idx/);
+});

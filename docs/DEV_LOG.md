@@ -370,7 +370,9 @@
 - Added history triggers to the three seating tables. Only authenticated organizer changes are recorded; anonymous guest RSVP submissions do not create organizer-history records.
 - Added authenticated-only undo/redo RPCs. Replay runs transactionally, suppresses recursive history capture, checks that the target row still matches the expected state, and aborts rather than overwriting a later edit or violating seating capacity/RSVP guards.
 - New edits after an undo mark previous redo entries as unavailable. The event retains its latest 500 history batches.
-- Migrations applied: `20261220020859_evendia_seating_change_history_undo_redo` and `20261220020910_evendia_seating_history_branch_state`.
+- Migrations applied: `20261220020859_evendia_seating_change_history_undo_redo`, `20261220020910_evendia_seating_history_branch_state`, and `20261220021616_evendia_seating_history_security_and_indexes`.
+- Public undo/redo RPC wrappers run as `SECURITY INVOKER`; the private replay helpers enforce the organizer role again before changing any seating rows. The Supabase security advisor returned no findings after this refinement.
+- Added covering indexes for the new history-table foreign keys. The remaining performance advisor findings concern pre-existing domain-table foreign keys and indexes that have not yet been exercised by production data.
 
 ### Application
 - Added a private change-history panel showing room creation/removal/updates, table creation/removal/moves/capacity changes, and guest seating/assignment updates.
