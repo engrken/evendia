@@ -7,6 +7,7 @@ const read=(p)=>readFileSync(path.join(root,p),"utf8");
 const migration=read("supabase/migrations/20261220024331_evendia_manual_client_invites.sql");
 const indexMigration=read("supabase/migrations/20261220024356_evendia_client_access_fk_indexes.sql");
 const previewMigration=read("supabase/migrations/20261220024952_evendia_client_invite_public_preview_api.sql");
+const cryptoFix=read("supabase/migrations/20261220025124_evendia_qualify_pgcrypto_client_invites.sql");
 const authActions=read("app/auth/actions.ts");
 const organizerActions=read("app/dashboard/events/[eventId]/clients/actions.ts");
 const organizerPage=read("app/dashboard/events/[eventId]/clients/page.tsx");
@@ -60,6 +61,12 @@ test("anonymous invitation preview uses a dedicated non-exposed schema and grant
  assert.match(previewMigration,/grant execute on function private_client_api\.preview_event_client_invite\(text\) to anon, authenticated/i);
  assert.match(previewMigration,/revoke execute on function private\.preview_event_client_invite\(text\) from anon/i);
  assert.match(previewMigration,/public\.preview_event_client_invite[\s\S]*?security invoker/i);
+});
+
+test("pgcrypto functions are explicitly schema-qualified with an empty search path",()=>{
+ assert.match(cryptoFix,/extensions\.gen_random_bytes\(32\)/i);
+ assert.match(cryptoFix,/extensions\.digest\(/i);
+ assert.match(cryptoFix,/set search_path=''/i);
 });
 
 test("client sign-in preserves only a validated invite path and does not bypass claim authorization",()=>{
