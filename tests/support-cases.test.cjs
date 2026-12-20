@@ -50,7 +50,7 @@ test("internal notes require platform-admin AAL2 and are not exposed to requeste
   assert.match(migration,/if p_internal and not v_is_admin then/i);
   assert.match(migration,/private\.is_platform_admin\(\)/i);
   assert.match(migration,/author_role in \('requester','platform_admin'\)/i);
-  assert.match(components,/message\.is_internal/);
+  assert.match(adminCase,/message\.is_internal/);
   assert.match(adminActions,/p_internal:internal/);
 });
 
