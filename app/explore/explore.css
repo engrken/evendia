@@ -61,3 +61,23 @@
 .explore-dashboard-disclaimer{margin:12px 0 0;color:#9a9d92;font-size:7px;line-height:1.5}
 @media(max-width:1100px){.explore-dashboard-grid{grid-template-columns:1fr 1fr}.explore-dashboard-actions{grid-column:1/-1}}
 @media(max-width:760px){.explore-dashboard-panel{padding:14px}.explore-dashboard-grid{grid-template-columns:1fr}.explore-dashboard-actions{grid-column:auto}.explore-dashboard-header{align-items:flex-start;flex-direction:column}.explore-dashboard-readiness>div{grid-template-columns:17px 1fr auto}}
+
+/* Public sample event planning checklist */
+.explore-checklist-summary{display:flex;align-items:center;gap:14px;margin:0 0 13px;padding:13px 16px;background:#fffefa;border:1px solid var(--ex-line)}
+.explore-checklist-summary>div:first-child{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.explore-checklist-summary>div:first-child strong{color:#435949;font:500 23px "Playfair Display",Georgia,serif}
+.explore-checklist-summary>div:first-child span{color:#8c958a;font-size:8px}
+.explore-checklist-progress{height:6px;flex:1;overflow:hidden;background:#efede6}.explore-checklist-progress i{display:block;height:100%;background:#7c967b}
+.explore-checklist-board{padding:18px 19px;background:#fffefa;border:1px solid var(--ex-line)}
+.explore-checklist-board-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:13px}
+.explore-checklist-board-heading>div>span{color:#9b8a69;font-size:7px;font-weight:700;letter-spacing:1px}
+.explore-checklist-board-heading h2{margin:5px 0 0;color:#405447;font:500 21px "Playfair Display",Georgia,serif}
+.explore-checklist-board-heading>span{color:#9a9d92;font-size:7px}
+.explore-checklist-task{display:grid;grid-template-columns:28px minmax(0,1fr) 100px 110px;align-items:center;gap:10px;padding:12px 4px;border-top:1px solid #efede7}
+.explore-checklist-task>button{width:24px;height:24px;border:1px solid #d9e0d4;border-radius:50%;background:#f5f7f2;color:#5a765e;font:700 11px "DM Sans",Arial,sans-serif;cursor:pointer}
+.explore-checklist-task>div{display:flex;flex-direction:column;gap:4px}.explore-checklist-task>div strong{color:#465b49;font-size:9px;font-weight:600}
+.explore-checklist-task>div small{color:#929a8f;font-size:7px}.explore-checklist-task>span,.explore-checklist-task>em{color:#838f84;font-size:7px;font-style:normal}
+.explore-checklist-task>em{text-align:right}.explore-checklist-task.is-done>div strong{text-decoration:line-through;color:#899488}
+.explore-checklist-task.is-done>button{background:#eaf1e8;border-color:#c8d7c5}
+.explore-checklist-disclaimer{margin:12px 0 0;color:#9a9d92;font-size:7px;line-height:1.6}
+@media(max-width:760px){.explore-checklist-summary{flex-wrap:wrap}.explore-checklist-summary>div:first-child{width:100%}.explore-checklist-progress{flex-basis:100%;order:3}.explore-checklist-board{padding:14px}.explore-checklist-task{grid-template-columns:26px minmax(0,1fr);gap:8px}.explore-checklist-task>span,.explore-checklist-task>em{grid-column:2;text-align:left}.explore-checklist-board-heading{align-items:flex-start;flex-direction:column}}

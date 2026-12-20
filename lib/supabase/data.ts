@@ -54,6 +54,8 @@ export type OrganizerEventInsight = {
   undecided: number;
   plusOneSeats: number;
   seatingPlans: number;
+  tasksTotal: number;
+  tasksCompleted: number;
   websitePublished: boolean;
   readinessScore: number;
 };
@@ -74,6 +76,8 @@ export type OrganizerDashboardInsights = {
     seatingPlans: number;
     eventsWithSeating: number;
     publishedWebsites: number;
+    tasksOpen: number;
+    tasksCompleted: number;
   };
 };
 
@@ -85,7 +89,7 @@ export async function getCurrentOrganizerDashboardInsights(events: EventRecord[]
         totalGuests: 0, activeInvitations: 0, responsesReceived: 0,
         attending: 0, declined: 0, undecided: 0, awaitingResponse: 0,
         plusOneSeats: 0, confirmedSeats: 0, responseRate: 0,
-        seatingPlans: 0, eventsWithSeating: 0, publishedWebsites: 0,
+        seatingPlans: 0, eventsWithSeating: 0, publishedWebsites: 0, tasksOpen: 0, tasksCompleted: 0,
       },
     };
   }
@@ -104,7 +108,7 @@ export async function getCurrentOrganizerDashboardInsights(events: EventRecord[]
   if (membershipError || !membership || !["owner", "admin", "planner", "editor"].includes(membership.role)) return null;
 
   // These projections deliberately exclude guest contact data and invitation bearer-token hashes.
-  const [guestResult, invitationResult, rsvpResult, seatingResult, websiteResult] = await Promise.all([
+  const [guestResult, invitationResult, rsvpResult, seatingResult, websiteResult, taskResult] = await Promise.all([
     loadAllRows(async (from, to) => await context.supabase.from("event_guests")
       .select("id,event_id").eq("workspace_id", workspaceId).is("archived_at", null)
       .order("id").range(from, to)),
@@ -118,21 +122,23 @@ export async function getCurrentOrganizerDashboardInsights(events: EventRecord[]
       .select("id,event_id").eq("workspace_id", workspaceId).order("id").range(from, to)),
     loadAllRows(async (from, to) => await context.supabase.from("event_websites")
       .select("id,event_id,status").eq("workspace_id", workspaceId).order("id").range(from, to)),
+    loadAllRows(async (from, to) => await context.supabase.from("event_planning_tasks")
+      .select("id,event_id,status").eq("workspace_id", workspaceId).is("archived_at", null).order("id").range(from, to)),
   ]);
 
-  if ([guestResult, invitationResult, rsvpResult, seatingResult, websiteResult].some((result) => result.error)) return null;
+  if ([guestResult, invitationResult, rsvpResult, seatingResult, websiteResult, taskResult].some((result) => result.error)) return null;
 
   const eventIds = new Set(events.map((event) => event.id));
   const perEvent = new Map<string, {
     guestCount: number; activeInvitations: number; responsesReceived: number;
     attending: number; declined: number; undecided: number; plusOneSeats: number;
-    seatingPlans: number; websitePublished: boolean;
+    seatingPlans: number; tasksTotal: number; tasksCompleted: number; websitePublished: boolean;
   }>();
   for (const event of events) {
     perEvent.set(event.id, {
       guestCount: 0, activeInvitations: 0, responsesReceived: 0,
       attending: 0, declined: 0, undecided: 0, plusOneSeats: 0,
-      seatingPlans: 0, websitePublished: false,
+      seatingPlans: 0, tasksTotal: 0, tasksCompleted: 0, websitePublished: false,
     });
   }
 
@@ -158,6 +164,12 @@ export async function getCurrentOrganizerDashboardInsights(events: EventRecord[]
   for (const chart of seatingResult.data ?? []) {
     if (eventIds.has(chart.event_id)) perEvent.get(chart.event_id)!.seatingPlans += 1;
   }
+  for (const task of taskResult.data ?? []) {
+    if (!eventIds.has(task.event_id)) continue;
+    const item = perEvent.get(task.event_id)!;
+    item.tasksTotal += 1;
+    if (task.status === "done") item.tasksCompleted += 1;
+  }
   for (const website of websiteResult.data ?? []) {
     if (eventIds.has(website.event_id) && website.status === "published") perEvent.get(website.event_id)!.websitePublished = true;
   }
@@ -169,10 +181,11 @@ export async function getCurrentOrganizerDashboardInsights(events: EventRecord[]
       item.guestCount > 0,
       item.guestCount > 0 && item.activeInvitations >= item.guestCount,
       item.seatingPlans > 0,
+      item.tasksTotal > 0 && item.tasksCompleted === item.tasksTotal,
     ].filter(Boolean).length;
-    return { eventId: event.id, ...item, readinessScore: Math.round(completedSteps * 25) };
+    return { eventId: event.id, ...item, readinessScore: Math.round(completedSteps * 20) };
   });
-  const sum = (key: "guestCount" | "activeInvitations" | "responsesReceived" | "attending" | "declined" | "undecided" | "plusOneSeats" | "seatingPlans") =>
+  const sum = (key: "guestCount" | "activeInvitations" | "responsesReceived" | "attending" | "declined" | "undecided" | "plusOneSeats" | "seatingPlans" | "tasksTotal" | "tasksCompleted") =>
     eventInsights.reduce((total, item) => total + item[key], 0);
   const totalGuests = sum("guestCount");
   const responsesReceived = sum("responsesReceived");
@@ -195,6 +208,8 @@ export async function getCurrentOrganizerDashboardInsights(events: EventRecord[]
       seatingPlans: sum("seatingPlans"),
       eventsWithSeating,
       publishedWebsites,
+      tasksOpen: Math.max(0, sum("tasksTotal") - sum("tasksCompleted")),
+      tasksCompleted: sum("tasksCompleted"),
     },
   };
 }

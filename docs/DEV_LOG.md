@@ -70,3 +70,25 @@ undefined
 ### Verification
 - Added regression assertions for workspace scoping, role gating, minimal data projections, and static-only showcase metrics.
 - Full GitHub Actions and Vercel build checks are expected to validate the pushed commit. Production remains in public showcase mode with login disabled.
+
+
+## 2026-12-20 — Event planning checklist
+
+**Outcome:** Added the first workflow in the wedding planning suite: an event-scoped task board for owners, planners, editors, and read-only viewers.
+
+### Checklist workflow
+- Added task categories, priority levels, due dates, notes, active workspace-member assignments, progress states, completion timestamps, and a retained archive/restore workflow.
+- Added a recent activity trail recording task creation, edits, status changes, archiving, and restoration.
+- Added read-only task access for workspace viewers; task creation, edits, status changes, and archive operations require owner, admin, planner, or editor membership.
+- Task assignment is limited to active members of the same workspace. A former member's assignment remains as historical metadata and is displayed without revealing the former member's identity.
+- Added the checklist to each event workspace and linked it to organizer dashboard readiness and suggested next actions.
+
+### Security and data handling
+- Checklist rows are scoped to an event and workspace through RLS and server-side membership checks.
+- Database triggers reject cross-workspace assignments and immutable identity/ownership changes; audit rows cannot be directly written or deleted through browser roles.
+- No task templates or sample tasks are inserted into production. The public walkthrough uses fictional client-side tasks only.
+- Login and registration remain disabled; no production user, workspace, event, task, or guest data was created.
+
+### Verification
+- Added regression assertions for RLS policies, least-privilege grants, immutable audit logging, role-gated server actions, and the static-only public walkthrough.
+- The checklist migration is additive and must be applied before enabling this authenticated checklist workflow.

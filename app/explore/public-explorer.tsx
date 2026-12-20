@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
 export type ExplorerView =
-  | "overview" | "events" | "website" | "guests" | "seating"
+  | "overview" | "events" | "website" | "guests" | "seating" | "checklist"
   | "client" | "invitation" | "admin" | "verification" | "privacy" | "support";
 
 const navigation: { label: string; items: { id: ExplorerView; title: string; icon: string }[] }[] = [
@@ -14,6 +14,7 @@ const navigation: { label: string; items: { id: ExplorerView; title: string; ico
     { id: "website", title: "Event website studio", icon: "▧" },
     { id: "guests", title: "Guests, invitations & RSVP", icon: "♡" },
     { id: "seating", title: "Seating planner", icon: "▦" },
+    { id: "checklist", title: "Planning checklist", icon: "✓" },
   ]},
   { label: "SHARED EVENT PORTALS", items: [
     { id: "client", title: "Client portal", icon: "◇" },
@@ -51,6 +52,7 @@ const titles: Record<ExplorerView, string> = {
   website: "Event website studio",
   guests: "Guests, invitations & RSVPs",
   seating: "Visual seating planner",
+  checklist: "Event planning checklist",
   client: "Client portal",
   invitation: "A guest's invitation",
   admin: "Platform control room",
@@ -81,6 +83,7 @@ export function PublicExplorer({ initialView }: { initialView: ExplorerView }) {
   const [guestTab, setGuestTab] = useState<"guests" | "invitations">("guests");
   const [selectedTable, setSelectedTable] = useState("Table 03");
   const [sampleRsvp, setSampleRsvp] = useState("Awaiting response");
+  const [completedChecklist, setCompletedChecklist] = useState<string[]>(["venue","guest-list","invitations"]);
   const [rsvpMessage, setRsvpMessage] = useState("");
 
   const filteredGuests = useMemo(
@@ -149,6 +152,7 @@ export function PublicExplorer({ initialView }: { initialView: ExplorerView }) {
             <ModuleCard icon="▧" title="Event website" description="Build a polished public event page with templates and host-approved details." action="Open website studio" onClick={() => open("website")}/>
             <ModuleCard icon="♡" title="Guest directory & RSVP" description="Organize households, guest categories, invitation links, and responses." action="View sample guest list" onClick={() => open("guests")}/>
             <ModuleCard icon="▦" title="Seating planner" description="Arrange tables, assign guests, check capacity, and prepare print packs." action="Explore the floor plan" onClick={() => open("seating")}/>
+            <ModuleCard icon="✓" title="Planning checklist" description="Track tasks, priorities, deadlines, and team assignments with a retained activity trail." action="Open the checklist" onClick={() => open("checklist")}/>
             <ModuleCard icon="◇" title="Client access" description="Give an assigned client a restricted, read-only event brief." action="Open client portal" onClick={() => open("client")}/>
             <ModuleCard icon="✉" title="Guest experience" description="See what a private invitation and RSVP response can look like." action="Open guest invitation" onClick={() => open("invitation")}/>
             <ModuleCard icon="✦" title="Platform operations" description="Explore trust, verification, privacy, support, and safety workflows." action="Open admin overview" onClick={() => open("admin")}/>
@@ -180,6 +184,25 @@ export function PublicExplorer({ initialView }: { initialView: ExplorerView }) {
         {view === "seating" ? <>
           <SectionTitle eyebrow="VISUAL SEATING PLANNER" title={<>Make room for <em>everyone.</em></>} description="Explore the sample floor plan, table capacity, guest assignment overview, and print-ready coordination concepts."/>
           <div className="explore-seating-layout"><div className="explore-floorplan"><div className="explore-floor-title"><span>RECEPTION FLOOR PLAN</span><small>ILLUSTRATIVE · NOT SAVED</small></div><div className="explore-stage">HEAD TABLE · EMMA & LIAM</div><div className="explore-table-grid">{tables.map((table) => <button key={table.name} type="button" className={"explore-round-table" + (selectedTable===table.name?" selected":"")} onClick={() => setSelectedTable(table.name)}><strong>{table.name.replace("Table ","")}</strong><small>{table.assigned}/{table.seats} seats</small></button>)}</div><div className="explore-dance-floor">✧<small>DANCE FLOOR</small></div><div className="explore-bar">BAR</div></div><div className="explore-side-panel"><span>SELECTED TABLE</span><h2>{selectedTable}</h2><p>Capacity and seating summary for the selected sample table.</p>{tables.filter((table)=>table.name===selectedTable).map((table)=><div className="explore-capacity" key={table.name}><strong>{table.assigned} / {table.seats}</strong><span>seats assigned</span><div><i style={{width:(table.assigned/table.seats*100)+"%"}}/></div><small>{table.seats-table.assigned} seats remaining</small></div>)}<div className="explore-side-note">Live planner tools include drag-and-drop table placement, capacity guards, household grouping, assignment history, version restore, and print packs.</div></div></div>
+        </> : null}
+
+        {view === "checklist" ? <>
+          <SectionTitle eyebrow="EVENT PLANNING · SAMPLE TASK BOARD" title={<>The details behind <em>the day.</em></>} description="A shared task list helps the planning team divide responsibilities, keep deadlines visible, and see what still needs attention."/>
+          <div className="explore-checklist-summary"><div><strong>{completedChecklist.length}</strong><span>of 6 tasks complete</span></div><div className="explore-checklist-progress"><i style={{width:(completedChecklist.length/6*100)+"%"}}/></div><Status tone="warning">SAMPLE WORKSPACE</Status></div>
+          <div className="explore-checklist-board"><div className="explore-checklist-board-heading"><div><span>EMMA & LIAM · JUNE 12, 2027</span><h2>Planning tasks</h2></div><span>6 SAMPLE TASKS</span></div>
+            {[
+              {id:"venue",title:"Confirm ceremony venue",category:"Venue",priority:"High",due:"Jan 15, 2027",owner:"Emma Bennett"},
+              {id:"guest-list",title:"Review the final guest list",category:"Guests",priority:"Urgent",due:"Mar 01, 2027",owner:"Liam Bennett"},
+              {id:"invitations",title:"Send invitation links",category:"Invitations",priority:"High",due:"Mar 15, 2027",owner:"Ava Morgan"},
+              {id:"catering",title:"Approve menu and dietary notes",category:"Catering",priority:"Normal",due:"Apr 10, 2027",owner:"Emma Bennett"},
+              {id:"seating",title:"Finalize seating assignments",category:"Seating",priority:"Normal",due:"May 20, 2027",owner:"Liam Bennett"},
+              {id:"run-show",title:"Confirm event-day run of show",category:"Event day",priority:"High",due:"Jun 01, 2027",owner:"Ava Morgan"}
+            ].map(task=><article className={"explore-checklist-task"+(completedChecklist.includes(task.id)?" is-done":"")} key={task.id}>
+              <button type="button" aria-pressed={completedChecklist.includes(task.id)} onClick={()=>setCompletedChecklist(current=>current.includes(task.id)?current.filter(item=>item!==task.id):[...current,task.id])}>{completedChecklist.includes(task.id)?"✓":"○"}</button>
+              <div><strong>{task.title}</strong><small>{task.category} · {task.priority} priority</small></div><span>{task.due}</span><em>{task.owner}</em>
+            </article>)}
+          </div>
+          <p className="explore-checklist-disclaimer">All tasks and names are fictional. Checking a task changes only this browser preview; it does not create a real event record or notify a teammate.</p>
         </> : null}
 
         {view === "client" ? <>

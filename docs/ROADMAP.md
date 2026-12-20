@@ -92,7 +92,8 @@
 - [ ] Show Join game only while a session is open.
 
 ## Milestone 8 — Wedding planning suite
-- [ ] Checklists, timelines, budgets, vendors, run-of-show, collaboration, and notifications.
+- [x] Event-scoped planning checklist with priorities, due dates, assignment to active workspace members, completion states, soft archival, and audit history.
+- [ ] Shared event timelines and run-of-show, budgets, vendor records, cross-event collaboration views, and notifications.
 
 ## Milestone 9 — Monetization and growth
 - [ ] Free/paid entitlements, checkout, premium templates, custom domains, and cost controls.

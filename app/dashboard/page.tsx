@@ -31,6 +31,8 @@ function nextPlanningStep(event: EventRecord, insight: {
   guestCount: number;
   activeInvitations: number;
   seatingPlans: number;
+  tasksTotal: number;
+  tasksCompleted: number;
   websitePublished: boolean;
 } | undefined) {
   const base = "/dashboard/events/" + encodeURIComponent(event.id);
@@ -38,6 +40,7 @@ function nextPlanningStep(event: EventRecord, insight: {
   if (!insight?.guestCount) return { label: "Build the guest list", href: base + "/people?tab=guests" };
   if (insight.activeInvitations < insight.guestCount) return { label: "Issue guest invitations", href: base + "/people?tab=invitations" };
   if (!insight.seatingPlans) return { label: "Create the seating plan", href: base + "/seating" };
+  if (!insight.tasksTotal || insight.tasksCompleted < insight.tasksTotal) return { label: "Review the planning checklist", href: base + "/checklist" };
   if (!insight.websitePublished) return { label: "Review the event website", href: base + "/website" };
   return { label: "Review event workspace", href: base };
 }
@@ -132,6 +135,7 @@ export default async function OrganizerOverviewPage() {
           <Link href="/dashboard/guests"><span>♡</span><div><strong>Manage guests</strong><small>Organize people and households</small></div><b>→</b></Link>
           <Link href="/dashboard/invitations"><span>✉</span><div><strong>Send invitations</strong><small>Issue secure links and review RSVPs</small></div><b>→</b></Link>
           <Link href="/dashboard/seating"><span>▦</span><div><strong>Open seating planner</strong><small>Arrange tables and assign seats</small></div><b>→</b></Link>
+          {nextEvent ? <Link href={"/dashboard/events/" + encodeURIComponent(nextEvent.id) + "/checklist"}><span>✓</span><div><strong>Event checklist</strong><small>Assign tasks and track deadlines</small></div><b>→</b></Link> : null}
         </div>
       </section>
     </div>
@@ -151,6 +155,7 @@ export default async function OrganizerOverviewPage() {
             { label: "Guest list", complete: Boolean(insight?.guestCount) },
             { label: "Invitations", complete: Boolean(insight?.guestCount && insight.activeInvitations >= insight.guestCount) },
             { label: "Seating", complete: Boolean(insight?.seatingPlans) },
+            { label: "Checklist", complete: Boolean(insight?.tasksTotal && insight.tasksCompleted === insight.tasksTotal) },
           ];
           return <article className="dashboard-planning-event" key={event.id}>
             <div className="dashboard-planning-event-top">
@@ -159,7 +164,7 @@ export default async function OrganizerOverviewPage() {
             </div>
             <div className="dashboard-progress-track"><span style={{ width: progress + "%" }} /></div>
             <div className="dashboard-step-list">{steps.map((step) => <span className={step.complete ? "complete" : ""} key={step.label}><i>{step.complete ? "✓" : "○"}</i>{step.label}</span>)}</div>
-            <div className="dashboard-event-next"><span>{insight?.guestCount ? insight.guestCount + " guests · " + insight.activeInvitations + " active invites" : "Guest and invitation details not started"}</span><Link href={nextStep.href}>{nextStep.label} →</Link></div>
+            <div className="dashboard-event-next"><span>{insight?.guestCount ? insight.guestCount + " guests · " + insight.activeInvitations + " active invites · " + insight.tasksCompleted + "/" + insight.tasksTotal + " tasks done" : "Guest and invitation details not started"}</span><Link href={nextStep.href}>{nextStep.label} →</Link></div>
           </article>;
         })}
       </div> : <div className="dashboard-analytics-empty"><strong>No event plans yet.</strong><p>Create an event to see its setup, guests, invitations, and seating progress here.</p><Link className="dash-button" href="/dashboard/events/new">＋ Create an event</Link></div>}

@@ -12,7 +12,7 @@ const sourceFiles=[
  path.join(root,"lib/seating/history.ts"),
  path.join(root,"lib/seating/reports.ts"),
 ];
-const testFiles=["tests/pagination.test.cjs","tests/zip-stream.test.cjs","tests/backup-script.test.cjs","tests/seating-history.test.cjs","tests/seating-reports.test.cjs","tests/portals.test.cjs","tests/client-invites.test.cjs","tests/business-verification.test.cjs","tests/workspaces.test.cjs","tests/security-hardening.test.cjs","tests/public-website-invitation.test.cjs","tests/data-governance.test.cjs","tests/support-cases.test.cjs","tests/guest-safety-reports.test.cjs","tests/public-page-safety-reports.test.cjs","tests/event-data-rights.test.cjs","tests/public-showcase.test.cjs","tests/organizer-dashboard.test.cjs"];
+const testFiles=["tests/pagination.test.cjs","tests/zip-stream.test.cjs","tests/backup-script.test.cjs","tests/seating-history.test.cjs","tests/seating-reports.test.cjs","tests/portals.test.cjs","tests/client-invites.test.cjs","tests/business-verification.test.cjs","tests/workspaces.test.cjs","tests/security-hardening.test.cjs","tests/public-website-invitation.test.cjs","tests/data-governance.test.cjs","tests/support-cases.test.cjs","tests/guest-safety-reports.test.cjs","tests/public-page-safety-reports.test.cjs","tests/event-data-rights.test.cjs","tests/public-showcase.test.cjs","tests/organizer-dashboard.test.cjs","tests/event-planning-tasks.test.cjs"];
 async function main(){
  await rm(outDir,{recursive:true,force:true});
  try{
