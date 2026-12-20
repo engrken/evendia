@@ -6,7 +6,7 @@ import {useState} from "react";
 import {signOutAction} from "@/app/auth/actions";
 import {switchActiveWorkspaceAction} from "./workspaces/actions";
 type WorkspaceOption={id:string;name:string;slug:string;role:string};
-const items:{label:string;href:string;icon:string;upcoming?:boolean;ownerOnly?:boolean}[]=[
+const items:{label:string;href:string;icon:string;upcoming?:boolean;ownerOnly?:boolean;adminOnly?:boolean}[]=[
  {label:"Overview",href:"/dashboard",icon:"⌂"},
  {label:"Support",href:"/dashboard/support",icon:"?"},
  {label:"My events",href:"/dashboard/events",icon:"✳"},
