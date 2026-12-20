@@ -32,8 +32,7 @@ test("ownership transfer records cannot be accessed directly and all public oper
  assert.match(migration,/revoke all on function public\.accept_workspace_ownership_transfer[\s\S]*?from public,anon,authenticated/i);
 });
 test("transfer creation and acceptance use the same lock order",()=>{
- assert.match(lockOrder,/pending request first[\s\S]*?workspace row/i);
- assert.match(lockOrder,/workspace_ownership_transfers t[\s\S]*?for update/i);
+ assert.match(lockOrder,/from public\.workspace_ownership_transfers t[\s\S]*?for update;[\s\S]*?from public\.workspaces w[\s\S]*?for update/i);
 });
 test("active workspace selection is membership-validated and stored in an HttpOnly cookie",()=>{
  assert.match(workspaceContext,/ACTIVE_WORKSPACE_COOKIE/);
