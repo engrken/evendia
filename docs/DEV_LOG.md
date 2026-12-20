@@ -114,3 +114,10 @@ undefined
 ### Verification
 - Added regression assertions for schema bounds, row policies, assignment and task-link guards, audit retention, role-gated server actions, dashboard integration, and static-only public walkthrough.
 - Migration applied before feature deployment; release remains gated on regression tests, TypeScript, and Next.js build.
+
+
+
+### Follow-up database privilege hardening — 2026-12-20
+- Verified effective table privileges after the timeline migration and found inherited default grants from the Supabase project role defaults, including direct DELETE and audit-write grants that were not intended.
+- Added a corrective migration that explicitly revokes all privileges from PUBLIC, anon, and authenticated before reapplying only SELECT/INSERT/UPDATE on task and schedule tables and SELECT on their audit tables. RLS policies continue to control which rows each authenticated role can access.
+- No records were changed or deleted.

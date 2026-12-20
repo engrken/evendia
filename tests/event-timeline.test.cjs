@@ -80,3 +80,13 @@ test("public showcase uses fictional, browser-local timeline interactions",()=>{
  assert.match(explorer,/SAMPLE RUN-OF-SHOW/i);
  for(const forbidden of ["createClient","supabase.from","supabase.rpc","fetch("])assert.equal(explorer.includes(forbidden),false);
 });
+
+test("timeline and checklist tables explicitly remove inherited default grants before least-privilege grants",()=>{
+ const grants=read("supabase/migrations/20261220115200_evendia_schedule_checklist_least_privilege.sql");
+ assert.match(grants,/revoke all on public\.event_schedule_items,public\.event_schedule_item_audit\s+from public,anon,authenticated/i);
+ assert.match(grants,/grant select,insert,update on public\.event_schedule_items to authenticated/i);
+ assert.match(grants,/grant select on public\.event_schedule_item_audit to authenticated/i);
+ assert.match(grants,/revoke all on public\.event_planning_tasks,public\.event_planning_task_audit\s+from public,anon,authenticated/i);
+ assert.match(grants,/grant select,insert,update on public\.event_planning_tasks to authenticated/i);
+ assert.match(grants,/grant select on public\.event_planning_task_audit to authenticated/i);
+});
