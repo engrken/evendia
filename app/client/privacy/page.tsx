@@ -4,7 +4,7 @@ import {createClient} from "@/lib/supabase/server";
 import {ClientDataRightsManager} from "./client-data-rights-manager";
 import "./privacy.css";
 type EventOption={id:string;title:string};
-type RequestItem={id:string;event_title:string|null;request_type:string;details:string;platform_status:string;created_at:string;updated_at:string};
+type RequestItem={id:string;event_title:string|null;request_type:string;details:string;platform_status:string;platform_response:string|null;created_at:string;updated_at:string};
 export default async function ClientPrivacyPage(){
  const supabase=await createClient(),{data:claims,error:claimsError}=await supabase.auth.getClaims(),userId=claims?.claims?.sub;
  if(claimsError||!userId)redirect("/client/sign-in");
