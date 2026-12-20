@@ -185,6 +185,6 @@ Do not mark full-project backup and recovery complete until at least one encrypt
 
 ## 8. Recovery audit update — 2026-12-20
 
-A read-only production inspection confirmed three Evendia Storage buckets (all currently empty), eight custom policies on \`storage.objects\`, and the \`on_auth_user_created_evendia\` trigger on \`auth.users\`. All 27 current public application tables and Auth users have zero rows. The earlier recovery procedure omitted the business-verification bucket and did not explicitly reconstruct the Auth trigger or all Storage policies; the new restore-only SQL helper closes that procedure gap.
+A read-only production inspection confirmed three Evendia Storage buckets (all currently empty), eight custom policies on \`storage.objects\`, and the \`on_auth_user_created_evendia\` trigger on \`auth.users\`. All 39 current public application tables and Auth users have zero rows. The earlier recovery procedure omitted the business-verification bucket and did not explicitly reconstruct the Auth trigger or all Storage policies; the new restore-only SQL helper closes that procedure gap.
 
 The backup utility now records row counts for every current Evendia public application table and uses the current Supabase CLI \`--remote=<connection-url>\` syntax. This is a tooling/documentation correction only. No production database DDL/DML was run, no backup archive was created, no off-site destination was configured, and no restore rehearsal was performed.

@@ -47,11 +47,13 @@
 - [ ] Configure verified custom SMTP and test confirmation/reset emails on real mailboxes.
 - [ ] Enable public registration only after SMTP and redirects pass.
 - [x] Authorized event-data JSON export plus streamed event-level ZIP backup for event details, active/archived people records, invitation metadata, RSVPs and audit history, website settings, seating records, and currently referenced private/public website cover files. Invitation token hashes, raw invitation links, Auth/workspace records, and unreferenced Storage objects are excluded.
-- [x] Add a local encrypted full-project backup utility and database + Storage recovery runbook, including bucket counts, object checksums, and GPG encryption.
+- [x] Add a local encrypted full-project backup utility and database + Storage recovery runbook, including dynamic counts for every public base table, bucket counts, object checksums, and GPG encryption.
 - [x] Add a restore-only recovery SQL helper for the Auth profile trigger, all three Storage buckets, and all eight custom Storage object policies.
 - [ ] Execute the first production backup, configure private off-site storage and a recurring schedule/retention policy, and complete a separate-project restore rehearsal before customer onboarding.
 - [x] Add baseline regression tests for pagination, ZIP archive integrity/path safety, backup-script safety, seating history, access-portal authorization, and manual client invitation contracts; run tests and TypeScript checks in GitHub Actions for main pushes and pull requests.
-- [ ] Expand to authenticated tenant-isolation, invitation/RSVP, seating sync, client invitation, and real Storage end-to-end tests; configure a required CI status check before changing the merge/release policy.
+- [ ] Expand to authenticated tenant-isolation, invitation/RSVP, seating sync, client invitation, and real Storage end-to-end tests.
+- [x] Gate Vercel builds with the regression suite and TypeScript check before Next.js production compilation.
+- [ ] Apply GitHub main-branch protection (force-push/deletion restrictions); decide whether required checks should be PR-enforced or retain direct-to-main with the Vercel build gate.
 
 ## Milestone 4 — Event website builder
 - [x] Event website builder foundation: three templates, editable public content, draft/publish/unpublish controls, and an allowlisted public snapshot route.
