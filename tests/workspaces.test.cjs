@@ -90,7 +90,7 @@ test("workspace invitations use a 256-bit bearer token hash, expire, and require
 test("workspace member invitation roles and operations remain least-privilege",()=>{
  assert.match(teamAccess,/p_role not in \('planner','editor','viewer'\)/i);
  assert.match(teamAccess,/wm\.role in \('owner','admin'\)/i);
- assert.match(teamAccess,/owner and admin roles are protected from removal here/i);
+ assert.match(teamAccess,/owner and admin memberships are protected from removal here/i);
  assert.match(teamAccess,/owner and admin roles cannot be changed through this member screen/i);
  assert.match(teamAccess,/invite_created/);
  assert.match(teamAccess,/invite_accepted/);
