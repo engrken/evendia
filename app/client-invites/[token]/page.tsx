@@ -1,5 +1,5 @@
 import Link from "next/link";
-import {notFound} from "next/navigation";
+import {notFound,redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 import {acceptClientInviteAction} from "./actions";
 import "../../dashboard/dashboard.css";

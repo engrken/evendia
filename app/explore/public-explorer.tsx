@@ -59,7 +59,7 @@ const titles: Record<ExplorerView, string> = {
   support: "Support & safety",
 };
 
-function SectionTitle({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {
+function SectionTitle({ eyebrow, title, description }: { eyebrow: string; title: ReactNode; description: string }) {
   return <div className="explore-heading"><div className="explore-eyebrow">{eyebrow}</div><h1>{title}</h1><p>{description}</p></div>;
 }
 
