@@ -10,7 +10,7 @@
 ## Milestone 1 — Product definition and design system
 - [x] Product requirements and architecture baseline.
 - [x] Brand tokens, logo mark, and responsive design.
-- [ ] Finalize event lifecycle, organizer role matrix, and guest privacy model.
+- [x] Finalize event lifecycle, organizer role matrix, and guest privacy model.
 
 ## Milestone 2 — Organizer experience
 - [x] Responsive organizer shell and dashboard.
@@ -29,13 +29,21 @@
 - [x] Session protection for organizer routes.
 - [x] Atomic owner workspace creation.
 - [x] Two-account tenant isolation test (read and update denial verified; test data rolled back).
+- [x] Separate organizer, client, guest-invitation, and platform-administrator entry points using one Auth foundation.
+- [x] Event-scoped client membership model; read-only access to explicitly assigned, active, non-archived events.
+- [x] Client access grant/revoke RPC limited to event workspace owner/admin; direct client membership writes revoked.
+- [x] Separate platform-admin grants; no self-assignment or workspace-role inheritance.
+- [x] Platform-admin route and database authorization require TOTP authenticator verification (AAL2).
+- [ ] Build organizer UI for assigning existing client accounts and revoking client access.
+- [ ] Build client account invitation/onboarding flow after verified email delivery is available.
+- [ ] Build trusted platform-admin provisioning and the global tenant/business verification/support dashboard.
 - [ ] Configure Supabase Auth Site URL and redirect allowlist.
 - [ ] Configure verified custom SMTP and test confirmation/reset emails on real mailboxes.
 - [ ] Enable public registration only after SMTP and redirects pass.
 - [x] Authorized event-data JSON export plus streamed event-level ZIP backup for event details, active/archived people records, invitation metadata, RSVPs and audit history, website settings, seating records, and currently referenced private/public website cover files. Invitation token hashes, raw invitation links, Auth/workspace records, and unreferenced Storage objects are excluded.
 - [x] Add a local encrypted full-project backup utility and database + private/public Storage recovery runbook, including object counts and checksums.
 - [ ] Execute the first production backup, configure private off-site storage and a recurring schedule/retention policy, and complete a separate-project restore rehearsal before customer onboarding.
-- [x] Add baseline regression tests for pagination, ZIP archive integrity/path safety, and backup-script safety; run tests and TypeScript checks in GitHub Actions for main pushes and pull requests.
+- [x] Add baseline regression tests for pagination, ZIP archive integrity/path safety, backup-script safety, seating history, and access-portal authorization contracts; run tests and TypeScript checks in GitHub Actions for main pushes and pull requests.
 - [ ] Expand to authenticated tenant-isolation, invitation/RSVP, seating sync, and real Storage end-to-end tests; configure a required CI status check before changing the merge/release policy.
 
 ## Milestone 4 — Event website builder
