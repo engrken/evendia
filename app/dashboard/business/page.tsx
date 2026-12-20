@@ -17,7 +17,7 @@ export default async function BusinessVerificationPage(){
  if(!manageable.length)notFound();
  const workspace=manageable[0];
  const details=workspace.workspaces as unknown as {id:string;name:string;slug:string;created_at:string};
- const {data,error:verificationError}=await supabase.rpc("get_workspace_business_verification",{p_workspace_id:details.id});
+ const {data:verification,error:verificationError}=await supabase.rpc("get_workspace_business_verification",{p_workspace_id:details.id});
  if(verificationError)throw new Error("Unable to load business verification.");
  const result=(verification??{}) as VerificationData;
  return <div className="dash-page business-page">
