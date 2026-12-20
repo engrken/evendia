@@ -59,6 +59,7 @@ export async function signUpAction(_previous:AuthActionState,formData:FormData):
  return {message:"Your account request was received. Check your inbox for the verification email before signing in."};
 }
 export async function requestPasswordResetAction(_previous:AuthActionState,formData:FormData):Promise<AuthActionState>{
+ if(process.env.EVENDIA_AUTH_EMAIL_DELIVERY_ENABLED!=="true")return {message:"Email-based account recovery is temporarily unavailable. Contact the platform operator through the published support channel once onboarding is open."};
  const email=readEmail(formData);if(!email||!email.includes("@"))return {error:"Enter a valid email address."};
  const supabase=await createClient(),callback=new URL("/auth/callback",SITE_URL);callback.searchParams.set("next","/auth/update-password");
  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:callback.toString()});
