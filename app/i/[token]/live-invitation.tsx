@@ -8,6 +8,14 @@ import {GuestDataRightsRequestForm} from "./guest-data-rights-request";
 import { formatEventDate } from "@/lib/supabase/types";
 import styles from "./invitation.module.css";
 
+export type GuestRightsRequestItem={
+  request_type:string;
+  organizer_status:string;
+  organizer_response:string|null;
+  platform_response:string|null;
+  created_at:string;
+  updated_at:string;
+};
 export type PublicInvitationPayload = {
   event: {
     title: string;
@@ -38,9 +46,11 @@ const responseLabel = {
 export function LiveInvitation({
   token,
   invitation,
+  dataRightsRequests,
 }: {
   token: string;
   invitation: PublicInvitationPayload;
+  dataRightsRequests:GuestRightsRequestItem[];
 }) {
   const [state, action, pending] = useActionState(submitPublicEventRsvpAction, {});
   const rsvp = state.rsvp ?? invitation.rsvp;
@@ -131,7 +141,7 @@ export function LiveInvitation({
         </section>
 
         <GuestSafetyReportForm token={token}/>
-        <GuestDataRightsRequestForm token={token}/>
+        <GuestDataRightsRequestForm token={token} requests={dataRightsRequests}/>
 
         <div className={styles.sampleNote}>
           This link is private to the person invited. It expires on{" "}
