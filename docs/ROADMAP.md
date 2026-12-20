@@ -102,9 +102,11 @@
 - [x] Add an owner-only workspace-erasure request flow and AAL2 platform-admin review queue with audit history, withdrawal, hold, decline, and case closure.
 - [x] Keep erasure non-destructive: request submission, review, withdrawal, decline, and closure do not delete records.
 - [ ] Complete the operator's legal identity, service address, support/privacy contact, and designated privacy contact details.
+- [x] Prepare a controlled organizer/client onboarding runbook with manual provisioning, portal separation, acceptance tests, and stop conditions; production account UAT remains pending.
 - [ ] Approve data-category and backup retention periods; define legal holds, portability/export and erasure verification; obtain Philippine privacy-law review.
 - [ ] Complete and publish the final processor/subprocessor and cross-border transfer disclosures before general onboarding.
 - [x] Implement invitation-verified guest and authenticated event-client data-rights request intake, workspace-scoped organizer handling, AAL2 platform oversight, withdrawal, rate limits, and immutable-by-client audit history.
+- [x] Draft operational privacy procedures covering intake/routing, proportionate identity verification, response handling, incident response, retention decisions, backup reconciliation, and governance reviews; operator/legal approval remains pending.
 - [ ] Complete the operator's documented response timelines, identity-verification playbook, and legal review for guest/client rights requests.
 - [ ] Execute the first encrypted production backup, configure protected off-site retention, and rehearse a separate-project restoration before accepting real customer data.
 
