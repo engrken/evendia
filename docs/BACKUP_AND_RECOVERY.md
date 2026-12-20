@@ -8,12 +8,13 @@
 
 The Supabase organization that owns Evendia is currently on the **Free** plan. Supabase's automatic daily database backups are available on Pro, Team, and Enterprise plans. For Free projects, Supabase recommends regularly exporting the database with the CLI and maintaining off-site copies. Point-in-Time Recovery is a paid add-on and is not enabled for this project.
 
-Database backups do not include the bytes stored through Supabase Storage. The database contains Storage metadata, but objects must be downloaded and preserved separately. Evendia currently has two buckets:
+Database backups do not include the bytes stored through Supabase Storage. The database contains Storage metadata, but objects must be downloaded and preserved separately. Evendia currently has three buckets:
 
 | Bucket | Visibility | Current inventory (2026-12-20) |
 |---|---|---:|
 | evendia-event-media | Private | 0 objects / 0 bytes |
 | evendia-public-event-media | Public, only for host-approved copies | 0 objects / 0 bytes |
+| evendia-business-verification | Private | 0 objects / 0 bytes |
 
 The production database and Auth project currently contain no workspaces, memberships, events, guests, invitations, RSVPs, seating records, Auth users, identities, or sessions. That makes this the right time to establish the backup workflow, but it does not substitute for a restore test with representative data.
 
@@ -55,7 +56,7 @@ Before completing, it creates a tar archive, encrypts it with GPG using AES-256,
 
 Plaintext staging and temporary tar files are removed on normal completion or handled errors. Because an abrupt power loss can interrupt cleanup, the output volume must be encrypted before the backup starts. On a later restart, inspect the backup folder for abandoned .evendia-*, .verify-*, or unencrypted .tar.gz files and securely remove them after checking they are not part of an active run.
 
-The utility must be run on a local encrypted volume. It rejects an output directory inside the Git checkout. Do not commit backups, SQL exports, database URLs, Auth data, passphrases, or object files to the public GitHub repository. Do not upload them into Evendia's own Storage buckets as the only copy.
+The utility must be run on a local encrypted volume. It rejects an output directory inside the Git checkout. Do not commit backups, SQL exports, database URLs, Auth data, passphrases, or object files to the public GitHub repository. Do not upload them into Evendia's own Storage buckets as the only copy. The current Supabase CLI accepts the database URL through `--remote=<connection-url>`; the script passes it as a child-process argument, where local process-inspection tools may be able to see it while the command runs. Use a trusted, single-user workstation only, never a shared machine.
 
 ## 3. Run a backup from Windows PowerShell
 
@@ -90,7 +91,7 @@ finally {
 }
 ~~~
 
-The script uses the configured Evendia project reference by default. It will prompt for a GPG passphrase to encrypt the archive. Keep that passphrase in a separate password manager; losing it makes the backup unreadable.
+The script uses the configured Evendia project reference by default and the current Supabase CLI `--remote=<connection-url>` syntax. It will prompt for a GPG passphrase to encrypt the archive. Keep that passphrase in a separate password manager; losing it makes the backup unreadable.
 
 When the script succeeds, check that both the .tar.gz.gpg file and the .sha256 sidecar exist. Copy both to an independently administered, private off-site location (for example, encrypted object storage with versioning and MFA-protected access). Verify the copied archive hash there. The off-site destination is not currently configured by this repository, so this copy is still a required manual operational step.
 
@@ -127,26 +128,25 @@ psql \
 ~~~
 
 5. Restore the separate Supabase migration ledger files (history_schema.sql and history_data.sql) using the migration-history preservation instructions in the official guide. Do not blindly run every historical application migration over a schema that was already restored from schema.sql.
-6. Recreate Evendia's Storage bucket configuration and access policies from the repository migrations:
-   - supabase/migrations/20261219112419_private_event_website_media.sql
-   - supabase/migrations/20261219113216_evendia_public_event_media.sql
+6. Recreate Evendia's custom objects on Supabase-managed schemas by running `supabase/operations/restore-managed-supabase-objects.sql` in the recovery project's SQL Editor as the `postgres` role. Run it only after the roles, schema and data exports have been restored, and before opening the target to application traffic.
 
-   These migrations define the private upload bucket and the host-consent public cover bucket. Apply them only as part of a controlled restore to a fresh target, checking that the target bucket/policy state is clean first.
-7. Re-upload each saved bucket directory to its matching target bucket, preserving the relative object paths. Example for the private bucket:
+   The helper recreates the `on_auth_user_created_evendia` trigger on `auth.users`, all three bucket configurations, and all eight Evendia policies on `storage.objects`. The required public tables and helper functions are expected to have already been restored from `schema.sql`. It does not replay application migrations or change application rows. Do **not** rerun the entire business-verification migration (`20261220040442_evendia_business_verification_and_admin_tools.sql`) on top of a restored schema; that migration also creates application tables and functions.
+
+7. Re-upload each of the three saved bucket directories to its matching target bucket, preserving the relative object paths. Example for the private bucket:
 
 ~~~bash
 supabase storage cp "./storage/evendia-event-media" "ss:///evendia-event-media" --recursive --remote="<TARGET_PROJECT_REF>" --experimental --jobs 1
 ~~~
 
-   Repeat for evendia-public-event-media. Ensure the target buckets are configured before uploading. This recreates Storage object metadata as the files are uploaded.
+   Repeat for evendia-public-event-media and evendia-business-verification. Ensure all three target buckets are configured before uploading. This recreates Storage object metadata as the files are uploaded.
 8. Restore configuration that is outside the SQL/Storage dump manually: Auth provider and redirect settings, API keys and secrets, project settings, Vercel environment variables, deployment configuration, DNS, and any external integrations. Do not copy secrets into the repository.
-9. Keep the recovered project separate from production while verifying it. Check table and Auth counts, the RLS/security advisors, migration versions, both bucket object counts, object checksums, private/public media behavior, sign-in, guest/event workflows, invitations, RSVP, seating, and export. Only plan a cutover after the restore passes and downtime/data-loss implications are understood.
+9. Keep the recovered project separate from production while verifying it. Check table and Auth counts, the RLS/security advisors, migration versions, all three bucket object counts, object checksums, private/public media behavior, sign-in, guest/event workflows, invitations, RSVP, seating, and export. Only plan a cutover after the restore passes and downtime/data-loss implications are understood.
 
 Supabase documents that Storage object bytes are not restored from database backups, and that some project configuration must be recreated during a project restore. Treat the provider guide as authoritative if CLI flags or restore sequencing change.
 
 ## 6. Recovery boundaries
 
-This procedure backs up the database exports and the bytes in every configured Storage bucket. It does **not** automatically preserve:
+This procedure backs up the database exports and the bytes in every configured Storage bucket. The restore-only SQL helper reconstructs Evendia's custom Auth trigger and Storage policies attached to Supabase-managed schemas. It does **not** automatically preserve:
 
 - Vercel environment variables, deployment aliases, or project-level settings.
 - Supabase Auth provider configuration, API keys, secrets, or redirect allowlists.
@@ -164,9 +164,17 @@ A full project restore to a new Supabase project requires a separate cutover pla
 | Local encrypted database + Storage backup utility | Implemented; not yet run against production |
 | Auth-user dump guard | Implemented in utility |
 | Bucket count and per-object checksum validation | Implemented in utility |
+| Auth profile trigger and eight Storage policies | Restore-only SQL helper implemented; separate restore test pending |
 | Off-site backup destination | Not configured |
 | Recurring backup schedule and retention | Not configured |
 | Full restore rehearsal | Not performed |
 | Organizer acceptance using a real production event | Pending; production currently has no event or Auth records |
 
 Do not mark full-project backup and recovery complete until at least one encrypted backup has been created, copied off-site, and successfully restored to a separate target project with data, Auth, Storage, and access controls verified.
+
+
+## 8. Recovery audit update — 2026-12-20
+
+A read-only production inspection confirmed three Evendia Storage buckets (all currently empty), eight custom policies on \`storage.objects\`, and the \`on_auth_user_created_evendia\` trigger on \`auth.users\`. All 27 current public application tables and Auth users have zero rows. The earlier recovery procedure omitted the business-verification bucket and did not explicitly reconstruct the Auth trigger or all Storage policies; the new restore-only SQL helper closes that procedure gap.
+
+The backup utility now records row counts for every current Evendia public application table and uses the current Supabase CLI \`--remote=<connection-url>\` syntax. This is a tooling/documentation correction only. No production database DDL/DML was run, no backup archive was created, no off-site destination was configured, and no restore rehearsal was performed.

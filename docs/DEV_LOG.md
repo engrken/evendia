@@ -493,3 +493,25 @@
 - RLS, anonymous grants, default privileges, and function execution grants were inspected against the production catalog.
 - No users, workspace records, tenant events, business documents, or administrator grants were created for testing.
 - Authenticated organizer/admin E2E and first-admin login/MFA remain pending until real verified accounts exist.
+
+
+## 2026-12-20 — Full-project backup and restore audit
+
+**Outcome:** Closed a recovery-runbook gap and updated the backup tooling for the current Supabase CLI syntax. The actual backup, off-site copy, and restore rehearsal remain operational gates.
+
+### Production inspection (read-only)
+- Confirmed three Evendia Storage buckets: \`evendia-event-media\` (private), \`evendia-public-event-media\` (public only for host-approved cover copies), and \`evendia-business-verification\` (private). All three currently have zero objects.
+- Confirmed eight custom RLS policies on \`storage.objects\` and the \`on_auth_user_created_evendia\` trigger on \`auth.users\`.
+- Confirmed all 27 current public application tables and Auth users have zero rows. No synthetic accounts or event data were created.
+
+### Repository changes
+- Added \`supabase/operations/restore-managed-supabase-objects.sql\` to recreate the Auth profile trigger, three Storage bucket configurations, and all eight Storage object policies on a fresh recovery project.
+- Updated \`docs/BACKUP_AND_RECOVERY.md\` to run the helper after core SQL restore, restore all three Storage object directories, and prohibit replaying the entire business-verification migration over an already-restored schema.
+- Updated \`scripts/backup/create-supabase-backup.mjs\` to use the current CLI \`--remote=<connection-url>\` syntax and record row counts for all current Evendia public application tables in the backup manifest.
+- Added static regression checks for the CLI syntax, complete public-table inventory, Auth trigger, three bucket IDs, and all eight Storage policies.
+- Documented that the current CLI requires a database URL process argument; use only a trusted single-user workstation for the backup operation.
+
+### Verification boundaries
+- No production database DDL/DML, Auth user creation, Storage write, archive generation, off-site upload, or restore was performed.
+- Source checks are automated in GitHub Actions. They do not replace a real encrypted backup and separate-project restore rehearsal.
+- Off-site destination, retention schedule, encryption passphrase, and target recovery project remain deliberately unconfigured until separately approved.

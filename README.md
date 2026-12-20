@@ -23,7 +23,7 @@ Evendia brings event websites, guest management, private invitations, RSVP colle
 - Public RSVP collection with validation, rate limiting, seating synchronization, and an organizer RSVP change history with reason-coded overrides.
 - Event-scoped room/table seating, numbered seats, plus-one capacity validation, household group seating, named plan versions, comparison, transactional restore, and undo/redo.
 - Authenticated event backup ZIP with private event data, RSVP history, seating versions, and the current website cover images referenced by the event. The ZIP is streamed and private/no-store; a JSON-only export remains available. It is event-level portability, not a full database or Storage backup.
-- Local full-project backup utility and recovery runbook for PostgreSQL dumps plus every Supabase Storage bucket, with object checksums and GPG encryption. It has not yet been run against production; off-site storage and a restore rehearsal remain operational requirements.
+- Local full-project backup utility and recovery runbook for PostgreSQL dumps plus every Supabase Storage bucket, with object checksums and GPG encryption. A restore-only SQL helper reconstructs the custom Auth profile trigger and all three bucket configurations/eight Storage object policies. The backup has not yet been run against production; off-site storage and a restore rehearsal remain operational requirements.
 
 ## Product boundaries and release gates
 - Evendia does not send client invitation emails. Organizers copy and share the generated client link through their preferred private channel.

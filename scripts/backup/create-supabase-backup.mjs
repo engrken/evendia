@@ -112,6 +112,27 @@ async function main() {
       "'invitations', (select count(*) from public.event_invitations),",
       "'rsvps', (select count(*) from public.event_guest_rsvps),",
       "'rsvpAudit', (select count(*) from public.event_guest_rsvp_audit),",
+      "'publicTables', json_build_object(",
+      "'profiles', (select count(*) from public.profiles),",
+      "'eventWebsites', (select count(*) from public.event_websites),",
+      "'guestAudit', (select count(*) from public.event_guest_audit),",
+      "'seatingCharts', (select count(*) from public.event_seating_charts),",
+      "'seatingTables', (select count(*) from public.event_seating_tables),",
+      "'seatingAssignments', (select count(*) from public.event_seating_assignments),",
+      "'seatingVersions', (select count(*) from public.event_seating_versions),",
+      "'seatingChangeBatches', (select count(*) from public.event_seating_change_batches),",
+      "'seatingChangeLog', (select count(*) from public.event_seating_change_log),",
+      "'clientMembers', (select count(*) from public.event_client_members),",
+      "'platformAdmins', (select count(*) from public.platform_admins),",
+      "'clientInvites', (select count(*) from public.event_client_invites),",
+      "'workspaceInvites', (select count(*) from public.workspace_member_invites),",
+      "'workspaceMemberAudit', (select count(*) from public.workspace_member_audit),",
+      "'businessVerifications', (select count(*) from public.workspace_business_verifications),",
+      "'businessDocuments', (select count(*) from public.workspace_business_documents),",
+      "'businessVerificationAudit', (select count(*) from public.workspace_business_verification_audit),",
+      "'ownershipTransfers', (select count(*) from public.workspace_ownership_transfers),",
+      "'platformAdminAudit', (select count(*) from public.platform_admin_audit)",
+      "),",
       "'buckets', (select coalesce(json_agg(json_build_object(",
       "'id', b.id, 'public', b.public, 'fileSizeLimit', b.file_size_limit,",
       "'allowedMimeTypes', b.allowed_mime_types,",
@@ -126,28 +147,28 @@ async function main() {
 
     // The Supabase CLI logical backup is split into roles, schema, and data.
     run("supabase", [
-      "db", "dump", "--db-url", DATABASE_URL,
+      "db", "dump", "--remote=" + DATABASE_URL,
       "-f", path.join(databaseDirectory, "roles.sql"), "--role-only",
     ]);
     run("supabase", [
-      "db", "dump", "--db-url", DATABASE_URL,
+      "db", "dump", "--remote=" + DATABASE_URL,
       "-f", path.join(databaseDirectory, "schema.sql"),
     ]);
     // The CLI's migration history is maintained in its own schema and is not
     // included in the normal application schema/data exports.
     run("supabase", [
-      "db", "dump", "--db-url", DATABASE_URL,
+      "db", "dump", "--remote=" + DATABASE_URL,
       "-f", path.join(databaseDirectory, "history_schema.sql"),
       "--schema", "supabase_migrations",
     ]);
     run("supabase", [
-      "db", "dump", "--db-url", DATABASE_URL,
+      "db", "dump", "--remote=" + DATABASE_URL,
       "-f", path.join(databaseDirectory, "history_data.sql"),
       "--use-copy", "--data-only",
       "--schema", "supabase_migrations",
     ]);
     run("supabase", [
-      "db", "dump", "--db-url", DATABASE_URL,
+      "db", "dump", "--remote=" + DATABASE_URL,
       "-f", path.join(databaseDirectory, "data.sql"),
       "--use-copy", "--data-only",
       "-x", "storage.buckets_vectors", "-x", "storage.vector_indexes",
