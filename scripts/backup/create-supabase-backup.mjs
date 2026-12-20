@@ -17,6 +17,14 @@ const BUCKET_PREFIX = "ss:///";
 
 function fail(message) { throw new Error(message); }
 
+function quoteIdentifier(identifier) {
+  return '"' + identifier.replaceAll('"', '""') + '"';
+}
+
+function quoteLiteral(value) {
+  return "'" + value.replaceAll("'", "''") + "'";
+}
+
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, { stdio: "inherit", windowsHide: true, ...options });
   if (result.error) fail(command + " could not start: " + result.error.message);
@@ -100,39 +108,31 @@ async function main() {
 
     const cliVersion = capture("supabase", ["--version"]);
     const postgresClientVersion = capture("psql", ["--version"]);
+    // Discover every public base table from the live schema. Keeping this dynamic avoids
+    // silently omitting newer privacy, safety, legal, and support tables from backup evidence.
+    const publicTableNamesRaw = capture("psql", [
+      DATABASE_URL, "-X", "-q", "-t", "-A", "-v", "ON_ERROR_STOP=1",
+      "-c",
+      "select coalesce(json_agg(table_name order by table_name)::text, '[]') " +
+      "from information_schema.tables " +
+      "where table_schema='public' and table_type='BASE TABLE';",
+    ]);
+    const publicTableNames = JSON.parse(publicTableNamesRaw);
+    if (!Array.isArray(publicTableNames) || publicTableNames.length === 0 ||
+        publicTableNames.some((name) => typeof name !== "string" || name.length === 0)) {
+      fail("Unable to discover the current public application tables for backup verification.");
+    }
+    const publicTableCountsSql = publicTableNames.map((tableName) =>
+      "(" + quoteLiteral(tableName) + ", (select count(*) from public." + quoteIdentifier(tableName) + "))"
+    ).join(", ");
+
     const inventorySql = [
       "select json_build_object(",
       "'capturedAt', now(),",
       "'authUsers', (select count(*) from auth.users),",
-      "'workspaces', (select count(*) from public.workspaces),",
-      "'workspaceMembers', (select count(*) from public.workspace_members),",
-      "'events', (select count(*) from public.events),",
-      "'guests', (select count(*) from public.event_guests),",
-      "'households', (select count(*) from public.event_households),",
-      "'invitations', (select count(*) from public.event_invitations),",
-      "'rsvps', (select count(*) from public.event_guest_rsvps),",
-      "'rsvpAudit', (select count(*) from public.event_guest_rsvp_audit),",
-      "'publicTables', json_build_object(",
-      "'profiles', (select count(*) from public.profiles),",
-      "'eventWebsites', (select count(*) from public.event_websites),",
-      "'guestAudit', (select count(*) from public.event_guest_audit),",
-      "'seatingCharts', (select count(*) from public.event_seating_charts),",
-      "'seatingTables', (select count(*) from public.event_seating_tables),",
-      "'seatingAssignments', (select count(*) from public.event_seating_assignments),",
-      "'seatingVersions', (select count(*) from public.event_seating_versions),",
-      "'seatingChangeBatches', (select count(*) from public.event_seating_change_batches),",
-      "'seatingChangeLog', (select count(*) from public.event_seating_change_log),",
-      "'clientMembers', (select count(*) from public.event_client_members),",
-      "'platformAdmins', (select count(*) from public.platform_admins),",
-      "'clientInvites', (select count(*) from public.event_client_invites),",
-      "'workspaceInvites', (select count(*) from public.workspace_member_invites),",
-      "'workspaceMemberAudit', (select count(*) from public.workspace_member_audit),",
-      "'businessVerifications', (select count(*) from public.workspace_business_verifications),",
-      "'businessDocuments', (select count(*) from public.workspace_business_documents),",
-      "'businessVerificationAudit', (select count(*) from public.workspace_business_verification_audit),",
-      "'ownershipTransfers', (select count(*) from public.workspace_ownership_transfers),",
-      "'platformAdminAudit', (select count(*) from public.platform_admin_audit)",
-      "),",
+      "'publicTableCount', " + String(publicTableNames.length) + ",",
+      "'publicTables', (select coalesce(json_object_agg(table_name, row_count), '{}'::json) " +
+        "from (values " + publicTableCountsSql + ") as current_public_tables(table_name, row_count)),",
       "'buckets', (select coalesce(json_agg(json_build_object(",
       "'id', b.id, 'public', b.public, 'fileSizeLimit', b.file_size_limit,",
       "'allowedMimeTypes', b.allowed_mime_types,",
