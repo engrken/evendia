@@ -114,7 +114,17 @@ A restore has not been rehearsed. Do not overwrite the current production projec
 1. Copy the encrypted archive and its checksum to a private recovery workstation. Verify the encrypted file hash against the .sha256 sidecar.
 2. Decrypt the archive into a separate encrypted recovery volume and extract it. Verify the entries in SHA256SUMS.txt.
 3. Create and configure a separate target Supabase project. Secure its database password; manually configure extensions and project settings that are not part of the logical dump.
-4. Restore the SQL files using the current Supabase CLI backup/restore guide. The documented core sequence is:
+4. Before restoring the schema, connect to the fresh recovery project as the \`postgres\` role and revoke target-project default privileges for browser roles. Run these statements first:
+
+~~~sql
+ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM anon, authenticated;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM anon, authenticated;
+~~~
+
+   This prevents the recovery project's default privileges from granting broader access than the source project intended. The schema dump restores Evendia's explicit grants. Repeat these statements before any later restore into the same target.
+
+   Then restore the SQL files using the current Supabase CLI backup/restore guide. The documented core sequence is:
 
 ~~~bash
 psql \

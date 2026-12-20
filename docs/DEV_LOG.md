@@ -515,3 +515,8 @@
 - No production database DDL/DML, Auth user creation, Storage write, archive generation, off-site upload, or restore was performed.
 - Source checks are automated in GitHub Actions. They do not replace a real encrypted backup and separate-project restore rehearsal.
 - Off-site destination, retention schedule, encryption passphrase, and target recovery project remain deliberately unconfigured until separately approved.
+
+
+### Restore target privilege inheritance follow-up
+- Added the current Supabase CLI restore requirement to revoke default privileges for \`anon\` and \`authenticated\` on public tables, functions and sequences before importing \`schema.sql\`. This prevents a fresh target's default grants from being broader than Evendia's explicit source grants.
+- Added a regression test that keeps all three privilege-reset statements before the schema import.

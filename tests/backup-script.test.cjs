@@ -100,3 +100,22 @@ test("backup manifest counts every current public Evendia application table", ()
     assert.ok(source.includes("public." + table), "missing inventory count for " + table);
   }
 });
+
+
+const recoveryRunbook = readFileSync(
+  path.join(process.cwd(), "docs/BACKUP_AND_RECOVERY.md"),
+  "utf8",
+);
+
+test("restore runbook revokes target default browser privileges before schema import", () => {
+  const schemaImport = recoveryRunbook.indexOf("--file schema.sql");
+  assert.ok(schemaImport > 0, "schema restore step must be documented");
+  for (const statement of [
+    "ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated;",
+    "ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM anon, authenticated;",
+    "ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM anon, authenticated;",
+  ]) {
+    const index = recoveryRunbook.indexOf(statement);
+    assert.ok(index >= 0 && index < schemaImport, "missing or late default-privilege reset: " + statement);
+  }
+});
