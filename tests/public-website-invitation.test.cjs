@@ -5,7 +5,7 @@ const path = require("node:path");
 
 const root = process.cwd();
 const migration = readFileSync(
-  path.join(root, "supabase/migrations/20261220052400_evendia_invitation_website_link.sql"),
+  path.join(root, "supabase/migrations/20261220052325_evendia_invitation_website_link.sql"),
   "utf8",
 );
 const invitationUi = readFileSync(
