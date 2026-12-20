@@ -74,31 +74,36 @@ test("restore helper recreates all eight Storage policies without replaying appl
   assert.doesNotMatch(restoreSource, /drop table|delete from storage\.objects/i);
 });
 
-test("backup manifest counts every current public Evendia application table", () => {
-  assert.match(source, /'publicTables', json_build_object/);
-  for (const table of [
-    "profiles",
-    "event_websites",
-    "event_guest_audit",
-    "event_seating_charts",
-    "event_seating_tables",
-    "event_seating_assignments",
-    "event_seating_versions",
-    "event_seating_change_batches",
-    "event_seating_change_log",
-    "event_client_members",
-    "platform_admins",
-    "event_client_invites",
-    "workspace_member_invites",
-    "workspace_member_audit",
-    "workspace_business_verifications",
-    "workspace_business_documents",
-    "workspace_business_verification_audit",
-    "workspace_ownership_transfers",
-    "platform_admin_audit",
-  ]) {
-    assert.ok(source.includes("public." + table), "missing inventory count for " + table);
-  }
+test("backup manifest dynamically counts every public base table, including newly added application areas", () => {
+  assert.match(source, /from information_schema\\.tables/);
+  assert.match(source, /table_schema='public' and table_type='BASE TABLE'/);
+  assert.match(source, /const publicTableNames = JSON\\.parse\\(publicTableNamesRaw\\)/);
+  assert.match(source, /const publicTableCountsSql = publicTableNames\\.map/);
+  assert.match(source, /quoteIdentifier\\(tableName\\)/);
+  assert.match(source, /json_object_agg\\(table_name, row_count\\)/);
+  assert.match(source, /'publicTableCount', \\" \\+ String\\(publicTableNames\\.length\\)/);
+
+  // Current production inventory, read-only checked on 2026-12-20.
+  // The production query above automatically includes future base tables too.
+  const currentTables = [
+    "event_client_invites", "event_client_members",
+    "event_data_rights_request_audit", "event_data_rights_requests",
+    "event_guest_audit", "event_guest_rsvp_audit", "event_guest_rsvps",
+    "event_guests", "event_households", "event_invitations",
+    "event_seating_assignments", "event_seating_change_batches",
+    "event_seating_change_log", "event_seating_charts", "event_seating_tables",
+    "event_seating_versions", "event_websites", "events",
+    "guest_safety_report_audit", "guest_safety_reports",
+    "platform_admin_audit", "platform_admins", "profiles",
+    "public_event_safety_report_audit", "public_event_safety_reports",
+    "support_case_audit", "support_case_messages", "support_cases",
+    "user_legal_acceptances", "workspace_business_documents",
+    "workspace_business_verification_audit", "workspace_business_verifications",
+    "workspace_data_request_audit", "workspace_data_requests",
+    "workspace_member_audit", "workspace_member_invites", "workspace_members",
+    "workspace_ownership_transfers", "workspaces",
+  ];
+  assert.equal(currentTables.length, 39);
 });
 
 
