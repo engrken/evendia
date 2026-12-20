@@ -11,6 +11,7 @@ export type PublicInvitationPayload = {
     title: string;
     event_date: string | null;
     venue: string | null;
+    website_slug: string | null;
   };
   guest: {
     first_name: string;
@@ -42,6 +43,10 @@ export function LiveInvitation({
   const [state, action, pending] = useActionState(submitPublicEventRsvpAction, {});
   const rsvp = state.rsvp ?? invitation.rsvp;
   const guestName = [invitation.guest.first_name, invitation.guest.last_name].filter(Boolean).join(" ");
+  const websiteSlug = typeof invitation.event.website_slug === "string"
+    && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(invitation.event.website_slug)
+    ? invitation.event.website_slug
+    : null;
 
   return (
     <main className={styles.page}>
@@ -66,6 +71,13 @@ export function LiveInvitation({
           <div><small>THE DATE</small><strong>{formatEventDate(invitation.event.event_date)}</strong><span>Please keep this date reserved.</span></div>
           <div><small>THE PLACE</small><strong>{invitation.event.venue || "Venue to be announced"}</strong><span>Event location</span></div>
         </div>
+        {websiteSlug ? (
+          <div className={styles.websiteLinkWrap}>
+            <Link className={styles.websiteLink} href={"/e/" + websiteSlug}>
+              View the event website <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
+        ) : null}
 
         <section className={styles.rsvp}>
           <div className={styles.kicker}>KINDLY REPLY USING THIS PRIVATE LINK</div>

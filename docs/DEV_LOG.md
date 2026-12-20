@@ -520,3 +520,24 @@
 ### Restore target privilege inheritance follow-up
 - Added the current Supabase CLI restore requirement to revoke default privileges for \`anon\` and \`authenticated\` on public tables, functions and sequences before importing \`schema.sql\`. This prevents a fresh target's default grants from being broader than Evendia's explicit source grants.
 - Added a regression test that keeps all three privilege-reset statements before the schema import.
+
+
+## 2026-12-20 — Private invitation and public event website connection
+
+**Outcome:** Connected a guest's token-verified private invitation to the matching published event website without exposing invitation tokens to the public website.
+
+### Database and privacy
+- Extended \`private.get_public_event_invitation_impl\` to return the event website slug only when the matching event website is currently published and has a non-null published snapshot.
+- Preserved the existing SHA-256 token-hash lookup, revocation/expiry checks, archived-event and archived-guest checks, fixed empty search path, and Security Definer boundary.
+- Kept the public website endpoint unchanged. It still receives only a public slug; it does not receive an RSVP token or guest identity.
+- If no website is published, the invitation payload returns a null website slug and no navigation link is shown.
+
+### Guest experience
+- Added a validated "View the event website" link to the private guest invitation.
+- RSVP submission remains on the private invitation route and continues to use the existing invitation token and rate-limited RPC.
+- The link is displayed only for a valid published slug returned by the token-verified invitation lookup.
+
+### Verification boundary
+- Applied the additive function replacement to production and verified the deployed function definition, fixed search path, Security Definer setting, and existing anonymous/public RPC execution path.
+- Production has no guest invitations or event websites, so this change was not tested against real invitation data. No Auth users, workspaces, events, guests, invitations, RSVP records, or Storage objects were created.
+- Added regression coverage for the published-only join, the invitation token hash guard, safe slug rendering, and separation from the public website route.
