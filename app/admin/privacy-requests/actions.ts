@@ -2,7 +2,7 @@
 import {revalidatePath} from "next/cache";
 import {createClient} from "@/lib/supabase/server";
 export type PlatformPrivacyState={error?:string;message?:string};
-const uuid=/^[0-9a-f]{8}-[0-9a-f]{3,4}-[0-9a-f]{3,4}-[0-9a-f]{3,4}-[0-9a-f]{12}$/i;
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const statuses=new Set(["reviewing","on_hold","completed","declined"]);
 export async function reviewEventDataRightsRequestAction(_previous:PlatformPrivacyState,formData:FormData):Promise<PlatformPrivacyState>{
  const requestId=String(formData.get("requestId")??""),status=String(formData.get("status")??""),note=String(formData.get("note")??"").trim(),response=String(formData.get("response")??"").trim();
