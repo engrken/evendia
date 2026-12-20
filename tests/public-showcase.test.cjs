@@ -41,9 +41,16 @@ test("organizer, client and administrator layouts redirect before reading privat
     const source = read(file);
     assert.match(source, /redirect\\(\"\\/explore\\?view=/);
   }
-  assert.doesNotMatch(read("app/dashboard/layout.tsx"), /from\\(\"workspace_members\"\\)/);
-  assert.doesNotMatch(read("app/client/layout.tsx"), /from\\(\"event_client_members\"\\)/);
-  assert.doesNotMatch(read("app/admin/layout.tsx"), /has_platform_admin_grant/);
+  for (const [file, privateRead] of [
+    ["app/dashboard/layout.tsx", 'from("workspace_members")'],
+    ["app/client/layout.tsx", 'from("event_client_members")'],
+    ["app/admin/layout.tsx", 'rpc("has_platform_admin_grant")'],
+  ]) {
+    const source = read(file);
+    const guard = source.indexOf('EVENDIA_AUTH_LOGIN_ENABLED!=="true"');
+    const privateAccess = source.indexOf(privateRead);
+    assert.ok(guard >= 0 && privateAccess > guard, file + " must redirect before private database access");
+  }
 });
 
 test("all sign-in entry pages redirect to the matching public walkthrough", () => {

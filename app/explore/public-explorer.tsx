@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import type { ReactNode } from "react";
 
 export type ExplorerView =
   | "overview" | "events" | "website" | "guests" | "seating"
@@ -66,7 +67,7 @@ function Metric({ icon, value, label, note }: { icon: string; value: string; lab
   return <article className="explore-metric"><span>{icon}</span><div><strong>{value}</strong><small>{label}</small>{note ? <em>{note}</em> : null}</div></article>;
 }
 
-function Status({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "neutral" | "success" | "warning" }) {
+function Status({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "success" | "warning" }) {
   return <span className={"explore-status status-" + tone}><i />{children}</span>;
 }
 
