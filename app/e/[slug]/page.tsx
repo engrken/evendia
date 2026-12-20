@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import {PublicEventSafetyReport} from "../public-event-safety-report";
 
 type PublicContent={template:string;siteTitle:string;headline:string;hostNames:string|null;welcomeMessage:string;eventKind:string;eventDate:string|null;venue:string|null;timezone:string;coverImagePath?:string};
 export const dynamic="force-dynamic";
@@ -37,6 +38,7 @@ export default async function PublicEventWebsite({params}:{params:Promise<{slug:
    <h1>{c.headline}</h1><div className="public-event-hosts">{c.hostNames??c.siteTitle}</div><div className="public-event-divider"/>
    {date?<p className="public-event-date">{date}</p>:null}{c.venue?<p className="public-event-venue">{c.venue}</p>:null}
    <p className="public-event-welcome">{c.welcomeMessage}</p><span className="public-event-footer">MADE WITH EVENDIA</span>
+   <PublicEventSafetyReport slug={slug} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY??""} supabaseUrl={process.env.NEXT_PUBLIC_SUPABASE_URL??""} publishableKey={process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY??""}/>
   </div>
  </main>;
 }

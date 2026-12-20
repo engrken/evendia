@@ -114,7 +114,8 @@
 - [x] Add an AAL2-protected platform support queue with status/priority triage and abuse/safety categorization.
 - [x] Add regression coverage for tenant/client boundaries, private notes, AAL2 authorization, and restricted database grants.
 - [x] Add invitation-verified guest safety reports for active private invitations, with invitation-bound rate limiting and AAL2 platform review/audit.
-- [ ] Add public-page visitor reporting only after a separate human-verification and privacy-preserving anti-abuse mechanism is configured.
+- [x] Implement public visitor reporting with server-side Turnstile validation, service-role-only database writes, event-scoped hourly/daily throttles, and AAL2 platform review/audit.
+- [ ] Configure the production Turnstile Site Key and Secret Key and verify real challenges before enabling public visitor reporting.
 - [ ] Add authenticated user/account restrictions only after appeal, evidence, review, and recovery procedures are approved.
 
 ## Release guardrails

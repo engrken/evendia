@@ -18,6 +18,7 @@ export default async function GuestSafetyReportsPage(){
   <div className="dash-eyebrow">INVITATION-VERIFIED GUEST REPORTS</div>
   <h1>Listen with <em>care.</em></h1>
   <p className="admin-intro">Reports are submitted through active private invitations and reviewed only by Evendia platform administrators. The event host does not receive these reports. Every review decision is recorded; a report alone does not trigger a penalty or account restriction.</p>
+  <div className="admin-public-report-link"><div><strong>Public event website reports</strong><p>Review concerns submitted by visitors after Turnstile verification.</p></div><Link href="/admin/reports/public">Open visitor report queue →</Link></div>
   <div className="admin-summary-row"><article><small>Reports returned</small><strong>{reports.length}</strong></article><article><small>New / reviewing</small><strong>{active.length}</strong></article><article><small>Urgent and active</small><strong>{urgent.length}</strong></article></div>
   {reports.length?<div className="admin-support-queue">{reports.map(report=><Link href={"/admin/reports/"+report.id} className="admin-support-queue-card" key={report.id}>
    <div className="admin-support-queue-top"><span className={"support-status support-status-"+report.status}>{statusLabels[report.status]??report.status}</span><span className={"admin-support-priority admin-support-priority-"+report.priority}>{report.priority.toUpperCase()}</span><time>{date(report.created_at)}</time></div>

@@ -624,3 +624,33 @@
 - Production report and audit tables remain empty. No Auth users, workspaces, events, guests, invitations, or test reports were created.
 - Static regression coverage and GitHub Actions TypeScript/test checks run on the main branch. Real guest submission and authenticated admin review remain untested until trusted production invitations and authorized accounts exist.
 - Direct public event-page reporting remains intentionally deferred until a genuine human-verification mechanism is configured.
+
+
+## 2026-12-20 — Public event website visitor safety reporting
+
+**Outcome:** Implemented the public visitor reporting route behind server-verified Cloudflare Turnstile and a service-role-only database write. The code is fail-closed until the production widget keys are configured.
+
+### Public reporting and anti-abuse
+- Added a private visitor-report form to published public event websites. It supports privacy, harassment/safety, misleading information, invitation misuse, and other concern categories.
+- The browser receives only the Turnstile Site Key. It obtains a challenge token with action `public_event_report` and the event website slug in Turnstile custom data.
+- A Supabase Edge Function at `/functions/v1/submit-public-event-safety-report` validates the token directly with Cloudflare Siteverify. It requires success, the exact `evendia.vercel.app` hostname, the expected action, and matching event-slug custom data.
+- The Edge Function rejects unexpected browser origins, non-JSON requests, oversized payloads, malformed content, missing secrets, invalid/expired/replayed Turnstile tokens, and Siteverify/network failures.
+- The database write function can be executed only by the Supabase service role and rechecks that the requested slug still resolves to a currently published, non-archived event. Browser roles cannot execute the write function or access report tables.
+- Event-scoped database throttles limit submissions to 10/hour and 50/day. The service stores no visitor name, email, phone number, IP address, or Turnstile token.
+- No automatic event hiding, host notifications, account suspension, or other sanctions are attached to a report.
+
+### Platform review
+- Added a separate AAL2-only public visitor report queue at `/admin/reports/public`, with report detail, status/priority controls, and an immutable-by-client review audit.
+- Linked the public visitor queue from the existing guest safety report queue. Invitation-based and public-page reports remain separate in source and database.
+
+### Production configuration gate
+- Applied migrations `20261220063653_evendia_public_event_website_safety_reports` and `20261220063731_evendia_service_role_private_report_gateway_access`.
+- Deployed Edge Function `submit-public-event-safety-report` (JWT verification disabled only because the function performs Cloudflare token validation and strict origin checks itself).
+- Production currently has no `NEXT_PUBLIC_TURNSTILE_SITE_KEY` on Vercel and no `EVENDIA_TURNSTILE_SECRET_KEY` in Edge Function secrets. The UI displays that reporting is being configured; the endpoint responds with a fail-closed unavailable status. It does not accept reports until both real keys are configured.
+- Configure the public Site Key as Vercel production environment variable `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, and configure the Secret Key only in Supabase Edge Function Secrets as `EVENDIA_TURNSTILE_SECRET_KEY`. Never place the Secret Key in Vercel client-visible variables or source code.
+- See `docs/PUBLIC_REPORTING_SETUP.md` for the manual Cloudflare/Supabase/Vercel setup and verification procedure.
+
+### Verification boundary
+- Both report tables have RLS enabled and direct browser-role grants revoked. SQL verification confirmed `service_role` can use the private schema and write RPC, while `anon` and `authenticated` cannot execute the public report write RPC. Report, audit, and throttle tables remain empty.
+- GitHub regression tests and TypeScript checks cover the Turnstile, service-role-only database boundary, throttles, privacy exclusions, and administrator authorization contracts. A successful live challenge cannot be tested until real Cloudflare keys are configured.
+- No Auth users, workspaces, events, guests, invitations, or test reports were created. SMTP and public registration were not changed.

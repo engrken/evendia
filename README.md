@@ -20,6 +20,7 @@ Evendia brings event websites, guest management, private invitations, RSVP colle
 - Initial Privacy Notice and Terms of Service pages with a mandatory acknowledgement on organizer, client, and platform-admin sign-in; accepted document versions are recorded by portal.
 - Owner-initiated workspace-erasure request and AAL2 platform-admin review workflow with an audit history. This is a request/review process only; no hard-delete or automatic purge action exists.
 - In-app support cases for organizers and assigned event clients, with private conversations, workspace/event scoping, internal administrator notes, AAL2 triage, priority/status changes, and audit history.
+- Private guest safety reports from active invitation links and public event-website visitor reports protected by server-verified Cloudflare Turnstile, event-scoped database limits, and an AAL2-only platform review queue. Public visitor reporting remains closed until production Turnstile keys are configured.
 - Event website builder with draft/publish controls, allowlisted public snapshots, private image uploads, and explicit consent before publishing a cover image.
 - Private event guest and household records, CSV import, soft archival, and field-only audit history.
 - Recipient-scoped guest invitation links using 256-bit opaque tokens, SHA-256 hashes at rest, 30-day expiry, replacement, and revocation.
