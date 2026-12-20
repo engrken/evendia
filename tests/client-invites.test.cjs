@@ -6,6 +6,7 @@ const root=process.cwd();
 const read=(p)=>readFileSync(path.join(root,p),"utf8");
 const migration=read("supabase/migrations/20261220024331_evendia_manual_client_invites.sql");
 const indexMigration=read("supabase/migrations/20261220024356_evendia_client_access_fk_indexes.sql");
+const previewMigration=read("supabase/migrations/20261220024952_evendia_client_invite_public_preview_api.sql");
 const authActions=read("app/auth/actions.ts");
 const organizerActions=read("app/dashboard/events/[eventId]/clients/actions.ts");
 const organizerPage=read("app/dashboard/events/[eventId]/clients/page.tsx");
@@ -49,6 +50,16 @@ test("client invitation preview reveals only event brief fields, not the invited
  assert.doesNotMatch(previewFunction,/invited_email/i);
  assert.match(migration,/grant execute on function public\.preview_event_client_invite\(text\) to anon,authenticated/i);
  assert.match(invitePage,/rpc\("preview_event_client_invite"/i);
+});
+
+test("anonymous invitation preview uses a dedicated non-exposed schema and grants no other invite access",()=>{
+ assert.match(previewMigration,/create schema if not exists private_client_api/i);
+ assert.match(previewMigration,/revoke all on schema private_client_api from public, anon, authenticated/i);
+ assert.match(previewMigration,/grant usage on schema private_client_api to anon, authenticated/i);
+ assert.match(previewMigration,/security definer[\s\S]*?set search_path = ''/i);
+ assert.match(previewMigration,/grant execute on function private_client_api\.preview_event_client_invite\(text\) to anon, authenticated/i);
+ assert.match(previewMigration,/revoke execute on function private\.preview_event_client_invite\(text\) from anon/i);
+ assert.match(previewMigration,/public\.preview_event_client_invite[\s\S]*?security invoker/i);
 });
 
 test("client sign-in preserves only a validated invite path and does not bypass claim authorization",()=>{
