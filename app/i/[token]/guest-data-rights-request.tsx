@@ -1,12 +1,24 @@
 "use client";
 import {useActionState} from "react";
 import {submitGuestDataRightsRequestAction,type GuestSafetyReportState} from "./actions";
+import type {GuestRightsRequestItem} from "./live-invitation";
 import styles from "./invitation.module.css";
-export function GuestDataRightsRequestForm({token}:{token:string}){
+const typeLabels:Record<string,string>={access:"Access / copy",rectification:"Correction",erasure:"Erasure",restriction:"Restriction",objection:"Objection",portability:"Portability",other:"Other"};
+const statusLabels:Record<string,string>={new:"Submitted",acknowledged:"Acknowledged",in_progress:"In progress",needs_information:"More information needed",fulfilled:"Response provided",declined:"Not approved"};
+export function GuestDataRightsRequestForm({token,requests}:{token:string;requests:GuestRightsRequestItem[]}){
  const [state,action,pending]=useActionState(submitGuestDataRightsRequestAction,{} as GuestSafetyReportState);
  return <details className={styles.safetyReport}>
   <summary>Request access, correction, or removal of your information</summary>
   <p>Use this private form for a request about information connected with this invitation. Your request goes to the event organizer and Evendia's privacy review queue. It does not automatically reveal or delete records.</p>
+  {requests.length?<div className={styles.safetyReportForm} aria-label="Privacy request history">
+   <strong>Your previous privacy requests</strong>
+   {requests.map((item,index)=><article key={index}>
+    <strong>{typeLabels[item.request_type]??item.request_type} · {statusLabels[item.organizer_status]??item.organizer_status}</strong>
+    <small>Submitted {new Intl.DateTimeFormat("en-PH",{dateStyle:"medium"}).format(new Date(item.created_at))}</small>
+    {item.organizer_response?<p>{item.organizer_response}</p>:null}
+    {item.platform_response?<p>{item.platform_response}</p>:null}
+   </article>)}
+  </div>:null}
   <form className={styles.safetyReportForm} action={action}>
    <input type="hidden" name="token" value={token}/>
    <label>What would you like to request?
