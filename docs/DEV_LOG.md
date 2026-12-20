@@ -723,10 +723,42 @@
 
 ### Production verification and known drift
 - Supabase production is `ACTIVE_HEALTHY`; Auth users, workspaces, workspace memberships, platform admins, legal acknowledgements, support cases, and privacy request/audit records are all zero.
-- Supabase migration history includes `20261220102131_evendia_privacy_request_responses`, but the corresponding SQL file is absent from the current GitHub main tree. Do not fabricate or replay a replacement migration. Reconcile the exact applied migration source into the repository before the next database migration.
+- At the time of this entry, Supabase migration history included `20261220102131_evendia_privacy_request_responses` but its source file was not yet present in the repository. This drift was subsequently reconciled in the 2026-12-20 recovery entry below.
 - Production database tables and privacy functions were inspected read-only. Privacy request tables have RLS enabled and direct browser grants revoked; platform review functions independently require AAL2.
 - A full production backup, off-site copy, separate-project restore, first platform-admin bootstrap, and authenticated organizer/client UAT remain incomplete.
 
 ### Release boundary
 - No database migration, Auth setting, SMTP setting, public-registration setting, Turnstile key, or Vercel production environment value was changed by this milestone.
 - This milestone prepares operational procedures; it does not declare Evendia ready for broad onboarding.
+
+
+## 2026-12-20 — Privacy request response handoff and migration-source reconciliation
+
+**Outcome:** Completed the requester-facing response handoff for guest/client privacy requests and restored production migration-source parity without replaying database changes.
+
+### Privacy workflow contract fix
+- The production database's `20261220102131_evendia_privacy_request_responses` migration extends organizer/platform review RPCs to require a requester-facing response as a fourth argument. The application had still been calling the former three-argument signatures, so reviewers could receive runtime RPC errors even though build-time TypeScript checks passed.
+- Updated organizer and platform server actions to validate and supply the separate requester-facing response.
+- Kept internal review notes separate from guest/client-facing responses.
+- Added response controls to the workspace guest-request queue and AAL2 platform privacy queue.
+- Added display of the organizer/platform response history to the guest's same active invitation and the client's authenticated privacy page.
+- Added regression coverage for RPC argument shape and response visibility.
+- No database rows, accounts, workspaces, or guest records were created for validation.
+
+### Migration-source reconciliation
+- Compared all production migration versions against the checked-in migration filenames.
+- Recovered `20261220034548_evendia_workspace_team_access.sql` from deployed production function definitions, table constraints, indexes, RLS/grants, and schema/function privileges.
+- Corrected the applied email-validation migration version to `20261220034759_evendia_fix_workspace_invite_email_validation.sql`; removed the file carrying the incorrect `20261220034612` timestamp.
+- Recovered `20261220102131_evendia_privacy_request_responses.sql` from the deployed columns, wrapper functions, and exact production function definitions.
+- Reconstructed migration files are for fresh setup/recovery lineage only. They were **not** applied/replayed against the already-migrated production database.
+- Verification: production lists 61 migrations; the repository contains 61 correspondingly versioned migration files, with no missing or extra migration version.
+
+### Workspace-team regression coverage
+- Added regression assertions for workspace team invitation table RLS and direct browser-grant revocation, 256-bit token hashing, 30-day expiry, exact confirmed-email acceptance, least-privilege role assignment, audit events, and minimal anonymous preview fields.
+
+### Verification boundary and remaining gates
+- The new source release passed the GitHub regression/TypeScript check and Vercel production deployment (READY) at commit `8d3b21c7e67cdc59c8d7e11b531e08a1d89b2927`.
+- A subsequent workspace-team regression test was added after that green release. It must pass in the next CI run before treating the newest source as verified.
+- The application's public-registration guard and Vercel production feature flag remain closed. `EVENDIA_AUTH_EMAIL_DELIVERY_ENABLED` remains unset/false by fail-closed code behavior. SMTP has not been configured or used.
+- The Supabase provider-level Auth "Allow new users to sign up" setting is not exposed through the connected management tools and was not verified by database introspection. Confirm it is OFF directly in Supabase Auth settings before inviting real pilot users; a server-action guard alone does not close the direct Auth API.
+- The first production backup, off-site copy, separate-project restore rehearsal, operator legal/contact details, approved retention schedule, processor/cross-border disclosure review, first platform-admin bootstrap, and real organizer/client browser UAT remain open.
