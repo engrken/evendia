@@ -3,9 +3,9 @@ import {useActionState,useEffect} from "react";
 import {useRouter} from "next/navigation";
 import {submitClientDataRightsRequestAction,withdrawClientDataRightsRequestAction,type ClientPrivacyState} from "./actions";
 type EventOption={id:string;title:string};
-type RequestItem={id:string;event_title:string|null;request_type:string;details:string;platform_status:string;created_at:string;updated_at:string};
+type RequestItem={id:string;event_title:string|null;request_type:string;details:string;platform_status:string;platform_response:string|null;created_at:string;updated_at:string};
 const labels:Record<string,string>={access:"Access / copy",rectification:"Correction",erasure:"Erasure",restriction:"Restriction",objection:"Objection",portability:"Portability",other:"Other"};
-const statuses:Record<string,string>={not_reviewed:"Submitted",reviewing:"Under review",on_hold:"On hold",completed:"Review completed",declined:"Not approved",withdrawn:"Withdrawn"};
+const statuses:Record<string,string>={not_reviewed:"Submitted",reviewing:"Under review",on_hold:"On hold",completed:"Response provided",declined:"Not approved",withdrawn:"Withdrawn"};
 function date(value:string){return new Intl.DateTimeFormat("en-PH",{dateStyle:"medium",timeStyle:"short"}).format(new Date(value));}
 function SubmitForm({events}:{events:EventOption[]}){
  const router=useRouter(),[state,action,pending]=useActionState(submitClientDataRightsRequestAction,{} as ClientPrivacyState);
@@ -38,7 +38,7 @@ export function ClientDataRightsManager({events,requests}:{events:EventOption[];
    {active?<div className="client-privacy-open">You already have an open privacy request. Review it below before submitting another one.</div>:<SubmitForm events={events}/>}
   </section>
   <section className="client-panel client-privacy-history"><div className="client-event-kicker">REQUEST HISTORY</div><h2>Your requests</h2>
-   {requests.length?<div className="client-privacy-list">{requests.map(request=><article key={request.id}><div><strong>{labels[request.request_type]??request.request_type}</strong><span>{statuses[request.platform_status]??request.platform_status}</span></div><small>{request.event_title??"Account-level"} · {date(request.created_at)}</small><p>{request.details}</p>{["not_reviewed","reviewing","on_hold"].includes(request.platform_status)?<WithdrawForm requestId={request.id}/>:null}</article>)}</div>:<div className="client-empty"><span>✧</span><p>You have not submitted any privacy requests.</p></div>}
+   {requests.length?<div className="client-privacy-list">{requests.map(request=><article key={request.id}><div><strong>{labels[request.request_type]??request.request_type}</strong><span>{statuses[request.platform_status]??request.platform_status}</span></div><small>{request.event_title??"Account-level"} · {date(request.created_at)}</small><p>{request.details}</p>{request.platform_response?<blockquote>{request.platform_response}</blockquote>:null}{["not_reviewed","reviewing","on_hold"].includes(request.platform_status)?<WithdrawForm requestId={request.id}/>:null}</article>)}</div>:<div className="client-empty"><span>✧</span><p>You have not submitted any privacy requests.</p></div>}
   </section>
  </div>;
 }
