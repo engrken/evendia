@@ -85,3 +85,12 @@ test("erasure workflow contains no hard delete, truncate, or drop operation",()=
   assert.match(migration,/no purge path/i);
   assert.match(migration,/status in \('requested','under_review','on_hold','declined','withdrawn','closed'\)/i);
 });
+
+
+test("outbound email recovery is separately disabled until an explicit delivery gate is enabled",()=>{
+  assert.match(authActions,/EVENDIA_AUTH_EMAIL_DELIVERY_ENABLED!==\"true\"/);
+  assert.ok(authActions.indexOf("EVENDIA_AUTH_EMAIL_DELIVERY_ENABLED")<authActions.indexOf("resetPasswordForEmail"));
+  const forgot=read("app/auth/forgot-password/page.tsx");
+  assert.match(forgot,/EVENDIA_AUTH_EMAIL_DELIVERY_ENABLED/);
+  assert.match(forgot,/No reset email will be sent/);
+});
