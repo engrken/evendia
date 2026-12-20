@@ -13,6 +13,9 @@ const teamActions=read("app/dashboard/team/actions.ts");
 const businessActions=read("app/dashboard/business/actions.ts");
 const clientActions=read("app/dashboard/events/[eventId]/clients/actions.ts");
 const adminPage=read("app/admin/administrators/page.tsx");
+const adminMfaPage=read("app/(admin-auth)/admin/mfa/page.tsx");
+const authActions=read("app/auth/actions.ts");
+const firstAdminGuide=read("docs/FIRST_PLATFORM_ADMIN.md");
 
 test("anonymous public-table, sequence and future-object grants are revoked",()=>{
  assert.match(leastPrivilege,/revoke all privileges on all tables in schema public from anon/i);
@@ -64,4 +67,14 @@ test("first-admin bootstrap is manual, exact-identity bound, and one-time",()=>{
 test("admin management page rechecks AAL2 before reading the protected roster",()=>{
  assert.match(adminPage,/rpc\("is_platform_admin"\)/);
  assert.match(adminPage,/redirect\("\/admin\/mfa"\)/);
+});
+ 
+test("first-admin bootstrap precedes admin portal MFA enrollment",()=>{
+ assert.match(authActions,/has_platform_admin_grant/);
+ assert.match(authActions,/if\(isAdmin!==true\)redirect\("\/admin\/mfa"\)/);
+ assert.match(adminMfaPage,/has_platform_admin_grant/);
+ assert.match(adminMfaPage,/redirect\("\/admin\/sign-in"\)/);
+ const grantStep=firstAdminGuide.indexOf("execute the script once in the production SQL editor");
+ const signInStep=firstAdminGuide.indexOf("sign in through `/admin/sign-in`");
+ assert.ok(grantStep>=0&&signInStep>grantStep);
 });

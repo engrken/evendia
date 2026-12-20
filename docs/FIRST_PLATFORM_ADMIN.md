@@ -8,11 +8,13 @@ Evendia production currently has no Auth users, no workspaces, and no rows in `p
 
 ## Required sequence
 
-1. The platform owner identifies the exact individual who will hold the first global administrator account. Confirm the identity and the email address through a trusted channel outside Evendia.
+1. The platform owner identifies the exact individual who will hold the first global administrator account. Confirm the identity and email address through a trusted channel outside Evendia.
 2. Create the Auth user through a trusted Supabase administrative process. Do not enable public registration for this. Confirm the account's email and copy its exact `auth.users.id`.
-3. Have the person sign in to Evendia. The account must enroll and verify a TOTP authenticator. The administrator guard checks JWT assurance level `aal2`; a password-only session cannot enter the console.
-4. As a trusted Supabase database administrator, open `supabase/operations/provision-first-platform-admin.sql`, replace both placeholders with the exact Auth UUID and confirmed email, review them, and execute the script once in the production SQL editor as `postgres`.
-5. Ask the administrator to sign in again and complete authenticator verification. Confirm the overview, tenant directory, and administrator roster load successfully.
+3. As a trusted Supabase database administrator, open `supabase/operations/provision-first-platform-admin.sql`, replace both placeholders with the exact Auth UUID and confirmed email, review them, and execute the script once in the production SQL editor as `postgres`. This grant must exist before the account can enter the administrator MFA route.
+4. The person can now sign in through `/admin/sign-in`. The server recognizes the explicit grant, then routes a password-only (`aal1`) session to `/admin/mfa`. The person enrolls a TOTP authenticator and verifies the first code.
+5. Confirm that the verified session reaches `/admin` and can load the overview, tenant directory, and administrator roster. Re-sign in and complete the authenticator challenge again if the session was closed.
+
+Do not try to enroll the first platform administrator through `/admin/mfa` before the bootstrap grant exists. Both the admin sign-in action and the MFA page require an existing platform-admin grant; this is intentional and prevents arbitrary accounts from enrolling themselves into a privileged portal.
 
 ## Bootstrap safety properties
 
